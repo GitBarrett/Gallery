@@ -479,7 +479,7 @@ T-43 est découpée le 27/11/2026 en T-43a et T-43b : le profil n'affiche pas en
 
 ## Phase 5 — Modération, administration, conformité
 
-- [ ] **T-18d Double authentification du staff : pages** (dép. T-18b)
+- [x] **T-18d Double authentification du staff : pages** (dép. T-18b)
   Page de configuration (QR code, secret, 10 codes de secours affichés une fois) et page de défi après connexion ; `GET /api/me` indique l'état MFA ; seed : modérateur avec TOTP de test.
   Stories : US-55.2, US-55.5. Tests : C, E (connexion OAuth puis TOTP exigé ; code de secours ; code réutilisé refusé).
 

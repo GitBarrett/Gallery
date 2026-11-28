@@ -36,6 +36,18 @@ export const startMfaSetup =
     return ok({ secret, uri: otpauthUri(secret, cmd.actor.username) })
   }
 
+/** Where a member stands with the staff TOTP (US-55.2): `none` for a member, then to set up, to pass, or passed. */
+export type MfaStatus = 'none' | 'setup' | 'challenge' | 'verified'
+
+/** The TOTP state of the session, for the screens: a staff member is led to set it up or to pass it. */
+export const mfaStatus =
+  (deps: Pick<Deps, 'repo'>) =>
+  async (actor: Staff & { mfaVerified: boolean }): Promise<MfaStatus> => {
+    if (!requireStaff(actor).ok) return 'none'
+    if (actor.mfaVerified) return 'verified'
+    return (await deps.repo.findMfa(actor.id))?.enabledAt ? 'challenge' : 'setup'
+  }
+
 type PassCommand = { actor: Staff; sessionId: string; code: string; userAgent?: string }
 
 /**

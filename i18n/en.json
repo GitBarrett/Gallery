@@ -178,6 +178,28 @@
       "linkTitle": "You already have an account",
       "emailTaken": "An account already uses {email}. Sign in to it with your password to link Google: no new account is created.",
       "signinToLink": "Sign in to link Google"
+    },
+    "mfa": {
+      "setupTitle": "Set up two-factor authentication",
+      "setupText": "Scan the QR code with your authenticator app (Google Authenticator, Authy…) or enter the secret manually.",
+      "secretLabel": "Secret key",
+      "secretCopy": "Copy",
+      "secretCopied": "Copied",
+      "codeLabel": "Verification code",
+      "codePlaceholder": "6-digit code",
+      "setupSubmit": "Activate",
+      "codesTitle": "Save your recovery codes",
+      "codesText": "These 10 codes each work once. Save them somewhere safe — you will never see them again.",
+      "codesDone": "I have saved my codes",
+      "challengeTitle": "Two-factor authentication",
+      "challengeText": "Enter the code from your authenticator app, or one of your recovery codes.",
+      "challengeCodePlaceholder": "6-digit code or recovery code",
+      "challengeSubmit": "Verify",
+      "errors": {
+        "wrong": "Invalid code. Check your authenticator app and try again.",
+        "setup_required": "Set up your authenticator app first.",
+        "rate_limited": "Too many attempts. Wait a moment and try again."
+      }
     }
   },
   "settings": {
