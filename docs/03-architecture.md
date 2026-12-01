@@ -145,7 +145,7 @@ Balises complémentaires : `apple-touch-icon` 180 px, `mobile-web-app-capable`, 
 | Ressource | Stratégie | Cache | Limites |
 |---|---|---|---|
 | Shell : JS, CSS hachés, polices, icônes, page `/offline` | Precache | `precache-v{build}` | ≤ 3 Mo au total |
-| Navigations HTML publiques | NetworkFirst, timeout 3 s, repli cache puis `/offline` | `pages` | 30 entrées, 7 jours |
+| Navigations HTML publiques | NetworkFirst sans délai (Q106 : le cache seulement si le réseau échoue), repli cache puis `/offline` | `pages` | 30 entrées, 7 jours |
 | Navigations privées (`/settings`, `/admin/*`, `/notifications`, `/upload`) | NetworkOnly | — | — |
 | API GET publiques (listes, PDP, classement, recherche) | StaleWhileRevalidate | `api-public` | 100 entrées, 24 h |
 | API privées (`/api/me/*`, notifications) et toutes les mutations | NetworkOnly | — | — |

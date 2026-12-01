@@ -25,9 +25,10 @@ const ruleOf = ({ url, request }: { url: URL; request: Request }) =>
 
 registerRoute(
   (options) => ruleOf(options) === 'pages',
+  // The cached page only when the network fails (Q106): a slow answer is waited for, since the page is rendered for
+  // the member who is signed in (header, like, comments) and a cached one may be another session's or out of date
   new NetworkFirst({
     cacheName: 'pages',
-    networkTimeoutSeconds: 3,
     plugins: [new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 7 * DAY })],
   }),
 )
