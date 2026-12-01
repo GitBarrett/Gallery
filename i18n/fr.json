@@ -354,6 +354,9 @@
         "comment": {
           "published": "Un modérateur a de nouveau affiché votre commentaire sur {title}. Motif : {reason} (règle : {rule}).",
           "hidden": "Un modérateur a masqué votre commentaire sur {title}. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions."
+        },
+        "link": {
+          "link_removed": "Un modérateur a retiré votre lien {platform} de votre profil. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions."
         }
       }
     },
@@ -787,6 +790,8 @@
       "done": "Suppression annulée : la capture est republiée, son auteur prévenu du motif.",
       "not_removed": "Cette capture n'est pas supprimée : décidez depuis la file.",
       "trash_purged": "Trop tard : les fichiers de cette capture ont été effacés après 30 jours."
-    }
+    },
+    "removeLink": "Retirer le lien {platform} ({handle})",
+    "linkRemoved": "Lien {platform} retiré, le membre prévenu du motif. Les signalements du profil restent à décider."
   }
 }

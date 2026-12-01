@@ -1,7 +1,8 @@
 import { and, asc, count, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { ReportReason, ReportTarget } from '../../../../shared/domain/reports'
+import type { SocialPlatform } from '../../../../shared/domain/social-links'
 import type { Db, Transaction } from '../../../db/client'
-import { auditLog, comments, moderationDecisions, photos, reports, users } from '../../../db/schema'
+import { auditLog, comments, moderationDecisions, photos, reports, users, userSocialLinks } from '../../../db/schema'
 import type { ModerationQueueRepository, QueueItem, QueueReport } from '../application/ports'
 import { setCommentStatus } from './comment-status'
 
@@ -66,6 +67,16 @@ export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRep
           .from(users)
           .where(inArray(users.id, profileIds))
       : []
+    const linkRows = profileIds.length
+      ? await db
+          .select({
+            userId: userSocialLinks.userId,
+            platform: userSocialLinks.platform,
+            handle: userSocialLinks.handle,
+          })
+          .from(userSocialLinks)
+          .where(inArray(userSocialLinks.userId, profileIds))
+      : []
     const photoIds = photoRows.map((p) => p.id)
     const autos = photoIds.length
       ? await db
@@ -99,6 +110,9 @@ export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRep
         since: list[0]?.createdAt ?? row.createdAt,
         scores: targetType === 'photo' ? (scoresOf.get(row.id) ?? null) : null,
         reports: list,
+        links: linkRows
+          .filter((l) => targetType === 'profile' && l.userId === row.id)
+          .map(({ platform, handle }) => ({ platform: platform as SocialPlatform, handle })),
       }
     }
     return [
@@ -148,6 +162,7 @@ export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRep
       since: open[0]?.createdAt ?? row.createdAt,
       scores: (auto?.scores as Record<string, unknown> | null) ?? null,
       reports: open.map((r) => ({ ...r, reason: r.reason as ReportReason })),
+      links: [],
     }
   },
 
@@ -199,6 +214,14 @@ export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRep
       .from(photos)
       .where(and(eq(photos.userId, userId), eq(photos.status, 'published')))
     return row?.n ?? 0
+  },
+
+  async removeSocialLink(userId, platform) {
+    const [gone] = await db
+      .delete(userSocialLinks)
+      .where(and(eq(userSocialLinks.userId, userId), eq(userSocialLinks.platform, platform)))
+      .returning({ handle: userSocialLinks.handle })
+    return gone?.handle ?? null
   },
 
   async writeAudit(entry) {

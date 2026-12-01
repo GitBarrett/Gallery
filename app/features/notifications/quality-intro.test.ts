@@ -16,6 +16,7 @@ registerEndpoint('/api/notifications', () => ({
       reason: null,
       rule: null,
       onComment: false,
+      platform: null,
       read: false,
       createdAt: new Date().toISOString(),
     },

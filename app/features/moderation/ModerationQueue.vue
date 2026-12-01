@@ -10,6 +10,8 @@ import {
   type ModerationRule,
 } from '~~/shared/domain/moderation'
 import { api, ApiError, errorMessageKey } from '~/services/api'
+import { SOCIAL_NAMES } from '~/features/profile/social-names'
+import type { SocialPlatform } from '~~/shared/domain/social-links'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -18,7 +20,10 @@ const items = ref<QueueItem[]>()
 const error = ref<string>()
 const done = ref<string>()
 const forms = reactive<
-  Record<string, { decision?: Decision; rule?: ModerationRule; reason: string; sending: boolean }>
+  Record<
+    string,
+    { decision?: Decision | `link:${SocialPlatform}`; rule?: ModerationRule; reason: string; sending: boolean }
+  >
 >({})
 
 async function load() {
@@ -38,12 +43,25 @@ function messageOf(thrown: unknown) {
   return errorMessageKey(thrown)
 }
 
+const platformName = (platform: SocialPlatform) =>
+  platform === 'website' ? t('profile.website') : SOCIAL_NAMES[platform]
+
+/** An abusive link removed (US-82.6): the profile stays in the queue, its reports still to decide. */
+async function removeLink(item: QueueItem, platform: SocialPlatform) {
+  const form = forms[item.targetId]!
+  await api.moderationRemoveLink({ userId: item.targetId, platform, rule: form.rule!, reason: form.reason.trim() })
+  item.links = item.links.filter((l) => l.platform !== platform)
+  form.decision = undefined
+  done.value = t('moderation.linkRemoved', { platform: platformName(platform) })
+}
+
 async function decide(item: QueueItem) {
   const form = forms[item.targetId]!
   error.value = undefined
   done.value = undefined
   form.sending = true
   try {
+    if (form.decision?.startsWith('link:')) return await removeLink(item, form.decision.slice(5) as SocialPlatform)
     await api.moderationDecide({
       targetType: item.targetType,
       targetId: item.targetId,
@@ -116,6 +134,16 @@ async function decide(item: QueueItem) {
               <label v-for="decision in decisionsOf(item)" :key="decision" class="choice">
                 <input v-model="forms[item.targetId]!.decision" type="radio" :value="decision" required />
                 {{ t(`moderation.decisions.${decision}`) }}
+              </label>
+              <!-- US-82.6: each link of a reported profile can be removed, with the same reason and rule -->
+              <label v-for="link in item.links" :key="link.platform" class="choice">
+                <input
+                  v-model="forms[item.targetId]!.decision"
+                  type="radio"
+                  :value="`link:${link.platform}`"
+                  required
+                />
+                {{ t('moderation.removeLink', { platform: platformName(link.platform), handle: link.handle }) }}
               </label>
             </fieldset>
             <label class="field">

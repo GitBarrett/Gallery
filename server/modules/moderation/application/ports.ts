@@ -1,4 +1,5 @@
 import type { ReportReason, ReportTarget } from '../../../../shared/domain/reports'
+import type { SocialPlatform } from '../../../../shared/domain/social-links'
 import type { ModerationOutcome } from '../domain/decision'
 
 /** What the provider found in an image: its max score over the checked models and its raw answer (US-50.6). */
@@ -80,6 +81,8 @@ export interface QueueItem {
   /** Raw scores of the automatic moderation of a capture (US-52.6). */
   scores: Record<string, unknown> | null
   reports: QueueReport[]
+  /** The social links of a reported profile (US-82.6); empty for a capture or a comment. */
+  links: { platform: SocialPlatform; handle: string }[]
 }
 
 /** Port: the moderation queue and the moderators' decisions (`photos`, `comments`, `reports`, `audit_log`). */
@@ -100,6 +103,8 @@ export interface ModerationQueueRepository {
   resolveReports(targetType: ReportTarget, targetId: string, at: Date): Promise<void>
   /** Captures of the account that are published (US-71.3: the first one is explained). */
   publishedCount(userId: string): Promise<number>
+  /** Deletes a social link of an account (US-82.6); its handle, or null when there was none. */
+  removeSocialLink(userId: string, platform: SocialPlatform): Promise<string | null>
   /** Insert-only row of the audit_log (US-58.1). */
   writeAudit(entry: {
     actorId: string

@@ -509,7 +509,7 @@ T-51 est découpée le 01/12/2026 en T-51a, T-51b, T-51c et T-51d : une décisio
   Retrouver une capture supprimée (recours par email : son adresse ou son identifiant), voir ses scores bruts, annuler la décision : original et variantes ramenés de `trash/`, variantes manquantes régénérées (rejet automatique), capture republiée, journalisée, auteur notifié. Impossible après la purge de `trash/` (30 jours).
   Stories : US-52.6. Tests : U, I, C, E.
 
-- [ ] **T-51d Liens de réseaux sociaux abusifs** (dép. T-51b)
+- [x] **T-51d Liens de réseaux sociaux abusifs** (dép. T-51b)
   Depuis la file (profil signalé), effacement d'un lien jugé abusif : audité, notifié avec son motif et sa règle.
   Stories : US-82.6. Tests : U, I, C, E.
 

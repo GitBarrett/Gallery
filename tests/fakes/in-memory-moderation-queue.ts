@@ -1,4 +1,5 @@
 import type { ReportTarget } from '../../shared/domain/reports'
+import type { SocialPlatform } from '../../shared/domain/social-links'
 import type { ModerationQueueRepository, QueueItem } from '../../server/modules/moderation'
 
 type Target = { targetType: ReportTarget; targetId: string; authorId: string; status: string; photoId: string | null }
@@ -8,6 +9,7 @@ export function inMemoryModerationQueue() {
   const targets: Target[] = []
   const reports: { targetType: ReportTarget; targetId: string; resolvedAt: Date | null }[] = []
   const audit: Parameters<ModerationQueueRepository['writeAudit']>[0][] = []
+  const links: { userId: string; platform: SocialPlatform; handle: string }[] = []
   const find = (type: ReportTarget, id: string) => targets.find((t) => t.targetType === type && t.targetId === id)
 
   const repo: ModerationQueueRepository = {
@@ -24,12 +26,23 @@ export function inMemoryModerationQueue() {
           since: new Date(0),
           scores: null,
           reports: [],
+          links: links
+            .filter((l) => t.targetType === 'profile' && l.userId === t.targetId)
+            .map(({ platform, handle }) => ({ platform, handle })),
         }))
     },
     async findCapture(photoId) {
       const t = find('photo', photoId)
       return t
-        ? { ...t, authorUsername: t.authorId, text: null, since: new Date(0), scores: { nudity: 0.95 }, reports: [] }
+        ? {
+            ...t,
+            authorUsername: t.authorId,
+            text: null,
+            since: new Date(0),
+            scores: { nudity: 0.95 },
+            reports: [],
+            links: [],
+          }
         : null
     },
     async findTarget(type, id) {
@@ -48,9 +61,13 @@ export function inMemoryModerationQueue() {
     async publishedCount(userId) {
       return targets.filter((t) => t.targetType === 'photo' && t.authorId === userId && t.status === 'published').length
     },
+    async removeSocialLink(userId, platform) {
+      const i = links.findIndex((l) => l.userId === userId && l.platform === platform)
+      return i < 0 ? null : links.splice(i, 1)[0]!.handle
+    },
     async writeAudit(entry) {
       audit.push(entry)
     },
   }
-  return { repo, targets, reports, audit }
+  return { repo, targets, reports, audit, links }
 }

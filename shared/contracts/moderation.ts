@@ -1,5 +1,6 @@
 import { DECISION_REASON, DECISIONS, MODERATION_RULES } from '../domain/moderation'
 import { REPORT_REASONS, REPORT_TARGETS } from '../domain/reports'
+import { SOCIAL_PLATFORMS } from '../domain/social-links'
 import { z } from './zod'
 
 /** GET /api/admin/moderation/queue (US-52.1): oldest first, with the automatic scores and the open reports. */
@@ -20,6 +21,8 @@ export const QueueItem = z.strictObject({
       createdAt: z.iso.datetime(),
     }),
   ),
+  /** The social links of a reported profile (US-82.6). */
+  links: z.array(z.strictObject({ platform: z.enum(SOCIAL_PLATFORMS), handle: z.string() })),
 })
 export type QueueItem = z.infer<typeof QueueItem>
 export const QueueResponse = z.strictObject({ items: z.array(QueueItem) })
@@ -60,3 +63,7 @@ export const CaptureParams = z.strictObject({ id: z.uuid() })
 /** POST /api/admin/moderation/undo (US-52.6): a removed capture published again, with the reason told to its author. */
 export const UndoBody = z.strictObject({ photoId: z.uuid(), reason, rule })
 export type UndoBody = z.infer<typeof UndoBody>
+
+/** DELETE /api/admin/moderation/social-links (US-82.6): a link judged abusive, with the reason told to the member. */
+export const RemoveLinkBody = z.strictObject({ userId: z.uuid(), platform: z.enum(SOCIAL_PLATFORMS), reason, rule })
+export type RemoveLinkBody = z.infer<typeof RemoveLinkBody>

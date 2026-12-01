@@ -78,3 +78,38 @@ test('US-52.6 a moderator undoes the automatic removal of a capture from an emai
   const imageStatus = () => page.evaluate(async (url) => (await fetch(url)).status, `/img/${photoId}/400`)
   await expect.poll(imageStatus, { timeout: 60_000 }).toBe(200)
 })
+
+test('US-82.6 a moderator removes an abusive link of a reported profile', async ({ page, context }) => {
+  const member = await verifiedMember(page)
+  const put = await page.evaluate(async () => {
+    const body = JSON.stringify({ links: [{ platform: 'twitch', handle: 'shady_tv' }] })
+    const r = await fetch('/api/me/social-links', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body,
+    })
+    return r.status
+  })
+  expect(put).toBe(204)
+  const memberId = await page.evaluate(async () => (await (await fetch('/api/me')).json()).id as string)
+
+  await context.clearCookies()
+  await page.goto('/signin')
+  await verifiedMember(page)
+  const reported = await post(page, '/api/reports', { targetType: 'profile', targetId: memberId, reason: 'hate' })
+  expect(reported.status).toBe(204)
+
+  await context.clearCookies()
+  await moderatorOnQueue(page)
+  const card = page.getByRole('article', { name: `Profile · ${member.username}` })
+  await card.getByRole('radio', { name: 'Remove the Twitch link (shady_tv)' }).check()
+  await card.getByLabel('Rule of the Terms').selectOption('hate')
+  await card.getByLabel('Reason told to the author').fill('Links to a channel full of insults.')
+  await submitAndWait(
+    page,
+    card.getByRole('button', { name: 'Apply the decision' }),
+    '/api/admin/moderation/social-links',
+  )
+  await expect(page.getByRole('status').filter({ hasText: 'Twitch link removed' })).toBeVisible()
+  await expect(card.getByRole('radio', { name: /Twitch/ })).toHaveCount(0)
+})

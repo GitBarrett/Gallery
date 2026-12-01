@@ -1,5 +1,6 @@
 import type { Decision, ModerationRule } from '../../../../shared/domain/moderation'
 import type { ReportTarget } from '../../../../shared/domain/reports'
+import type { SocialPlatform } from '../../../../shared/domain/social-links'
 import { err, ok, type Result } from '../../../../shared/domain/result'
 import type { Clock } from '../../../platform/clock'
 import type { DomainEvent, UnitOfWork } from '../../../platform/unit-of-work'
@@ -171,6 +172,44 @@ export const undoDecision =
       })
       await notifyAuthor(repo, publish, decision, target, 'published')
       publish({ topic: 'photo-process', payload: { kind: 'restore', photoId: cmd.photoId } })
+      return ok(undefined)
+    })
+  }
+
+/**
+ * A social link judged abusive is removed from a profile (US-82.6): journaled with its handle, the member told the
+ * reason, the rule and the appeal; the reports of the profile stay open (the moderator dismisses them, or sanctions).
+ */
+export const removeAbusiveLink =
+  (deps: { uow: UnitOfWork<ModerationQueueRepository> }) =>
+  async (
+    cmd: Omit<DecisionCommand, 'targetType' | 'targetId' | 'decision'> & { userId: string; platform: SocialPlatform },
+  ): Promise<Result<void, ModerationError>> => {
+    const allowed = requireRole(cmd.actor, 'moderator')
+    if (!allowed.ok) return allowed
+    return deps.uow.run<Result<void, ModerationError>>(async (repo, publish) => {
+      const handle = await repo.removeSocialLink(cmd.userId, cmd.platform)
+      if (handle === null) return err({ kind: 'not_found' })
+      await repo.writeAudit({
+        actorId: cmd.actor.id,
+        action: 'moderation.social_link_removed',
+        targetType: 'profile',
+        targetId: cmd.userId,
+        before: { platform: cmd.platform, handle },
+        after: { reason: cmd.reason, rule: cmd.rule },
+      })
+      publish({
+        topic: 'notifications',
+        payload: {
+          type: 'moderation',
+          userId: cmd.userId,
+          outcome: 'link_removed',
+          platform: cmd.platform,
+          reason: cmd.reason,
+          rule: cmd.rule,
+          automated: false,
+        },
+      })
       return ok(undefined)
     })
   }

@@ -1,6 +1,7 @@
 import { DECISION_REASON, MODERATION_RULES } from '../../../../shared/domain/moderation'
 import { z } from 'zod'
 import { QUALITIES } from '../../../../shared/domain/quality'
+import { SOCIAL_PLATFORMS } from '../../../../shared/domain/social-links'
 import type { Db } from '../../../db/client'
 import { onceOnly } from '../../../db/idempotency'
 import type { Clock } from '../../../platform/clock'
@@ -26,7 +27,8 @@ const Event = z.discriminatedUnion('type', [
     type: z.literal('moderation'),
     photoId: z.uuid().optional(), // absent: the avatar (US-07.6)
     commentId: z.uuid().optional(), // a decision on a comment of the capture (T-51a)
-    outcome: z.enum(['published', 'pending_review', 'rejected', 'failed', 'hidden']),
+    outcome: z.enum(['published', 'pending_review', 'rejected', 'failed', 'hidden', 'link_removed']),
+    platform: z.enum(SOCIAL_PLATFORMS).optional(), // the social link removed (T-51d)
     reason: z.string().max(DECISION_REASON.max).optional(),
     rule: z.enum(MODERATION_RULES).optional(),
     automated: z.boolean().optional(),

@@ -21,6 +21,8 @@ export interface NotificationView {
   rule: string | null
   /** The decision is about a comment on the capture, not the capture. */
   onComment: boolean
+  /** The social link a moderator removed (T-51d). */
+  platform: string | null
 }
 
 type Payload = {
@@ -33,6 +35,7 @@ type Payload = {
   commentId?: string
   reason?: string
   rule?: string
+  platform?: string
 }
 
 // shortcut: the 50 latest only, no paging; enough while a member gets few notifications (6-month retention), add a
@@ -89,7 +92,12 @@ function viewOf(
 }
 
 /** A moderator's decision (T-51a): its reason and rule; whether it is about a comment. */
-const decisionOf = (p: Payload) => ({ reason: p.reason ?? null, rule: p.rule ?? null, onComment: Boolean(p.commentId) })
+const decisionOf = (p: Payload) => ({
+  reason: p.reason ?? null,
+  rule: p.rule ?? null,
+  onComment: Boolean(p.commentId),
+  platform: p.platform ?? null,
+})
 
 const detailOf = (p: Payload) => p.outcome ?? p.quality ?? p.event ?? null
 

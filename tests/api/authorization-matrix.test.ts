@@ -29,6 +29,12 @@ const BODIES: Record<string, unknown> = {
   'POST /api/auth/mfa/verify': { code: '000000' },
   'POST /api/auth/mfa/challenge': { code: '000000' },
   'PATCH /api/admin/users/[id]/role': { role: 'user' },
+  'DELETE /api/admin/moderation/social-links': {
+    userId: crypto.randomUUID(),
+    platform: 'twitch',
+    reason: 'Links to an insulting channel.',
+    rule: 'hate',
+  },
   'POST /api/admin/moderation/undo': {
     photoId: crypto.randomUUID(),
     reason: 'Appeal accepted by email.',

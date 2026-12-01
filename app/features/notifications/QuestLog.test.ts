@@ -17,6 +17,7 @@ const base = {
   reason: null,
   rule: null,
   onComment: false,
+  platform: null,
 }
 const photo = '0193a000-0000-7000-8000-000000000001'
 const item = (id: number, fields: Partial<NotificationItem>): NotificationItem => ({
@@ -110,6 +111,28 @@ describe('QuestLog', () => {
       expect(row.get('p').text()).toBe(
         'A moderator hid your comment on “Dawn on the Plains”. Reason: Shows a private address in the chat. ' +
           '(rule: Personal information). You can appeal by email within 6 months: see the Terms.',
+      )
+      expect(row.get('a').attributes('href')).toBe('/terms')
+    } finally {
+      listed[3] = automatic
+    }
+  })
+
+  it('US-82.6 a link removed by a moderator tells the network, the reason, the rule and the appeal', async () => {
+    const automatic = listed[3]!
+    listed[3] = item(4, {
+      type: 'moderation',
+      detail: 'link_removed',
+      reason: 'Links to an insulting channel.',
+      rule: 'hate',
+      platform: 'twitch',
+      createdAt: hoursAgo(72),
+    })
+    try {
+      const row = (await mount()).findAll('li')[3]!
+      expect(row.get('p').text()).toBe(
+        'A moderator removed your Twitch link from your profile. Reason: Links to an insulting channel. ' +
+          '(rule: Hate or harassment). You can appeal by email within 6 months: see the Terms.',
       )
       expect(row.get('a').attributes('href')).toBe('/terms')
     } finally {
