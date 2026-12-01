@@ -126,3 +126,51 @@ export const decideModeration =
     if (decided.ok) await moveImages(deps.images, cmd, next)
     return decided
   }
+
+/**
+ * A capture found from an email appeal (US-52.6): its status, its author and the raw scores of the automatic
+ * moderation; not found when it is gone.
+ */
+export const inspectCapture =
+  (deps: { repo: ModerationQueueRepository }) =>
+  async (cmd: { actor: Moderator; photoId: string }): Promise<Result<QueueItem, ModerationError>> => {
+    const allowed = requireRole(cmd.actor, 'moderator')
+    if (!allowed.ok) return allowed
+    const capture = await deps.repo.findCapture(cmd.photoId)
+    return capture ? ok(capture) : err({ kind: 'not_found' })
+  }
+
+/**
+ * Undo of the removal of a capture, automatic or by a moderator (US-52.6): published again, journaled, its author told
+ * why; its files come back from `trash/` through the `photo-process` queue, which also writes again the variants an
+ * automatic rejection deleted. Refused once `trash/` was purged (30 days).
+ * shortcut: the capture is published before its files are back (seconds of missing images); a `restoring` status if
+ * it shows
+ */
+export const undoDecision =
+  (deps: { uow: UnitOfWork<ModerationQueueRepository>; images: Pick<CaptureImages, 'restorable'>; clock: Clock }) =>
+  async (cmd: Omit<DecisionCommand, 'targetType' | 'targetId' | 'decision'> & { photoId: string }) => {
+    const allowed = requireRole(cmd.actor, 'moderator')
+    if (!allowed.ok) return allowed
+    const decision: DecisionCommand = { ...cmd, targetType: 'photo', targetId: cmd.photoId, decision: 'published' }
+    const now = deps.clock.now()
+    return deps.uow.run<Result<void, ModerationError>>(async (repo, publish) => {
+      const target = await repo.findTarget('photo', cmd.photoId)
+      if (!target) return err({ kind: 'not_found' })
+      if (target.status !== 'rejected') return err({ kind: 'conflict', reason: 'not_removed' })
+      if (!(await deps.images.restorable(cmd.photoId))) return err({ kind: 'conflict', reason: 'trash_purged' })
+      await repo.setPhotoStatus(cmd.photoId, 'published', now)
+      await repo.resolveReports('photo', cmd.photoId, now)
+      await repo.writeAudit({
+        actorId: cmd.actor.id,
+        action: 'moderation.undo',
+        targetType: 'photo',
+        targetId: cmd.photoId,
+        before: { status: target.status },
+        after: { status: 'published', reason: cmd.reason, rule: cmd.rule },
+      })
+      await notifyAuthor(repo, publish, decision, target, 'published')
+      publish({ topic: 'photo-process', payload: { kind: 'restore', photoId: cmd.photoId } })
+      return ok(undefined)
+    })
+  }

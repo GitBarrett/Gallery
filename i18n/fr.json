@@ -777,6 +777,16 @@
     "reasonHint": "10 à 500 caractères, envoyés avec la décision.",
     "submit": "Appliquer la décision",
     "done": "Décision appliquée : {decision}.",
-    "undoRequired": "Cette capture a été supprimée : elle revient par l'annulation d'une décision."
+    "undoRequired": "Cette capture a été supprimée : elle revient par l'annulation d'une décision.",
+    "appeal": {
+      "title": "Recours par email",
+      "address": "Adresse ou identifiant de la capture",
+      "find": "Rechercher",
+      "notFound": "Aucune capture à cette adresse.",
+      "undo": "Annuler la suppression",
+      "done": "Suppression annulée : la capture est republiée, son auteur prévenu du motif.",
+      "not_removed": "Cette capture n'est pas supprimée : décidez depuis la file.",
+      "trash_purged": "Trop tard : les fichiers de cette capture ont été effacés après 30 jours."
+    }
   }
 }

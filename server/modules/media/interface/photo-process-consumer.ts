@@ -2,11 +2,13 @@ import { z } from 'zod'
 import type { MessageHandler } from '../../../platform/jobs'
 import { eventEnvelope } from '../../../platform/unit-of-work'
 import { failAvatar, processAvatar } from '../application/avatars'
-import { failCapture, processCapture } from '../application/process-capture'
+import { failCapture, processCapture, restoreCapture } from '../application/process-capture'
 
 // A capture (T-22b) or an avatar version (US-07.6), on the same queue (03 § Pipeline image)
 const PhotoProcess = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('capture'), photoId: z.uuid() }),
+  // A removed capture published again by a moderator (US-52.6): its files come back, missing variants rebuilt
+  z.strictObject({ kind: z.literal('restore'), photoId: z.uuid() }),
   z.strictObject({ kind: z.literal('avatar'), userId: z.uuid(), version: z.uuid() }),
 ])
 
@@ -25,10 +27,12 @@ export const photoProcessConsumer =
     const work = PhotoProcess.parse(eventEnvelope.parse(body).payload)
     try {
       if (work.kind === 'capture') await processCapture(deps)(work.photoId)
+      else if (work.kind === 'restore') await restoreCapture(deps)(work.photoId)
       else await processAvatar(avatarsOf(deps))(work)
     } catch (error) {
       if (message.attempts >= PROCESS_ATTEMPTS)
-        await (work.kind === 'capture' ? failCapture(deps)(work.photoId) : failAvatar(avatarsOf(deps))(work))
+        if (work.kind === 'capture') await failCapture(deps)(work.photoId)
+        else if (work.kind === 'avatar') await failAvatar(avatarsOf(deps))(work)
       throw error
     }
   }

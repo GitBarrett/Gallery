@@ -495,7 +495,7 @@ T-43 est découpée le 27/11/2026 en T-43a et T-43b : le profil n'affiche pas en
   Motifs, signalement de profil, masquage automatique limité aux signalements de comptes éligibles (vérifiés depuis plus de 7 jours, non sanctionnés).
   Stories : US-51. Tests : U, I, E.
 
-T-51 est découpée le 01/12/2026 en T-51a, T-51b et T-51c : une décision doit aussi déplacer les images (`trash/`, purge du cache, 03 § Pipeline image 6) et porter jusqu'à l'auteur son motif, sa règle et la voie de recours ; l'annulation d'une décision automatique doit régénérer des variantes supprimées.
+T-51 est découpée le 01/12/2026 en T-51a, T-51b, T-51c et T-51d : une décision doit aussi déplacer les images (`trash/`, purge du cache, 03 § Pipeline image 6) et porter jusqu'à l'auteur son motif, sa règle et la voie de recours ; l'annulation d'une décision automatique doit régénérer des variantes supprimées.
 
 - [x] **T-51a File de modération et décisions : API** (dép. T-50, T-18c)
   `GET /api/admin/moderation/queue` (contenus `pending_review`, `hidden` et signalés non traités, profils signalés, du plus ancien au plus récent, scores et signalements), `POST /api/admin/moderation/decisions` (publier, masquer, supprimer une capture ; publier, masquer un commentaire ; classer un profil) : motif et règle obligatoires (Digital Services Act), signalements traités, `audit_log`, images déplacées ou restaurées, notification de l'auteur avec motif, règle, automatisation et **voie de recours par email** (recours traités à la main au MVP, 20/11/2026) ; le masquage automatique de T-50 déplace aussi les images. Recours dans l'application : T-71 (v1.x).
@@ -505,9 +505,13 @@ T-51 est découpée le 01/12/2026 en T-51a, T-51b et T-51c : une décision doit 
   Écran `/admin/moderation` : file, aperçu, scores, signalements, formulaire de décision (motif, règle).
   Stories : US-52.1–2. Tests : C, E.
 
-- [ ] **T-51c Annulation d'une décision et liens abusifs** (dép. T-51a)
-  Annulation d'une décision par un modérateur (capture republiée, variantes régénérées si besoin, auteur notifié), effacement d'un lien de réseau social jugé abusif (audité, notifié avec son motif).
-  Stories : US-52.6, US-82.6. Tests : U, I, E.
+- [x] **T-51c Annulation d'une décision** (dép. T-51b)
+  Retrouver une capture supprimée (recours par email : son adresse ou son identifiant), voir ses scores bruts, annuler la décision : original et variantes ramenés de `trash/`, variantes manquantes régénérées (rejet automatique), capture republiée, journalisée, auteur notifié. Impossible après la purge de `trash/` (30 jours).
+  Stories : US-52.6. Tests : U, I, C, E.
+
+- [ ] **T-51d Liens de réseaux sociaux abusifs** (dép. T-51b)
+  Depuis la file (profil signalé), effacement d'un lien jugé abusif : audité, notifié avec son motif et sa règle.
+  Stories : US-82.6. Tests : U, I, C, E.
 
 - [ ] **T-52 Sanctions** (dép. T-51a)
   Avertissement, suspension, bannissement (admin + réauthentification), effets sur toutes les politiques, `banned_identities` contre la réinscription.

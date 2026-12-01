@@ -16,7 +16,7 @@ import { inMemoryMediaRepository } from '../../../../tests/fakes/in-memory-media
 import { inMemoryObjectStorage } from '../../../../tests/fakes/in-memory-object-storage'
 import { inMemoryUnitOfWork } from '../../../../tests/fakes/in-memory-unit-of-work'
 import type { ImageInfo, ModerationGateway } from './ports'
-import { failCapture, processCapture } from './process-capture'
+import { failCapture, processCapture, restorable, restoreCapture, VARIANTS } from './process-capture'
 
 const ID = '0193a000-0000-7000-8000-0000000000aa'
 const ascii = (text: string) => new TextEncoder().encode(text)
@@ -208,6 +208,18 @@ describe('automatic moderation of a processed capture', () => {
     expect([...s.objects.keys()]).toEqual([`trash/originals/${ID}`])
     expect(s.objects.get(`trash/originals/${ID}`)).toMatchObject({ contentType: 'image/jpeg', data: baseJpeg() })
     expect(s.sent()).toEqual(notified('rejected'))
+  })
+
+  it('US-52.6 restores a rejected capture: the original back from trash/, the deleted variants written again', async () => {
+    const s = await setup(baseJpeg(), { decision: { outcome: 'rejected', score: 0.95 } })
+    await s.process()
+    expect(await restorable(s.deps)(ID)).toBe(true)
+    await restoreCapture(s.deps)(ID)
+    await restoreCapture(s.deps)(ID) // a replay finds everything in place
+    expect([...s.objects.keys()].sort()).toEqual(
+      [`originals/${ID}`, ...VARIANTS.map((v) => `variants/${ID}/${v.name}`)].sort(),
+    )
+    expect(await restorable(s.deps)(ID)).toBe(false)
   })
 
   it('US-14.2 a replayed message calls the moderation no more and notifies once', async () => {

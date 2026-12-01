@@ -91,6 +91,8 @@ export interface ModerationQueueRepository {
     targetType: ReportTarget,
     targetId: string,
   ): Promise<{ authorId: string; status: string; photoId: string | null } | null>
+  /** A capture as the queue shows it, whatever its status (US-52.6); null when gone. */
+  findCapture(photoId: string): Promise<QueueItem | null>
   /** `published` also dates the first publication. */
   setPhotoStatus(photoId: string, status: 'published' | 'hidden' | 'rejected', at: Date): Promise<void>
   setCommentStatus(commentId: string, status: 'visible' | 'hidden'): Promise<void>
@@ -117,4 +119,6 @@ export interface CaptureImages {
   restore(photoId: string): Promise<void>
   /** Removed: the cleaned original goes to `trash/` too. */
   remove(photoId: string): Promise<void>
+  /** A removed capture can still come back: its original waits in `trash/` (30 days). */
+  restorable(photoId: string): Promise<boolean>
 }

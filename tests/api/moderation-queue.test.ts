@@ -156,6 +156,18 @@ describe('moderation queue (API)', () => {
     expect(photo).toMatchObject({ status: 'published', publishedAt: expect.any(Date) })
   })
 
+  it('US-52.6 finds a capture by its identifier; refuses to undo one not removed, or whose files left trash/', async () => {
+    const inspected = await call(`/api/admin/moderation/photos/${photoId}`, 'GET')
+    expect(await inspected.json()).toMatchObject({ targetId: photoId, status: 'published', author: author.username })
+    expect((await call(`/api/admin/moderation/photos/${crypto.randomUUID()}`, 'GET')).status).toBe(404)
+
+    const undo = () => call('/api/admin/moderation/undo', 'POST', { photoId, ...why })
+    expect(await (await undo()).json()).toMatchObject({ error: { details: { reason: 'not_removed' } } })
+    // Removed, but its original was never put in trash/ here (no file in the test bucket): as after the 30 days
+    await db.update(photos).set({ status: 'rejected' }).where(eq(photos.id, photoId))
+    expect(await (await undo()).json()).toMatchObject({ error: { details: { reason: 'trash_purged' } } })
+  })
+
   it('US-52.3 a decision that does not fit the target is refused', async () => {
     const response = await call('/api/admin/moderation/decisions', 'POST', {
       targetType: 'comment',
