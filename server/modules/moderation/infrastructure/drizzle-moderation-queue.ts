@@ -134,7 +134,9 @@ export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRep
       .update(photos)
       .set({
         status,
-        ...(status === 'published' ? { publishedAt: sql`coalesce(${photos.publishedAt}, ${at}::timestamptz)` } : {}),
+        ...(status === 'published'
+          ? { publishedAt: sql`coalesce(${photos.publishedAt}, ${at.toISOString()}::timestamptz)` }
+          : {}),
       })
       .where(eq(photos.id, photoId))
   },
