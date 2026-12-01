@@ -32,6 +32,7 @@ const BODIES: Record<string, unknown> = {
   'POST /api/auth/mfa/verify': { code: '000000' },
   'POST /api/auth/mfa/challenge': { code: '000000' },
   'PATCH /api/admin/users/[id]/role': { role: 'user' },
+  'PATCH /api/admin/settings': { key: 'moderation.reportsToHide', value: 3 },
   'POST /api/admin/moderation/sanctions': {
     type: 'warning',
     userId: crypto.randomUUID(),
