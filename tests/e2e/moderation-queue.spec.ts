@@ -66,8 +66,8 @@ test('US-52.6 a moderator undoes the automatic removal of a capture from an emai
   await moderatorOnQueue(page)
   const appeal = page.getByRole('region', { name: 'Email appeal' })
   await appeal.getByLabel('Address or identifier of the capture').fill(`https://example.com/p/${photoId}`)
-  await submitAndWait(page, appeal.getByRole('button', { name: 'Find' }), `/api/admin/moderation/photos/${photoId}`)
-  await expect(appeal.getByText('Removed')).toBeVisible()
+  await appeal.getByRole('button', { name: 'Find' }).click() // a GET, which submitAndWait does not wait for
+  await expect(appeal.getByText(/· Removed$/)).toBeVisible({ timeout: 15_000 })
   await appeal.getByLabel('Rule of the Terms').selectOption('other')
   await appeal.getByLabel('Reason told to the author').fill('Appeal accepted: nothing against the rules.')
   await submitAndWait(page, appeal.getByRole('button', { name: 'Undo the removal' }), '/api/admin/moderation/undo')
