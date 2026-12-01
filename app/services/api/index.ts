@@ -272,14 +272,14 @@ export const api = {
   // Report of a capture, comment or profile (US-51.1): 204, also when already reported
   report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
   // Catalogue of the administration (US-54, US-57.1): game versions and the zones typed freely
-  adminGameVersions: () => call('/api/admin/game-versions', AdminGameVersionsResponse),
+  adminGameVersions: (fetch?: typeof $fetch) => call('/api/admin/game-versions', AdminGameVersionsResponse, {}, fetch),
   adminCreateGameVersion: (body: CreateGameVersionBody) =>
     call('/api/admin/game-versions', z.unknown(), { method: 'POST', body }),
   adminUpdateGameVersion: (slug: string, body: UpdateGameVersionBody) =>
     call(`/api/admin/game-versions/${encodeURIComponent(slug)}`, z.unknown(), { method: 'PATCH', body }),
   adminDeleteGameVersion: (slug: string) =>
     call(`/api/admin/game-versions/${encodeURIComponent(slug)}`, z.unknown(), { method: 'DELETE' }),
-  adminCustomZones: () => call('/api/admin/zones/review', CustomZonesResponse),
+  adminCustomZones: (fetch?: typeof $fetch) => call('/api/admin/zones/review', CustomZonesResponse, {}, fetch),
   adminMergeZone: (body: MergeZoneBody) => call('/api/admin/zones/merge', z.unknown(), { method: 'POST', body }),
   adminCreateZone: (body: CreateZoneBody) => call('/api/admin/zones', z.unknown(), { method: 'POST', body }),
 }
