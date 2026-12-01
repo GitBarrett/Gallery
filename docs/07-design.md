@@ -121,7 +121,7 @@ Points de rupture : xs < 480 · sm 480–767 · md 768–1023 · lg 1024–1279 
 | Header | Emblème seul, recherche en icône, avatar ou Sign in ; se masque au défilement vers le bas, réapparaît vers le haut | Header complet sur une ligne |
 | Navigation | **Barre d'onglets en bas** : cible Explore · Leaderboard · **Upload** (central, mis en avant) · Contests · Profile ; **au MVP** (flags désactivés) Explore · Search · **Upload** · Notifications · Profile | Dans le header |
 | Grille masonry | 2 colonnes, gouttière 8 px | 3 (md), 4 (lg), 5 (xl) |
-| Hero home | 70 svh, texte en bas, point focal de la photo respecté | 680 px |
+| Hero home | 50 svh, texte en bas, point focal de la photo respecté ; les premières captures restent au-dessus de la ligne de flottaison (Q108) | 50 svh |
 | PDP | Image pleine largeur, swipe gauche/droite = précédente/suivante, pinch-zoom en plein écran ; barre d'actions collante en bas (Like, Download, Share natif ; Collect avec `features.collections`) ; infobulle d'objet sous l'image | Deux colonnes |
 | Infobulles (qualité, objet) | Ouverture au tap en **bottom sheet** | Survol et focus clavier |
 | Filtres PLP | Bouton « Filters » → bottom sheet plein écran | Barre de filtres |
