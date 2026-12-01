@@ -344,6 +344,17 @@
         "extended": "A contest was extended.",
         "disqualified": "Your contest entry was disqualified.",
         "results": "Contest results are out."
+      },
+      "decision": {
+        "capture": {
+          "published": "A moderator published your capture {title}. Reason: {reason} (rule: {rule}).",
+          "hidden": "A moderator hid your capture {title}. Reason: {reason} (rule: {rule}). You can appeal by email within 6 months: see the Terms.",
+          "rejected": "A moderator removed your capture {title}. Reason: {reason} (rule: {rule}). You can appeal by email within 6 months: see the Terms."
+        },
+        "comment": {
+          "published": "A moderator showed your comment on {title} again. Reason: {reason} (rule: {rule}).",
+          "hidden": "A moderator hid your comment on {title}. Reason: {reason} (rule: {rule}). You can appeal by email within 6 months: see the Terms."
+        }
       }
     },
     "cta": {

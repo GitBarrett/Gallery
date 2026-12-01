@@ -41,6 +41,13 @@ function text(n: NotificationItem) {
   if (n.type === 'quality' && n.detail === 'poor')
     return t('notifications.text.qualityIntro', { title, likes: settings.value?.qualityThresholds.uncommon ?? 3 })
   if (n.type === 'quality') return t('notifications.text.quality', { title, quality: t(`quality.${n.detail}`) })
+  // A moderator's decision states its reason, its rule and the appeal (Digital Services Act, T-51a)
+  if (n.type === 'moderation' && n.reason)
+    return t(`notifications.text.decision.${n.onComment ? 'comment' : 'capture'}.${n.detail}`, {
+      title,
+      reason: n.reason,
+      rule: t(`reports.reasons.${n.rule}`),
+    })
   if (n.type === 'moderation')
     return n.photoId
       ? t(`notifications.text.moderation.${n.detail}`, values)
@@ -56,7 +63,8 @@ function link(n: NotificationItem): { to: string; label: string } {
   if (n.type === 'moderation' && !n.photoId) return { to: '/settings', label: t('notifications.cta.settings') }
   // A failed capture is uploaded again (Q68); a rejected one can be appealed by email (US-50.1, Terms)
   if (n.type === 'moderation' && n.detail === 'failed') return { to: '/upload', label: t('notifications.cta.upload') }
-  if (n.type === 'moderation' && n.detail === 'rejected') return { to: '/terms', label: t('notifications.cta.appeal') }
+  if (n.type === 'moderation' && ['rejected', 'hidden'].includes(n.detail ?? ''))
+    return { to: '/terms', label: t('notifications.cta.appeal') }
   return { to: `/p/${n.photoId}`, label: t('notifications.cta.view') }
 }
 

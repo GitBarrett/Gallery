@@ -495,11 +495,21 @@ T-43 est découpée le 27/11/2026 en T-43a et T-43b : le profil n'affiche pas en
   Motifs, signalement de profil, masquage automatique limité aux signalements de comptes éligibles (vérifiés depuis plus de 7 jours, non sanctionnés).
   Stories : US-51. Tests : U, I, E.
 
-- [ ] **T-51 File de modération et décisions** (dép. T-50, T-18c)
-  File `/admin/moderation`, décisions motivées (Digital Services Act : motif, règle, automatisation), notification de l'auteur avec la **voie de recours par email** (recours traités à la main au MVP, 20/11/2026), annulation d'une décision par un modérateur (capture republiée, auteur notifié), effacement d'un lien de réseau social jugé abusif (audité, notifié avec son motif). Recours dans l'application : T-71 (v1.x).
-  Stories : US-52.1–3, US-52.6, US-82.6. Tests : U, I, E.
+T-51 est découpée le 01/12/2026 en T-51a, T-51b et T-51c : une décision doit aussi déplacer les images (`trash/`, purge du cache, 03 § Pipeline image 6) et porter jusqu'à l'auteur son motif, sa règle et la voie de recours ; l'annulation d'une décision automatique doit régénérer des variantes supprimées.
 
-- [ ] **T-52 Sanctions** (dép. T-51)
+- [x] **T-51a File de modération et décisions : API** (dép. T-50, T-18c)
+  `GET /api/admin/moderation/queue` (contenus `pending_review`, `hidden` et signalés non traités, profils signalés, du plus ancien au plus récent, scores et signalements), `POST /api/admin/moderation/decisions` (publier, masquer, supprimer une capture ; publier, masquer un commentaire ; classer un profil) : motif et règle obligatoires (Digital Services Act), signalements traités, `audit_log`, images déplacées ou restaurées, notification de l'auteur avec motif, règle, automatisation et **voie de recours par email** (recours traités à la main au MVP, 20/11/2026) ; le masquage automatique de T-50 déplace aussi les images. Recours dans l'application : T-71 (v1.x).
+  Stories : US-52.1–3. Tests : U, I.
+
+- [ ] **T-51b File de modération et décisions : écran** (dép. T-51a)
+  Écran `/admin/moderation` : file, aperçu, scores, signalements, formulaire de décision (motif, règle).
+  Stories : US-52.1–2. Tests : C, E.
+
+- [ ] **T-51c Annulation d'une décision et liens abusifs** (dép. T-51a)
+  Annulation d'une décision par un modérateur (capture republiée, variantes régénérées si besoin, auteur notifié), effacement d'un lien de réseau social jugé abusif (audité, notifié avec son motif).
+  Stories : US-52.6, US-82.6. Tests : U, I, E.
+
+- [ ] **T-52 Sanctions** (dép. T-51a)
   Avertissement, suspension, bannissement (admin + réauthentification), effets sur toutes les politiques, `banned_identities` contre la réinscription.
   Stories : US-53. Tests : U, I (matrice avec rôle suspendu), E.
 

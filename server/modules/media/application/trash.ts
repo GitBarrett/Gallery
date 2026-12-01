@@ -14,3 +14,12 @@ export async function moveToTrash(storage: ObjectStorage, key: string): Promise<
   })
   await storage.delete(key)
 }
+
+/** Brings an object back from `trash/`; does nothing when it is not there (already back, or never moved). */
+export async function restoreFromTrash(storage: ObjectStorage, key: string): Promise<void> {
+  const stored = await storage.head(trashKey(key))
+  const body = stored && (await storage.read(trashKey(key)))
+  if (!stored || !body) return
+  await storage.put(key, body, { bytes: stored.bytes, contentType: stored.contentType ?? 'application/octet-stream' })
+  await storage.delete(trashKey(key))
+}

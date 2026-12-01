@@ -8,5 +8,8 @@ export function orThrow<R extends Result<unknown, ModerationError>>(result: R): 
   if (error.kind === 'rate_limited')
     throw new AppError('RATE_LIMITED', 'Too many reports', { retryAfterSeconds: error.retryAfterSeconds })
   if (error.kind === 'forbidden') throw new AppError('FORBIDDEN', 'Forbidden', { reason: error.reason })
+  if (error.kind === 'invalid')
+    throw new AppError('VALIDATION_FAILED', `Invalid ${error.field}`, { field: error.field, reason: error.reason })
+  if (error.kind === 'conflict') throw new AppError('CONFLICT', error.reason, { reason: error.reason })
   throw new AppError('NOT_FOUND', 'Not found')
 }

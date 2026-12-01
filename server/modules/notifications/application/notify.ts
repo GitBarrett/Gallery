@@ -9,7 +9,17 @@ export type NotificationEvent = { userId: string } & (
   | { type: 'like'; photoId: string; actorId: string }
   | { type: 'comment'; photoId: string; commentId: string; actorId: string }
   | { type: 'follow'; actorId: string }
-  | { type: 'moderation'; photoId?: string; outcome: 'published' | 'pending_review' | 'rejected' | 'failed' }
+  | {
+      type: 'moderation'
+      photoId?: string
+      /** A decision on a comment of `photoId` (T-51a). */
+      commentId?: string
+      outcome: 'published' | 'pending_review' | 'rejected' | 'failed' | 'hidden'
+      /** A moderator's decision: reason and rule told to the author (Digital Services Act); `automated` false. */
+      reason?: string
+      rule?: string
+      automated?: boolean
+    }
   | { type: 'quality'; photoId: string; quality: Quality }
   | {
       type: 'contest'

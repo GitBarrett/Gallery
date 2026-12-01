@@ -7,7 +7,17 @@ import { useUnread } from './useUnread'
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
 const startOfToday = new Date(new Date().setHours(0, 0, 0, 0)).getTime()
-const base = { actor: null, others: 0, photoId: null, photoTitle: null, detail: null, read: false }
+const base = {
+  actor: null,
+  others: 0,
+  photoId: null,
+  photoTitle: null,
+  detail: null,
+  read: false,
+  reason: null,
+  rule: null,
+  onComment: false,
+}
 const photo = '0193a000-0000-7000-8000-000000000001'
 const item = (id: number, fields: Partial<NotificationItem>): NotificationItem => ({
   ...base,
@@ -82,5 +92,28 @@ describe('QuestLog', () => {
     expect(useUnread().value).toBe(0)
     await unreadTab!.trigger('click')
     expect(wrapper.text()).toContain('No new quests. Go capture something beautiful.')
+  })
+  it("US-52.2 a moderator's decision tells its reason, its rule and the appeal by email", async () => {
+    const automatic = listed[3]!
+    listed[3] = item(4, {
+      type: 'moderation',
+      detail: 'hidden',
+      photoId: photo,
+      photoTitle: 'Dawn on the Plains',
+      reason: 'Shows a private address in the chat.',
+      rule: 'personal_info',
+      onComment: true,
+      createdAt: hoursAgo(72),
+    })
+    try {
+      const row = (await mount()).findAll('li')[3]!
+      expect(row.get('p').text()).toBe(
+        'A moderator hid your comment on “Dawn on the Plains”. Reason: Shows a private address in the chat. ' +
+          '(rule: Personal information). You can appeal by email within 6 months: see the Terms.',
+      )
+      expect(row.get('a').attributes('href')).toBe('/terms')
+    } finally {
+      listed[3] = automatic
+    }
   })
 })

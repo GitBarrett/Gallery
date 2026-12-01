@@ -2,7 +2,14 @@ import type { Db } from '../db/client'
 import { outboxRelay, type QueueProducers } from '../db/outbox'
 import { dbRateLimiter } from '../db/rate-limiter'
 import { drizzleUnitOfWork } from '../db/unit-of-work'
-import { drizzleReportsRepository, reportContent } from '../modules/moderation'
+import {
+  decideModeration,
+  drizzleModerationQueue,
+  drizzleReportsRepository,
+  listModerationQueue,
+  reportContent,
+  type CaptureImages,
+} from '../modules/moderation'
 import {
   argon2idHasher,
   battlenetOAuthProvider,
@@ -89,6 +96,9 @@ import {
   editCapture,
   deleteCapture,
   cloudflareCachePurger,
+  removeImages,
+  restoreImages,
+  trashCapture,
   type R2Bucket,
 } from '../modules/media'
 import {
@@ -167,6 +177,8 @@ export interface Container {
   }
   moderation: {
     reportContent: UseCase<typeof reportContent>
+    queue: UseCase<typeof listModerationQueue>
+    decide: UseCase<typeof decideModeration>
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
@@ -277,6 +289,12 @@ export function createContainer({
             clientSecret: required(config.googleClientSecret, 'NUXT_OAUTH_GOOGLE_CLIENT_SECRET'),
             fetch: fetcher,
           })
+  // The images of a capture that moderation hides, restores or removes (03 § Pipeline image 6)
+  const captureImages = (): CaptureImages => {
+    const purger = cloudflareCachePurger({ token: config.cfApiTokenPurge, zoneId: config.cfZoneId, fetch: fetcher })
+    const images = { storage: storage(), purger, siteUrl: config.siteUrl }
+    return { hide: removeImages(images), restore: restoreImages(images), remove: trashCapture(images) }
+  }
   const mfaDeps = () => ({
     repo: drizzleIdentityRepository(db()),
     uow: identityUow(),
@@ -473,6 +491,14 @@ export function createContainer({
           limiter: dbRateLimiter(db(), ipHashKey(), clock),
           clock,
           reportsToHide: async () => (await readSettings(logger))['moderation.reportsToHide'],
+          images: captureImages(),
+        })(cmd),
+      queue: (cmd) => listModerationQueue({ repo: drizzleModerationQueue(db()) })(cmd),
+      decide: (cmd) =>
+        decideModeration({
+          uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
+          images: captureImages(),
+          clock,
         })(cmd),
     },
     catalog: {

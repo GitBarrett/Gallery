@@ -12,11 +12,13 @@ const newVerified = new Date('2026-11-22T12:00:00Z')
 function setup() {
   const fake = inMemoryReportsRepository()
   const { uow } = inMemoryUnitOfWork(fake.repo)
+  const hidden: string[] = []
   const run = reportContent({
     uow,
     limiter: inMemoryRateLimiter(clock),
     clock,
     reportsToHide: async () => 3,
+    images: { hide: async (photoId) => void hidden.push(photoId) },
   })
   fake.targets.push({ targetType: 'photo', targetId: 'p1', ownerId: 'author', status: 'published' })
   fake.targets.push({ targetType: 'profile', targetId: 'author', ownerId: 'author', status: 'active' })
@@ -30,7 +32,7 @@ function setup() {
     emailVerified: true,
     mfaVerified: false,
   })
-  return { fake, run, actor }
+  return { fake, run, actor, hidden }
 }
 
 describe('reportContent (T-50)', () => {
@@ -48,15 +50,17 @@ describe('reportContent (T-50)', () => {
   })
 
   it('US-51.2 auto-hides after 3 eligible reports, while ineligible (<7 days) reports do not trigger hiding', async () => {
-    const { fake, run, actor } = setup()
+    const { fake, run, actor, hidden } = setup()
     await run({ actor: actor('young'), targetType: 'photo', targetId: 'p1', reason: 'nudity' })
     await run({ actor: actor('r1'), targetType: 'photo', targetId: 'p1', reason: 'nudity' })
     await run({ actor: actor('r2'), targetType: 'photo', targetId: 'p1', reason: 'nudity' })
     expect(fake.targets[0]!.status).toBe('published') // only 2 eligible so far
+    expect(hidden).toEqual([])
 
     const third = await run({ actor: actor('r3'), targetType: 'photo', targetId: 'p1', reason: 'nudity' })
     expect(third).toEqual({ ok: true, value: { recorded: true, hidden: true } })
     expect(fake.targets[0]!.status).toBe('hidden')
+    expect(hidden).toEqual(['p1']) // its images leave the edge cache
   })
 
   it('US-51.1 supports reporting a profile and refuses reporting own content', async () => {

@@ -16,6 +16,11 @@ export interface NotificationView {
   photoId: string | null
   photoTitle: string | null
   detail: string | null
+  /** A moderator's decision (Digital Services Act): its reason and rule; null for an automatic one (T-51a). */
+  reason: string | null
+  rule: string | null
+  /** The decision is about a comment on the capture, not the capture. */
+  onComment: boolean
 }
 
 type Payload = {
@@ -25,6 +30,9 @@ type Payload = {
   outcome?: string
   quality?: string
   event?: string
+  commentId?: string
+  reason?: string
+  rule?: string
 }
 
 // shortcut: the 50 latest only, no paging; enough while a member gets few notifications (6-month retention), add a
@@ -76,8 +84,12 @@ function viewOf(
     photoId,
     photoTitle: titles.get(photoId ?? '') ?? null,
     detail: detailOf(p),
+    ...decisionOf(p),
   }
 }
+
+/** A moderator's decision (T-51a): its reason and rule; whether it is about a comment. */
+const decisionOf = (p: Payload) => ({ reason: p.reason ?? null, rule: p.rule ?? null, onComment: Boolean(p.commentId) })
 
 const detailOf = (p: Payload) => p.outcome ?? p.quality ?? p.event ?? null
 

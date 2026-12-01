@@ -344,6 +344,17 @@
         "extended": "Un concours a été prolongé.",
         "disqualified": "Votre participation à un concours a été disqualifiée.",
         "results": "Les résultats du concours sont publiés."
+      },
+      "decision": {
+        "capture": {
+          "published": "Un modérateur a publié votre capture {title}. Motif : {reason} (règle : {rule}).",
+          "hidden": "Un modérateur a masqué votre capture {title}. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions.",
+          "rejected": "Un modérateur a supprimé votre capture {title}. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions."
+        },
+        "comment": {
+          "published": "Un modérateur a de nouveau affiché votre commentaire sur {title}. Motif : {reason} (règle : {rule}).",
+          "hidden": "Un modérateur a masqué votre commentaire sur {title}. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions."
+        }
       }
     },
     "cta": {

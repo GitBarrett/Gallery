@@ -18,6 +18,11 @@ export const NotificationItem = z.strictObject({
   photoTitle: z.string().nullable(),
   /** Moderation outcome, quality tier or contest event. */
   detail: z.string().nullable(),
+  /** A moderator's decision: its reason and the rule of the Terms (Digital Services Act); null when automatic. */
+  reason: z.string().nullable(),
+  rule: z.string().nullable(),
+  /** The decision is about the member's comment on the capture. */
+  onComment: z.boolean(),
 })
 export type NotificationItem = z.infer<typeof NotificationItem>
 

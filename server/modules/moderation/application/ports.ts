@@ -48,7 +48,73 @@ export interface ReportsRepository {
   findReporter(userId: string): Promise<{ emailVerifiedAt: Date | null; status: string } | null>
   /** Inserts the report; `false` when the reporter already reported this target (US-51.3). */
   createReport(report: NewReport): Promise<boolean>
+  /** Eligible reports not closed by a decision yet. */
   countEligibleReports(targetType: ReportTarget, targetId: string): Promise<number>
   /** Hides a shown capture or comment (US-51.2); a profile is not hidden, its reports feed the queue. */
   hideTarget(targetType: ReportTarget, targetId: string): Promise<void>
+}
+
+/** An open report shown in the queue (US-52.1). */
+export interface QueueReport {
+  reason: ReportReason
+  comment: string | null
+  /** Counts for the automatic hiding (US-51.2). */
+  eligible: boolean
+  createdAt: Date
+}
+
+/** A content or profile waiting for a moderator (US-52.1). */
+export interface QueueItem {
+  targetType: ReportTarget
+  targetId: string
+  /** Status of the capture, the comment or the account. */
+  status: string
+  authorId: string
+  authorUsername: string
+  /** The capture itself, or the commented one; null for a profile. */
+  photoId: string | null
+  /** Title of the capture, text of the comment; null for a profile. */
+  text: string | null
+  /** The oldest open report, or the content's date when it waits without report (automatic moderation). */
+  since: Date
+  /** Raw scores of the automatic moderation of a capture (US-52.6). */
+  scores: Record<string, unknown> | null
+  reports: QueueReport[]
+}
+
+/** Port: the moderation queue and the moderators' decisions (`photos`, `comments`, `reports`, `audit_log`). */
+export interface ModerationQueueRepository {
+  /** Captures `pending_review` and every target with an open report (hidden by the reports or not), oldest first. */
+  listQueue(limit: number): Promise<QueueItem[]>
+  /** Author and status of a capture, a comment (with its capture) or an account; null when gone. */
+  findTarget(
+    targetType: ReportTarget,
+    targetId: string,
+  ): Promise<{ authorId: string; status: string; photoId: string | null } | null>
+  /** `published` also dates the first publication. */
+  setPhotoStatus(photoId: string, status: 'published' | 'hidden' | 'rejected', at: Date): Promise<void>
+  setCommentStatus(commentId: string, status: 'visible' | 'hidden'): Promise<void>
+  /** The open reports of the target leave the queue. */
+  resolveReports(targetType: ReportTarget, targetId: string, at: Date): Promise<void>
+  /** Captures of the account that are published (US-71.3: the first one is explained). */
+  publishedCount(userId: string): Promise<number>
+  /** Insert-only row of the audit_log (US-58.1). */
+  writeAudit(entry: {
+    actorId: string
+    action: string
+    targetType: string
+    targetId: string
+    before: unknown
+    after: unknown
+  }): Promise<void>
+}
+
+/** Port: the images of a capture in the private bucket (03 § Pipeline image 6), implemented by the media module. */
+export interface CaptureImages {
+  /** Hidden: the variants go to `trash/`, the public addresses are purged from the edge cache. */
+  hide(photoId: string): Promise<void>
+  /** Published again: the variants come back from `trash/`. */
+  restore(photoId: string): Promise<void>
+  /** Removed: the cleaned original goes to `trash/` too. */
+  remove(photoId: string): Promise<void>
 }

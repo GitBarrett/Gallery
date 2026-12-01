@@ -592,6 +592,8 @@ export const reports = pgTable(
     comment: text('comment'),
     // reporter verified for more than 7 days and not sanctioned when reporting: counts for the automatic hiding
     eligible: boolean('eligible').notNull(),
+    // set when a moderator decides on the target (T-51a): the report leaves the queue
+    resolvedAt: at('resolved_at'),
     createdAt: createdAt(),
   },
   (t) => [
@@ -602,5 +604,8 @@ export const reports = pgTable(
     ),
     uniqueIndex('reports_unique_idx').on(t.reporterId, t.targetType, t.targetId),
     index('reports_target_idx').on(t.targetType, t.targetId),
+    index('reports_open_idx')
+      .on(t.createdAt)
+      .where(sql`${t.resolvedAt} is null`),
   ],
 )

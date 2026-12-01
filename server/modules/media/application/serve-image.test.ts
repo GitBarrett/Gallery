@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { inMemoryMediaRepository } from '../../../../tests/fakes/in-memory-media-repository'
 import { inMemoryObjectStorage } from '../../../../tests/fakes/in-memory-object-storage'
-import { IMAGE_SIZES, removeImages, serveImage } from './serve-image'
+import { IMAGE_SIZES, removeImages, restoreImages, serveImage } from './serve-image'
 
 const ID = '0193a000-0000-7000-8000-0000000000aa'
 type Viewer = Parameters<ReturnType<typeof serveImage>>[0]['viewer']
@@ -84,6 +84,19 @@ describe('removeImages', () => {
       ['1200.jpg', '1200.webp', '2400.webp', '400.webp', '800.webp'].map((n) => `trash/variants/${ID}/${n}`),
     )
     expect(purged).toEqual([['400', '800', '1200', '2400', 'og.jpg'].map((s) => `https://ls.gg/img/${ID}/${s}`)])
+    expect(await text(await serve('800', owner, true))).toBe('800.webp')
+  })
+})
+
+describe('restoreImages', () => {
+  it('US-52.2 brings the variants of a hidden capture back from trash/, then serves them to all', async () => {
+    const { serve, storage, objects } = await setup('hidden')
+    await removeImages({ storage, purger: { purge: async () => {} }, siteUrl: 'https://ls.gg' })(ID)
+    await restoreImages({ storage })(ID)
+    await restoreImages({ storage })(ID) // a replay changes nothing
+    expect([...objects.keys()].sort()).toEqual(
+      ['1200.jpg', '1200.webp', '2400.webp', '400.webp', '800.webp'].map((n) => `variants/${ID}/${n}`),
+    )
     expect(await text(await serve('800', owner, true))).toBe('800.webp')
   })
 })

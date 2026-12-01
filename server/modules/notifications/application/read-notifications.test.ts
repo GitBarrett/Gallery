@@ -55,6 +55,9 @@ describe('Quest log', () => {
         photoId: null,
         photoTitle: null,
         detail: null,
+        reason: null,
+        rule: null,
+        onComment: false,
       },
     ])
   })
