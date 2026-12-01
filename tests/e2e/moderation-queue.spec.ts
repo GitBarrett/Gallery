@@ -9,10 +9,10 @@ import { post, publishCapture, testRoute, verifiedMember } from './members'
 test.describe.configure({ timeout: 180_000 })
 
 /** A new member made moderator, past the TOTP setup that the queue asks first (US-55.2), back on the queue. */
-async function moderatorOnQueue(page: Page) {
+async function moderatorOnQueue(page: Page, role: 'moderator' | 'admin' = 'moderator') {
   await page.goto('/signin')
   const moderator = await verifiedMember(page)
-  expect((await post(page, '/__test/staff', { email: moderator.email })).status).toBe(200)
+  expect((await post(page, '/__test/staff', { email: moderator.email, role })).status).toBe(200)
   await page.goto('/admin/moderation')
   await expect(page).toHaveURL(/\/mfa\/setup/, { timeout: 15_000 })
   await hydrated(page)
@@ -23,6 +23,7 @@ async function moderatorOnQueue(page: Page) {
   await page.getByRole('button', { name: 'I have saved my codes' }).click()
   await expect(page).toHaveURL('/admin/moderation', { timeout: 15_000 })
   await hydrated(page)
+  return secret
 }
 
 test.beforeEach(async ({ page, browserName }, testInfo) => {
@@ -134,5 +135,33 @@ test('US-53.1 a moderator suspends a reported profile for 3 days', async ({ page
   await card.getByLabel('Reason told to the author').fill('Insults in every comment of the week.')
   await submitAndWait(page, card.getByRole('button', { name: 'Apply the decision' }), '/api/admin/moderation/sanctions')
   await expect(page.getByRole('status').filter({ hasText: 'suspended for 3 days' })).toBeVisible()
+  await expect(card).toHaveCount(0)
+})
+
+test('US-53.3 US-53.4 an admin bans a reported profile after a reauthentication', async ({ page, context }) => {
+  const member = await verifiedMember(page)
+  const memberId = await page.evaluate(async () => (await (await fetch('/api/me')).json()).id as string)
+
+  await context.clearCookies()
+  await page.goto('/signin')
+  await verifiedMember(page)
+  expect((await post(page, '/api/reports', { targetType: 'profile', targetId: memberId, reason: 'hate' })).status).toBe(
+    204,
+  )
+
+  await context.clearCookies()
+  const secret = await moderatorOnQueue(page, 'admin')
+  const card = page.getByRole('article', { name: `Profile · ${member.username}` })
+  await card.getByRole('radio', { name: 'Ban (admin)' }).check()
+  await card.getByLabel('Rule of the Terms').selectOption('hate')
+  await card.getByLabel('Reason told to the author').fill('Repeated hate after a suspension.')
+  await submitAndWait(page, card.getByRole('button', { name: 'Apply the decision' }), '/api/admin/moderation/ban')
+
+  // A ban asks for a reauthentication within 5 min (US-53.4), then runs again
+  const dialog = page.getByRole('dialog', { name: 'Confirm it is you' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByLabel('Verification code').fill(await totpAt(secret, Math.floor(Date.now() / 30_000)))
+  await submitAndWait(page, dialog.getByRole('button', { name: 'Confirm' }), '/api/auth/reauth')
+  await expect(page.getByRole('status').filter({ hasText: 'banned, told by email' })).toBeVisible()
   await expect(card).toHaveCount(0)
 })

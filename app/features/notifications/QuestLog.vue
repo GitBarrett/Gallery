@@ -34,7 +34,7 @@ const groups = computed(() => {
   ].filter((group) => group.items.length)
 })
 
-const ACCOUNT = new Set(['warned', 'suspended', 'suspension_lifted'])
+const ACCOUNT = new Set(['warned', 'suspended', 'suspension_lifted', 'ban_lifted'])
 
 /** Brand name of a network, or « website » in the language of the page. */
 const platformName = (platform: string | null) =>

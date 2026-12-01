@@ -137,6 +137,13 @@ export interface SessionSummary {
   userAgentSummary: string | null
 }
 
+/** Port: a keyed fingerprint (HMAC) of an identity, kept instead of the identity itself (US-53.5). */
+export type Fingerprint = (value: string) => Promise<string>
+
+/** What a fingerprint is taken of: the lower-case email, or the provider and subject of an OAuth identity. */
+export const emailIdentity = (email: string) => `email:${email.toLowerCase()}`
+export const oauthIdentity = (provider: string, subject: string) => `oauth:${provider}:${subject}`
+
 export type Role = Actor['role']
 
 /** An account as the administration lists it (`/api/admin/users`). */
@@ -188,6 +195,8 @@ export interface IdentityRepository {
   /** Clears the TOTP and the recovery codes, revokes every session (US-55.5). */
   resetMfa(userId: string, at: Date): Promise<void>
   writeAudit(entry: AuditEntry): Promise<void>
+  /** Whether one of these fingerprints belongs to a ban still running at `at` (US-53.5). */
+  isBannedIdentity(fingerprints: string[], at: Date): Promise<boolean>
   findCredentials(email: string): Promise<{ userId: string; passwordHash: string | null; status: string } | null>
   /** Public fields of the account of `username`, ignoring case; `username` in its display case. */
   findProfile(username: string): Promise<{

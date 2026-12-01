@@ -361,7 +361,8 @@
         "account": {
           "warned": "Un modérateur vous a adressé un avertissement. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions.",
           "suspended": "Votre compte est suspendu jusqu'au {until} : vous pouvez toujours naviguer, mais plus publier, liker ni commenter. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions.",
-          "suspension_lifted": "Un modérateur a levé votre suspension. Motif : {reason}."
+          "suspension_lifted": "Un modérateur a levé votre suspension. Motif : {reason}.",
+          "ban_lifted": "Un admin a levé le bannissement de votre compte : bon retour parmi nous. Motif : {reason}."
         }
       }
     },
@@ -725,7 +726,10 @@
       "roleDone": "{username} est maintenant {role}.",
       "resetMfa": "Réinitialiser la double authentification",
       "resetDone": "Double authentification de {username} réinitialisée : toutes ses sessions sont fermées, à reconfigurer à la prochaine connexion.",
-      "lastAdmin": "Le dernier admin ne peut pas être rétrogradé : promouvez d'abord un autre admin."
+      "lastAdmin": "Le dernier admin ne peut pas être rétrogradé : promouvez d'abord un autre admin.",
+      "liftBan": "Lever le bannissement",
+      "liftReason": "Motif de la levée",
+      "liftDone": "Bannissement de {username} levé."
     },
     "moderationLink": "File de modération"
   },
@@ -802,12 +806,14 @@
       "warning": "Avertir",
       "suspension": "Suspendre",
       "lift": "Lever la suspension",
-      "days": "Jours de suspension (1 à 90)"
+      "days": "Jours de suspension (1 à 90)",
+      "ban": "Bannir (admin)"
     },
     "sanctionDone": {
       "warning": "{username} averti, motif transmis.",
       "suspension": "{username} suspendu {days} jours, motif transmis.",
-      "lift": "Suspension de {username} levée."
+      "lift": "Suspension de {username} levée.",
+      "ban": "{username} banni, prévenu par email."
     }
   }
 }

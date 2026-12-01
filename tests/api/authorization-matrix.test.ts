@@ -35,6 +35,12 @@ const BODIES: Record<string, unknown> = {
     reason: 'Insults in the comments.',
     rule: 'hate',
   },
+  'POST /api/admin/moderation/ban': {
+    userId: crypto.randomUUID(),
+    reason: 'Repeated hate after a suspension.',
+    rule: 'hate',
+  },
+  'POST /api/admin/moderation/ban/lift': { userId: crypto.randomUUID(), reason: 'Lifted after an appeal.' },
   'POST /api/admin/moderation/sanctions/lift': { userId: crypto.randomUUID(), reason: 'Lifted after a talk.' },
   'POST /api/admin/moderation/remove-link': {
     userId: crypto.randomUUID(),

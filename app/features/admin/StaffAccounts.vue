@@ -60,6 +60,19 @@ function resetMfa(user: AdminUser) {
   })
 }
 
+/** US-53.4: an admin lifts a ban with a reason; the account is active again. */
+const liftFor = ref<string>()
+const liftReason = ref('')
+function liftBan(user: AdminUser) {
+  return sensitive(async () => {
+    await api.moderationLiftBan({ userId: user.id, reason: liftReason.value.trim() })
+    items.value = items.value?.map((u) => (u.id === user.id ? { ...u, status: 'active' } : u))
+    liftFor.value = undefined
+    liftReason.value = ''
+    done.value = t('admin.staff.liftDone', { username: user.username })
+  })
+}
+
 async function reauthenticated() {
   const action = pending
   pending = undefined
@@ -94,6 +107,17 @@ async function reauthenticated() {
         >
           {{ t('admin.staff.resetMfa') }}
         </UiButton>
+        <UiButton
+          v-if="props.admin && user.status === 'banned' && liftFor !== user.id"
+          variant="secondary"
+          @click="liftFor = user.id"
+        >
+          {{ t('admin.staff.liftBan') }}
+        </UiButton>
+        <form v-if="liftFor === user.id" class="lift" @submit.prevent="liftBan(user)">
+          <UiInput v-model="liftReason" :label="t('admin.staff.liftReason')" required minlength="10" maxlength="500" />
+          <UiButton type="submit">{{ t('admin.staff.liftBan') }}</UiButton>
+        </form>
       </li>
     </ul>
     <ReauthDialog v-model:open="reauthOpen" @done="reauthenticated" />
@@ -137,6 +161,14 @@ async function reauthenticated() {
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
+}
+
+.lift {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: var(--space-2);
+  align-items: end;
 }
 
 .name {

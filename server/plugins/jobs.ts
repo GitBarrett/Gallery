@@ -17,6 +17,7 @@ import {
   emailsConsumer,
   fakeMailer,
   mailboxMailer,
+  purgeExpiredBans,
   purgeExpiredRedirects,
   liftEndedSuspensions,
   purgeExpiredTokens,
@@ -175,6 +176,7 @@ const crons = (env: Bindings): Record<string, CronHandler[]> => ({
   '15 3 * * *': [
     withDb(env, (db) => relayOf(env, db).purge()),
     withDb(env, (db) => purgeExpiredRedirects(db, systemClock)), // former usernames (T-16b)
+    withDb(env, (db) => purgeExpiredBans(db, systemClock)), // fingerprints of bans past their year (US-53.5)
     withDb(env, (db) => purgeNotifications({ repo: drizzleNotificationsRepository(db), clock: systemClock })()),
     withDb(env, (db) => purgeDownloads({ downloads: drizzleDownloadLog(db), clock: systemClock })()), // US-23.1
     ...(env.R2 ? [withDb(env, (db) => sitemapOf(db, env.R2!))] : []), // US-25.2

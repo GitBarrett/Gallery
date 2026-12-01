@@ -84,3 +84,7 @@ export type SanctionBody = z.infer<typeof SanctionBody>
 /** POST /api/admin/moderation/sanctions/lift (US-53.1): a suspension lifted before its end. */
 export const LiftBody = z.strictObject({ userId: z.uuid(), reason })
 export type LiftBody = z.infer<typeof LiftBody>
+
+/** POST /api/admin/moderation/ban (US-53.3, US-53.4): an admin after the TOTP and a reauthentication < 5 min. */
+export const BanBody = z.strictObject({ userId: z.uuid(), reason, rule })
+export type BanBody = z.infer<typeof BanBody>

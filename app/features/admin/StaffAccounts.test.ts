@@ -12,7 +12,17 @@ let reauthed = false
 let roleCalls: unknown[] = []
 let roleHandler: (event: H3Event) => unknown
 
-registerEndpoint('/api/admin/users', () => ({ items: [ASH] }))
+const BANNED = { id: '0193a000-0000-7000-8000-0000000000c3', username: 'Gruul', role: 'user', status: 'banned' }
+const lifted: unknown[] = []
+registerEndpoint('/api/admin/users', () => ({ items: [ASH, BANNED] }))
+registerEndpoint('/api/admin/moderation/ban/lift', {
+  method: 'POST',
+  handler: async (event) => {
+    lifted.push(await readBody(event))
+    setResponseStatus(event, 204)
+    return null
+  },
+})
 registerEndpoint(`/api/admin/users/${ASH.id}/role`, { method: 'PATCH', handler: (event) => roleHandler(event) })
 registerEndpoint(`/api/admin/users/${ASH.id}/mfa-reset`, {
   method: 'POST',
@@ -95,5 +105,20 @@ describe('StaffAccounts', () => {
     expect(wrapper.find('select').exists()).toBe(false)
     expect(wrapper.text()).toContain('Moderator')
     expect(wrapper.findAll('button').some((b) => b.text() === 'Reset two-factor')).toBe(false)
+  })
+
+  it('US-53.4 an admin lifts a ban with a reason; the account shows active', async () => {
+    reauthed = true
+    const wrapper = await found()
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Lift the ban')!
+      .trigger('click')
+    await wrapper.get('form.lift input').setValue('Appeal accepted by email.')
+    await wrapper.get('form.lift').trigger('submit')
+    await flushPromises()
+    expect(lifted).toEqual([{ userId: BANNED.id, reason: 'Appeal accepted by email.' }])
+    expect(wrapper.get('[role="status"]').text()).toBe('Ban of Gruul lifted.')
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Lift the ban')).toBe(false)
   })
 })

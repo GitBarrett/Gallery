@@ -56,6 +56,7 @@ import {
   QueueItem,
   QueueResponse,
   type DecisionBody,
+  type BanBody,
   type LiftBody,
   type RemoveLinkBody,
   type SanctionBody,
@@ -243,6 +244,9 @@ export const api = {
     call('/api/admin/moderation/sanctions', z.unknown(), { method: 'POST', body }),
   moderationLift: (body: LiftBody) =>
     call('/api/admin/moderation/sanctions/lift', z.unknown(), { method: 'POST', body }),
+  // A ban and its lift (US-53.3, US-53.4): an admin after a reauthentication (204)
+  moderationBan: (body: BanBody) => call('/api/admin/moderation/ban', z.unknown(), { method: 'POST', body }),
+  moderationLiftBan: (body: LiftBody) => call('/api/admin/moderation/ban/lift', z.unknown(), { method: 'POST', body }),
   // Report of a capture, comment or profile (US-51.1): 204, also when already reported
   report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
 }

@@ -5,7 +5,9 @@ import { drizzleUnitOfWork } from '../db/unit-of-work'
 import {
   decideModeration,
   drizzleModerationQueue,
+  banAccount,
   inspectCapture,
+  liftBan,
   liftSuspension,
   removeAbusiveLink,
   sanctionAccount,
@@ -38,6 +40,7 @@ import {
   resetPassword,
   changePassword,
   aesGcmSecretBox,
+  hmacFingerprint,
   startMfaSetup,
   mfaStatus,
   verifyMfa,
@@ -190,6 +193,8 @@ export interface Container {
     removeLink: UseCase<typeof removeAbusiveLink>
     sanction: UseCase<typeof sanctionAccount>
     liftSuspension: UseCase<typeof liftSuspension>
+    ban: UseCase<typeof banAccount>
+    liftBan: UseCase<typeof liftBan>
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
@@ -527,6 +532,17 @@ export function createContainer({
           uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
           clock,
         })(cmd),
+      ban: (cmd) =>
+        banAccount({
+          uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
+          clock,
+          fingerprint: hmacFingerprint(ipHashKey()),
+        })(cmd),
+      liftBan: (cmd) =>
+        liftBan({
+          uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
+          clock,
+        })(cmd),
       removeLink: (cmd) =>
         removeAbusiveLink({
           uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
@@ -554,6 +570,7 @@ export function createContainer({
           ids,
           clock,
           inviteOnly,
+          fingerprint: hmacFingerprint(ipHashKey()),
         })(cmd),
       verifyEmail: (cmd) => verifyEmail({ uow: identityUow(), clock })(cmd),
       joinWaitlist: (cmd) =>
@@ -648,6 +665,7 @@ export function createContainer({
           ids,
           clock,
           inviteOnly,
+          fingerprint: hmacFingerprint(ipHashKey()),
         })(cmd),
     },
   }

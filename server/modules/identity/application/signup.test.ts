@@ -9,7 +9,7 @@ import { signup, TERMS_VERSION } from './signup'
 const clock = fixedClock('2026-11-22T12:00:00Z')
 
 function setup({ inviteOnly = false } = {}) {
-  const { repo, users, invites } = inMemoryIdentityRepository()
+  const { repo, users, invites, banned, auditLogs } = inMemoryIdentityRepository()
   const { uow, sent } = inMemoryUnitOfWork(repo)
   const hasher = { hash: vi.fn(async (p: string) => `hashed:${p}`), verify: vi.fn() }
   let n = 0
@@ -22,8 +22,9 @@ function setup({ inviteOnly = false } = {}) {
     ids: { next: () => `user-${++n}` },
     clock,
     inviteOnly: async () => inviteOnly,
+    fingerprint: async (value) => `fp:${value}`,
   })
-  return { run, users, sent, hasher, invites, repo }
+  return { run, users, sent, hasher, invites, repo, banned, auditLogs }
 }
 
 const body = {
@@ -173,5 +174,14 @@ describe('signup', () => {
       const { run } = setup()
       expect(await run({ ...body, inviteToken: 'unknown' })).toEqual({ ok: true, value: undefined })
     })
+  })
+
+  it('US-53.5 refuses the email of a banned account like a used one, journals the fingerprint only', async () => {
+    const { run, users, sent, banned, auditLogs } = setup()
+    banned.push({ fingerprints: ['fp:email:ash@example.com'], expiresAt: new Date('2027-12-01T00:00:00Z') })
+    expect(await run({ ...body, email: 'Ash@Example.com' })).toEqual({ ok: true, value: undefined })
+    expect(users).toEqual([])
+    expect(sent()).toEqual([])
+    expect(auditLogs).toMatchObject([{ action: 'signup.refused_banned', targetId: 'fp:email:ash@example.com' }])
   })
 })

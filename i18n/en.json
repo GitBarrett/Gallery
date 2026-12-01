@@ -361,7 +361,8 @@
         "account": {
           "warned": "A moderator warned you. Reason: {reason} (rule: {rule}). You can appeal by email within 6 months: see the Terms.",
           "suspended": "Your account is suspended until {until}: you can still browse, but not post, like or comment. Reason: {reason} (rule: {rule}). You can appeal by email within 6 months: see the Terms.",
-          "suspension_lifted": "A moderator lifted your suspension. Reason: {reason}."
+          "suspension_lifted": "A moderator lifted your suspension. Reason: {reason}.",
+          "ban_lifted": "An admin lifted the ban of your account: welcome back. Reason: {reason}."
         }
       }
     },
@@ -725,7 +726,10 @@
       "roleDone": "{username} is now {role}.",
       "resetMfa": "Reset two-factor",
       "resetDone": "Two-factor authentication of {username} reset: all their sessions are closed, to set up again at the next sign-in.",
-      "lastAdmin": "The last admin cannot be demoted: promote another admin first."
+      "lastAdmin": "The last admin cannot be demoted: promote another admin first.",
+      "liftBan": "Lift the ban",
+      "liftReason": "Reason of the lift",
+      "liftDone": "Ban of {username} lifted."
     },
     "moderationLink": "Moderation queue"
   },
@@ -802,12 +806,14 @@
       "warning": "Warn",
       "suspension": "Suspend",
       "lift": "Lift the suspension",
-      "days": "Days of suspension (1 to 90)"
+      "days": "Days of suspension (1 to 90)",
+      "ban": "Ban (admin)"
     },
     "sanctionDone": {
       "warning": "{username} warned, told why.",
       "suspension": "{username} suspended for {days} days, told why.",
-      "lift": "Suspension of {username} lifted."
+      "lift": "Suspension of {username} lifted.",
+      "ban": "{username} banned, told by email."
     }
   }
 }

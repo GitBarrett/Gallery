@@ -23,7 +23,7 @@ export {
   removeAbusiveLink,
   undoDecision,
 } from './application/queue'
-export { liftSuspension, sanctionAccount } from './application/sanctions'
+export { banAccount, liftBan, liftSuspension, sanctionAccount } from './application/sanctions'
 export { drizzleModerationDecisions } from './infrastructure/drizzle-moderation-decisions'
 export { drizzleModerationQueue } from './infrastructure/drizzle-moderation-queue'
 export { drizzleReportsRepository } from './infrastructure/drizzle-reports-repository'

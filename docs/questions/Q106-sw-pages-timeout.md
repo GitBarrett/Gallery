@@ -1,6 +1,6 @@
 # Q106 — Pages servies par le service worker quand le réseau est lent (fix, T-50 / T-51a)
 
-- **Statut** : À valider — Adrien
+- **Statut** : Tranché — Adrien, 01/12/2026 (option appliquée gardée)
 - **Constat** : les navigations HTML publiques passaient par `NetworkFirst` avec un délai de 3 s (03 § PWA). Au-delà,
   le service worker sert la page en cache : une page rendue pour une autre session (visiteur, membre précédent) ou
   d'avant une action. Sur les previews, plus lentes, un membre fraîchement connecté voyait la page « visiteur »

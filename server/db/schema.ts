@@ -636,3 +636,27 @@ export const sanctions = pgTable(
     index('sanctions_lifted_by_idx').on(t.liftedBy),
   ],
 )
+
+/** Keyed fingerprints of a banned account (US-53.5, T-52b): its email and OAuth identities may not sign up for 1 year. */
+export const bannedIdentities = pgTable(
+  'banned_identities',
+  {
+    id: id(),
+    // HMAC (IP_HASH_KEY) of `email:{lower-case email}`, null for an account without email (Battle.net)
+    emailHmac: text('email_hmac'),
+    // HMAC of `oauth:{provider}:{subject}` for each linked identity
+    oauthSubjectHmacs: text('oauth_subject_hmacs')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    // the ban sanction it comes from: lifting the ban removes it; the fingerprints outlive the purge of the account
+    reasonRef: uuid('reason_ref').references(() => sanctions.id, { onDelete: 'set null' }), // outlives a purged account
+    expiresAt: at('expires_at').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('banned_identities_email_idx').on(t.emailHmac),
+    index('banned_identities_subjects_idx').using('gin', t.oauthSubjectHmacs),
+    index('banned_identities_reason_idx').on(t.reasonRef),
+  ],
+)

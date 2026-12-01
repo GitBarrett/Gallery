@@ -4,11 +4,14 @@ import type { SocialPlatform } from '../../../../shared/domain/social-links'
 import type { Db, Transaction } from '../../../db/client'
 import {
   auditLog,
+  bannedIdentities,
   comments,
   moderationDecisions,
   photos,
+  oauthAccounts,
   reports,
   sanctions,
+  sessions,
   users,
   userSocialLinks,
 } from '../../../db/schema'
@@ -234,7 +237,45 @@ export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRep
   },
 
   async recordSanction(sanction) {
-    await db.insert(sanctions).values(sanction)
+    const [row] = await db.insert(sanctions).values(sanction).returning({ id: sanctions.id })
+    return row!.id
+  },
+
+  async accountIdentities(userId) {
+    const [account] = await db.select({ email: users.email }).from(users).where(eq(users.id, userId))
+    const oauth = await db
+      .select({ provider: oauthAccounts.provider, subject: oauthAccounts.providerUserId })
+      .from(oauthAccounts)
+      .where(eq(oauthAccounts.userId, userId))
+    return { email: account?.email ?? null, oauth }
+  },
+
+  async banAccount(userId, at) {
+    await db.update(users).set({ status: 'banned', suspendedUntil: null }).where(eq(users.id, userId))
+    await db
+      .update(sessions)
+      .set({ revokedAt: at })
+      .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+  },
+
+  async recordBannedIdentity(row) {
+    await db.insert(bannedIdentities).values(row)
+  },
+
+  async liftBan(userId, at, by) {
+    await db.update(users).set({ status: 'active' }).where(eq(users.id, userId))
+    const lifted = await db
+      .update(sanctions)
+      .set({ liftedAt: at, liftedBy: by })
+      .where(and(eq(sanctions.userId, userId), eq(sanctions.type, 'ban'), isNull(sanctions.liftedAt)))
+      .returning({ id: sanctions.id })
+    if (lifted.length)
+      await db.delete(bannedIdentities).where(
+        inArray(
+          bannedIdentities.reasonRef,
+          lifted.map((l) => l.id),
+        ),
+      )
   },
 
   async suspendAccount(userId, until) {

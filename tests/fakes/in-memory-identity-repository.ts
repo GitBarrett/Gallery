@@ -30,6 +30,7 @@ type StoredUser = Omit<NewUser, 'passwordHash' | 'emailVerifiedAt'> & {
 export function inMemoryIdentityRepository() {
   const users: StoredUser[] = []
   const auditLogs: AuditEntry[] = []
+  const banned: { fingerprints: string[]; expiresAt: Date }[] = []
   const summaryOf = ({ id, username, role, status }: StoredUser) => ({ id, username, role, status })
   const tokens: EmailToken[] = []
   const sessions: (NewSession & { createdAt: Date; revokedAt: Date | null; reauthAt?: Date })[] = []
@@ -128,6 +129,9 @@ export function inMemoryIdentityRepository() {
       if (user) user.mfa = { secretEnc: null, enabledAt: null, lastStep: null }
       recoveryCodes.splice(0, recoveryCodes.length, ...recoveryCodes.filter((c) => c.userId !== userId))
       for (const s of active(userId, at)) s.revokedAt = at
+    },
+    async isBannedIdentity(fingerprints, at) {
+      return banned.some((b) => b.expiresAt > at && b.fingerprints.some((f) => fingerprints.includes(f)))
     },
     async writeAudit(entry) {
       auditLogs.push(entry)
@@ -317,5 +321,5 @@ export function inMemoryIdentityRepository() {
       if (!waitlist.some((e) => same(e.email, entry.email))) waitlist.push(entry)
     },
   }
-  return { repo, users, tokens, sessions, invites, waitlist, oauth, auditLogs }
+  return { repo, users, tokens, sessions, invites, waitlist, oauth, auditLogs, banned }
 }
