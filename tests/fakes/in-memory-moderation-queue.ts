@@ -9,6 +9,8 @@ export function inMemoryModerationQueue() {
   const targets: Target[] = []
   const reports: { targetType: ReportTarget; targetId: string; resolvedAt: Date | null }[] = []
   const audit: Parameters<ModerationQueueRepository['writeAudit']>[0][] = []
+  const sanctions: (Parameters<ModerationQueueRepository['recordSanction']>[0] & { liftedBy?: string })[] = []
+  const suspended = new Map<string, Date>()
   const links: { userId: string; platform: SocialPlatform; handle: string }[] = []
   const find = (type: ReportTarget, id: string) => targets.find((t) => t.targetType === type && t.targetId === id)
 
@@ -65,9 +67,21 @@ export function inMemoryModerationQueue() {
       const i = links.findIndex((l) => l.userId === userId && l.platform === platform)
       return i < 0 ? null : links.splice(i, 1)[0]!.handle
     },
+    async recordSanction(sanction) {
+      sanctions.push(sanction)
+    },
+    async suspendAccount(userId, until) {
+      find('profile', userId)!.status = 'suspended'
+      suspended.set(userId, until)
+    },
+    async liftSuspension(userId, _at, by) {
+      find('profile', userId)!.status = 'active'
+      suspended.delete(userId)
+      for (const s of sanctions) if (s.userId === userId && s.type === 'suspension') s.liftedBy = by
+    },
     async writeAudit(entry) {
       audit.push(entry)
     },
   }
-  return { repo, targets, reports, audit, links }
+  return { repo, targets, reports, audit, links, sanctions, suspended }
 }

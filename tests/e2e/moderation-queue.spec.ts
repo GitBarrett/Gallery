@@ -113,3 +113,26 @@ test('US-82.6 a moderator removes an abusive link of a reported profile', async 
   await expect(page.getByRole('status').filter({ hasText: 'Twitch link removed' })).toBeVisible()
   await expect(card.getByRole('radio', { name: /Twitch/ })).toHaveCount(0)
 })
+
+test('US-53.1 a moderator suspends a reported profile for 3 days', async ({ page, context }) => {
+  const member = await verifiedMember(page)
+  const memberId = await page.evaluate(async () => (await (await fetch('/api/me')).json()).id as string)
+
+  await context.clearCookies()
+  await page.goto('/signin')
+  await verifiedMember(page)
+  expect((await post(page, '/api/reports', { targetType: 'profile', targetId: memberId, reason: 'hate' })).status).toBe(
+    204,
+  )
+
+  await context.clearCookies()
+  await moderatorOnQueue(page)
+  const card = page.getByRole('article', { name: `Profile · ${member.username}` })
+  await card.getByRole('radio', { name: 'Suspend' }).check()
+  await card.getByLabel('Days of suspension (1 to 90)').fill('3')
+  await card.getByLabel('Rule of the Terms').selectOption('hate')
+  await card.getByLabel('Reason told to the author').fill('Insults in every comment of the week.')
+  await submitAndWait(page, card.getByRole('button', { name: 'Apply the decision' }), '/api/admin/moderation/sanctions')
+  await expect(page.getByRole('status').filter({ hasText: 'suspended for 3 days' })).toBeVisible()
+  await expect(card).toHaveCount(0)
+})

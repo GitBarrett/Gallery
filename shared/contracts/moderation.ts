@@ -1,4 +1,4 @@
-import { DECISION_REASON, DECISIONS, MODERATION_RULES } from '../domain/moderation'
+import { DECISION_REASON, DECISIONS, MODERATION_RULES, SUSPENSION_DAYS } from '../domain/moderation'
 import { REPORT_REASONS, REPORT_TARGETS } from '../domain/reports'
 import { SOCIAL_PLATFORMS } from '../domain/social-links'
 import { z } from './zod'
@@ -67,3 +67,20 @@ export type UndoBody = z.infer<typeof UndoBody>
 /** POST /api/admin/moderation/remove-link (US-82.6): a link judged abusive, with the reason told to the member. */
 export const RemoveLinkBody = z.strictObject({ userId: z.uuid(), platform: z.enum(SOCIAL_PLATFORMS), reason, rule })
 export type RemoveLinkBody = z.infer<typeof RemoveLinkBody>
+
+/** POST /api/admin/moderation/sanctions (US-53.1): a warning, or a suspension of 1 to 90 days. */
+export const SanctionBody = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('warning'), userId: z.uuid(), reason, rule }),
+  z.strictObject({
+    type: z.literal('suspension'),
+    userId: z.uuid(),
+    days: z.int().min(SUSPENSION_DAYS.min).max(SUSPENSION_DAYS.max),
+    reason,
+    rule,
+  }),
+])
+export type SanctionBody = z.infer<typeof SanctionBody>
+
+/** POST /api/admin/moderation/sanctions/lift (US-53.1): a suspension lifted before its end. */
+export const LiftBody = z.strictObject({ userId: z.uuid(), reason })
+export type LiftBody = z.infer<typeof LiftBody>

@@ -18,6 +18,7 @@ const base = {
   rule: null,
   onComment: false,
   platform: null,
+  until: null,
 }
 const photo = '0193a000-0000-7000-8000-000000000001'
 const item = (id: number, fields: Partial<NotificationItem>): NotificationItem => ({

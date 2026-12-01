@@ -40,6 +40,7 @@ describe('migrations (T-05a)', () => {
     tables.push('likes') // T-40a
     tables.push('comments') // T-41a
     tables.push('reports') // T-50
+    tables.push('sanctions') // T-52a
     const found = await sql`select tablename from pg_tables where schemaname = 'public'`
     expect(found.map((t) => t.tablename).sort()).toEqual(tables.sort())
   })

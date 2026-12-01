@@ -8,6 +8,9 @@ import {
   MODERATION_RULES,
   type Decision,
   type ModerationRule,
+  SANCTIONS,
+  SUSPENSION_DAYS,
+  type Sanction,
 } from '~~/shared/domain/moderation'
 import { api, ApiError, errorMessageKey } from '~/services/api'
 import { SOCIAL_NAMES } from '~/features/profile/social-names'
@@ -22,7 +25,13 @@ const done = ref<string>()
 const forms = reactive<
   Record<
     string,
-    { decision?: Decision | `link:${SocialPlatform}`; rule?: ModerationRule; reason: string; sending: boolean }
+    {
+      decision?: Decision | `link:${SocialPlatform}` | Sanction | 'lift'
+      days?: number
+      rule?: ModerationRule
+      reason: string
+      sending: boolean
+    }
   >
 >({})
 
@@ -41,6 +50,19 @@ const decisionsOf = (item: QueueItem): readonly Decision[] => DECISIONS[item.tar
 function messageOf(thrown: unknown) {
   if (thrown instanceof ApiError && thrown.details?.reason === 'undo_required') return 'moderation.undoRequired'
   return errorMessageKey(thrown)
+}
+
+/** A warning, a suspension or its lift (US-53.1): the profile leaves the queue, its reports closed. */
+async function sanction(item: QueueItem, decision: Sanction | 'lift') {
+  const form = forms[item.targetId]!
+  const reason = form.reason.trim()
+  if (decision === 'lift') await api.moderationLift({ userId: item.targetId, reason })
+  else if (decision === 'warning')
+    await api.moderationSanction({ type: decision, userId: item.targetId, rule: form.rule!, reason })
+  else
+    await api.moderationSanction({ type: decision, userId: item.targetId, days: form.days!, rule: form.rule!, reason })
+  items.value = items.value?.filter((i) => i.targetId !== item.targetId)
+  done.value = t(`moderation.sanctionDone.${decision}`, { username: item.author, days: form.days })
 }
 
 const platformName = (platform: SocialPlatform) =>
@@ -62,6 +84,8 @@ async function decide(item: QueueItem) {
   form.sending = true
   try {
     if (form.decision?.startsWith('link:')) return await removeLink(item, form.decision.slice(5) as SocialPlatform)
+    if (form.decision === 'warning' || form.decision === 'suspension' || form.decision === 'lift')
+      return await sanction(item, form.decision)
     await api.moderationDecide({
       targetType: item.targetType,
       targetId: item.targetId,
@@ -135,6 +159,17 @@ async function decide(item: QueueItem) {
                 <input v-model="forms[item.targetId]!.decision" type="radio" :value="decision" required />
                 {{ t(`moderation.decisions.${decision}`) }}
               </label>
+              <!-- US-53.1: the sanctions of a reported profile; the ban is an admin's (T-52b) -->
+              <template v-if="item.targetType === 'profile'">
+                <label v-for="type in SANCTIONS" :key="type" class="choice">
+                  <input v-model="forms[item.targetId]!.decision" type="radio" :value="type" required />
+                  {{ t(`moderation.sanctions.${type}`) }}
+                </label>
+                <label v-if="item.status === 'suspended'" class="choice">
+                  <input v-model="forms[item.targetId]!.decision" type="radio" value="lift" required />
+                  {{ t('moderation.sanctions.lift') }}
+                </label>
+              </template>
               <!-- US-82.6: each link of a reported profile can be removed, with the same reason and rule -->
               <label v-for="link in item.links" :key="link.platform" class="choice">
                 <input
@@ -146,7 +181,18 @@ async function decide(item: QueueItem) {
                 {{ t('moderation.removeLink', { platform: platformName(link.platform), handle: link.handle }) }}
               </label>
             </fieldset>
-            <label class="field">
+            <label v-if="forms[item.targetId]!.decision === 'suspension'" class="field">
+              <span class="legend">{{ t('moderation.sanctions.days') }}</span>
+              <input
+                v-model.number="forms[item.targetId]!.days"
+                class="select"
+                type="number"
+                :min="SUSPENSION_DAYS.min"
+                :max="SUSPENSION_DAYS.max"
+                required
+              />
+            </label>
+            <label v-if="forms[item.targetId]!.decision !== 'lift'" class="field">
               <span class="legend">{{ t('moderation.rule') }}</span>
               <select v-model="forms[item.targetId]!.rule" class="select" required>
                 <option v-for="rule in MODERATION_RULES" :key="rule" :value="rule">

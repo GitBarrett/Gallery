@@ -56,6 +56,7 @@ export { argon2idHasher } from './infrastructure/argon2id-hasher'
 export {
   drizzleIdentityRepository,
   purgeExpiredRedirects,
+  liftEndedSuspensions,
   purgeExpiredTokens,
 } from './infrastructure/drizzle-identity-repository'
 export { hibpBreachChecker } from './infrastructure/hibp-breach-checker'

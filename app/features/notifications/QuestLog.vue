@@ -34,6 +34,8 @@ const groups = computed(() => {
   ].filter((group) => group.items.length)
 })
 
+const ACCOUNT = new Set(['warned', 'suspended', 'suspension_lifted'])
+
 /** Brand name of a network, or « website » in the language of the page. */
 const platformName = (platform: string | null) =>
   platform && platform in SOCIAL_NAMES ? SOCIAL_NAMES[platform as keyof typeof SOCIAL_NAMES] : t('profile.website')
@@ -46,6 +48,13 @@ function text(n: NotificationItem) {
   if (n.type === 'quality' && n.detail === 'poor')
     return t('notifications.text.qualityIntro', { title, likes: settings.value?.qualityThresholds.uncommon ?? 3 })
   if (n.type === 'quality') return t('notifications.text.quality', { title, quality: t(`quality.${n.detail}`) })
+  // A sanction of the account (T-52a): its reason, its rule and the end of a suspension
+  if (n.type === 'moderation' && ACCOUNT.has(n.detail ?? ''))
+    return t(`notifications.text.decision.account.${n.detail}`, {
+      reason: n.reason,
+      rule: n.rule ? t(`reports.reasons.${n.rule}`) : '',
+      until: n.until ? new Date(n.until).toLocaleDateString(locale.value, { dateStyle: 'long' }) : '',
+    })
   // A moderator's decision states its reason, its rule and the appeal (Digital Services Act, T-51a)
   if (n.type === 'moderation' && n.reason)
     return t(`notifications.text.decision.${n.platform ? 'link' : n.onComment ? 'comment' : 'capture'}.${n.detail}`, {

@@ -59,6 +59,7 @@ describe('Quest log', () => {
         rule: null,
         onComment: false,
         platform: null,
+        until: null,
       },
     ])
   })

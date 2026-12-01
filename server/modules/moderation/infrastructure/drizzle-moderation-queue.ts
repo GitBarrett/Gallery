@@ -2,7 +2,16 @@ import { and, asc, count, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { ReportReason, ReportTarget } from '../../../../shared/domain/reports'
 import type { SocialPlatform } from '../../../../shared/domain/social-links'
 import type { Db, Transaction } from '../../../db/client'
-import { auditLog, comments, moderationDecisions, photos, reports, users, userSocialLinks } from '../../../db/schema'
+import {
+  auditLog,
+  comments,
+  moderationDecisions,
+  photos,
+  reports,
+  sanctions,
+  users,
+  userSocialLinks,
+} from '../../../db/schema'
 import type { ModerationQueueRepository, QueueItem, QueueReport } from '../application/ports'
 import { setCommentStatus } from './comment-status'
 
@@ -222,6 +231,22 @@ export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRep
       .where(and(eq(userSocialLinks.userId, userId), eq(userSocialLinks.platform, platform)))
       .returning({ handle: userSocialLinks.handle })
     return gone?.handle ?? null
+  },
+
+  async recordSanction(sanction) {
+    await db.insert(sanctions).values(sanction)
+  },
+
+  async suspendAccount(userId, until) {
+    await db.update(users).set({ status: 'suspended', suspendedUntil: until }).where(eq(users.id, userId))
+  },
+
+  async liftSuspension(userId, at, by) {
+    await db.update(users).set({ status: 'active', suspendedUntil: null }).where(eq(users.id, userId))
+    await db
+      .update(sanctions)
+      .set({ liftedAt: at, liftedBy: by })
+      .where(and(eq(sanctions.userId, userId), eq(sanctions.type, 'suspension'), isNull(sanctions.liftedAt)))
   },
 
   async writeAudit(entry) {

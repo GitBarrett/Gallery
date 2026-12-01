@@ -49,6 +49,7 @@ items.push({
 })
 let decided: unknown[] = []
 let removed: unknown[] = []
+let sanctioned: unknown[] = []
 let decideHandler: (event: H3Event) => unknown
 
 registerEndpoint('/api/admin/moderation/queue', () => ({ items }))
@@ -60,12 +61,21 @@ registerEndpoint('/api/admin/moderation/remove-link', {
     return null
   },
 })
+registerEndpoint('/api/admin/moderation/sanctions', {
+  method: 'POST',
+  handler: async (event) => {
+    sanctioned.push(await readBody(event))
+    setResponseStatus(event, 204)
+    return null
+  },
+})
 registerEndpoint('/api/admin/moderation/decisions', { method: 'POST', handler: (event) => decideHandler(event) })
 
 describe('ModerationQueue', () => {
   beforeEach(() => {
     decided = []
     removed = []
+    sanctioned = []
     decideHandler = async (event) => {
       decided.push(await readBody(event))
       setResponseStatus(event, 204)
@@ -132,7 +142,12 @@ describe('ModerationQueue', () => {
     const wrapper = await mountSuspended(ModerationQueue)
     await flushPromises()
     const card = wrapper.findAll('article')[2]!
-    expect(card.findAll('input[type="radio"]').map((r) => r.attributes('value'))).toEqual(['dismissed', 'link:twitch'])
+    expect(card.findAll('input[type="radio"]').map((r) => r.attributes('value'))).toEqual([
+      'dismissed',
+      'warning',
+      'suspension',
+      'link:twitch',
+    ])
     expect(card.text()).toContain('Remove the Twitch link (Insults_tv)')
     await card.get('input[value="link:twitch"]').setValue(true)
     await card.get('select').setValue('hate')
@@ -145,5 +160,22 @@ describe('ModerationQueue', () => {
     expect(wrapper.findAll('article')).toHaveLength(3)
     expect(wrapper.findAll('article')[2]!.text()).not.toContain('Twitch')
     expect(wrapper.get('[role="status"]').text()).toContain('Twitch link removed')
+  })
+
+  it('US-53.1 suspends a reported profile for a number of days, then it leaves the queue', async () => {
+    const wrapper = await mountSuspended(ModerationQueue)
+    await flushPromises()
+    const card = wrapper.findAll('article')[2]!
+    await card.get('input[value="suspension"]').setValue(true)
+    await card.get('input[type="number"]').setValue(7)
+    await card.get('select').setValue('hate')
+    await card.get('textarea').setValue('Insults in every comment.')
+    await card.get('form').trigger('submit')
+    await flushPromises()
+    expect(sanctioned).toEqual([
+      { type: 'suspension', userId: PROFILE, days: 7, rule: 'hate', reason: 'Insults in every comment.' },
+    ])
+    expect(wrapper.findAll('article')).toHaveLength(2)
+    expect(wrapper.get('[role="status"]').text()).toBe('Thrall suspended for 7 days, told why.')
   })
 })
