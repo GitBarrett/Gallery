@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { expectImageLoaded } from './helpers'
+import { expectImageLoaded, hydrated } from './helpers'
 import { testRoute, verifiedMember } from './members'
 
 // Avatar (T-28b) on the preview: an image chosen in the settings, its centred square cut in the browser, the PUT
@@ -20,6 +20,7 @@ test('US-07.6 US-05.3 an image chosen in the settings becomes the avatar of the 
 }) => {
   await verifiedMember(page)
   await page.goto('/settings')
+  await hydrated(page) // before hydration, choosing the file triggers nothing
   const profileLink = page.getByRole('link', { name: 'My profile' })
   await expect(profileLink.locator('img')).toHaveCount(0) // the initial until then
 
