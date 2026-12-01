@@ -9,7 +9,7 @@ Q1 à Q61 ci-dessous ; à partir de Q62, une question par fichier dans [`questio
 | Q3 | Nom du site et domaine | **Legendary Shots** (tranché 17/11/2026, Adrien). Domaine : **legendaryshots.gg** (legendaryshots.com est déjà pris ; choix d'Adrien le 22/11/2026, disponibilité à confirmer à l'achat) | Tranché — domaine à acheter |
 | Q4 | Convertir les PNG en WebP sans perte ? | Non : originaux conservés sans réencodage (ADR-011) | Tranché par ADR-011 |
 | Q5 | Argon2id disponible sur Workers ? | Sinon scrypt via `@noble/hashes` | Tranché par T-00d (20/11/2026) : Argon2id via `@noble/hashes`, ADR-015 |
-| Q6 | Liste des versions du jeu au lancement (champ unique, administrable) | WoW Forever, Retail, Classic Era, Classic progression, Other | À valider |
+| Q6 | Liste des versions du jeu au lancement (champ unique, administrable) | WoW Forever, Retail, Classic Era, Classic progression, Other | Tranché — Adrien, 01/12/2026 : les cinq versions gardées ; la version est un filtre d'une galerie unique (Q107) |
 | Q7 | Validation juridique (marque Blizzard + pub) ; usage des icônes officielles via l'API Battle.net (Game Data, media) sur un site financé par la pub | Set d'icônes maison ; jamais de récupération depuis des sites tiers (Wowhead…) | Ouvert |
 | Q8 | Liste d'insultes FR/EN | Liste open source type `leo-profanity` + ajouts | À valider |
 | Q9 | Seed des zones : relecture des noms FR et complétion (extensions récentes, WoW Forever) | `docs/seed/zones.csv`, ≈ 50 zones classiques | À relire — Adrien |
