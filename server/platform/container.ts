@@ -2,6 +2,7 @@ import type { Db } from '../db/client'
 import { outboxRelay, type QueueProducers } from '../db/outbox'
 import { dbRateLimiter } from '../db/rate-limiter'
 import { drizzleUnitOfWork } from '../db/unit-of-work'
+import { drizzleReportsRepository, reportContent } from '../modules/moderation'
 import {
   argon2idHasher,
   battlenetOAuthProvider,
@@ -158,6 +159,9 @@ export interface Container {
     unreadCount: UseCase<typeof unreadCount>
     markRead: UseCase<typeof markRead>
     markAllRead: UseCase<typeof markAllRead>
+  }
+  moderation: {
+    reportContent: UseCase<typeof reportContent>
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
@@ -451,6 +455,15 @@ export function createContainer({
       unreadCount: (cmd) => unreadCount({ repo: drizzleNotificationsRepository(db()) })(cmd),
       markRead: (cmd) => markRead({ repo: drizzleNotificationsRepository(db()), clock })(cmd),
       markAllRead: (cmd) => markAllRead({ repo: drizzleNotificationsRepository(db()), clock })(cmd),
+    },
+    moderation: {
+      reportContent: (cmd) =>
+        reportContent({
+          uow: drizzleUnitOfWork(db(), drizzleReportsRepository, outboxRelay(db(), queues, clock), logger),
+          limiter: dbRateLimiter(db(), ipHashKey(), clock),
+          clock,
+          reportsToHide: async () => (await readSettings(logger))['moderation.reportsToHide'],
+        })(cmd),
     },
     catalog: {
       listGameVersions: () => listGameVersions({ repo: drizzleCatalogRepository(db()) })(),

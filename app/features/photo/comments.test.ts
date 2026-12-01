@@ -79,7 +79,7 @@ describe('PhotoComments', () => {
   it('US-31.3 US-31.4 lets its author edit a recent comment and delete it; nothing on the comments of others', async () => {
     const section = await mount()
     const [mine, other] = section.findAll('article')
-    expect(other!.findAll('button')).toHaveLength(0)
+    expect(other!.findAll('button').map((b) => b.text())).toEqual(['Report'])
     await mine!
       .findAll('button')
       .find((b) => b.text() === 'Edit')!
@@ -104,7 +104,7 @@ describe('PhotoComments', () => {
       .findAll('article')[1]!
       .findAll('button')
       .map((b) => b.text())
-    expect(buttons).toEqual(['Delete'])
+    expect(buttons).toEqual(['Delete', 'Report'])
   })
 
   it('US-70.6 counts the comments from 10 on', async () => {

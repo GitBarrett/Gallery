@@ -7,6 +7,7 @@
 // comments (US-31).
 import DownloadButton from '~/features/photo/DownloadButton.vue'
 import LikeButton from '~/features/photo/LikeButton.vue'
+import ReportButton from '~/features/moderation/ReportButton.vue'
 import PhotoDetails from '~/features/photo/PhotoDetails.vue'
 import PhotoNav from '~/features/photo/PhotoNav.vue'
 import QualityBadgeTip from '~/features/photo/QualityBadgeTip.vue'
@@ -22,6 +23,7 @@ import type { PhotoResponse } from '~~/shared/contracts/photos'
 definePageMeta({ key: (route) => route.path })
 const route = useRoute()
 const { t, locale } = useI18n()
+const { me } = await useMe()
 const localePath = useLocalePath()
 const id = String(route.params.id)
 const [found, related] = await Promise.all([usePhoto(id), useRelated(id)])
@@ -61,6 +63,7 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
           <LikeButton :photo-id="photo.id" :likes="photo.likes" :author="photo.author.username" />
           <DownloadButton :photo-id="photo.id" :bytes="photo.bytes" />
           <ShareButton :photo-id="photo.id" :title="photo.title" />
+          <ReportButton target-type="photo" :target-id="photo.id" :own="me?.username === photo.author.username" />
         </div>
         <PhotoDetails :photo="photo" />
         <p v-if="photo.description" class="description">{{ photo.description }}</p>

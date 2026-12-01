@@ -35,6 +35,7 @@ describe('GET /api/users/{username}', () => {
     const response = await fetch(`/api/users/${username.toLowerCase()}`)
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({
+      id: expect.any(String),
       username,
       avatarUrl: null,
       bio: 'Moonwell watcher.',

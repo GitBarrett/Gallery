@@ -212,6 +212,7 @@ export const ProfileParams = z.strictObject({ username: z.string().min(1).max(64
 
 /** GET /api/users/{username} (US-05.3): public profile, the username in its display case. */
 export const ProfileResponse = z.strictObject({
+  id: z.uuid(),
   username: z.string(),
   avatarUrl: AvatarUrl,
   bio: z.string().nullable(),

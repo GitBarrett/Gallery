@@ -1,3 +1,4 @@
+import type { ReportReason, ReportTarget } from '../../../../shared/domain/reports'
 import type { ModerationOutcome } from '../domain/decision'
 
 /** What the provider found in an image: its max score over the checked models and its raw answer (US-50.6). */
@@ -28,4 +29,26 @@ export interface AutoDecision {
 export interface ModerationDecisionsRepository {
   /** Records the automatic decision of a capture, one per capture: a replay replaces it (US-14.2, US-52.6). */
   recordAuto(decision: AutoDecision): Promise<void>
+}
+
+export interface NewReport {
+  reporterId: string
+  targetType: ReportTarget
+  targetId: string
+  reason: ReportReason
+  comment: string | null
+  /** The reporter counts for the automatic hiding (verified for more than 7 days, not sanctioned, US-51.2). */
+  eligible: boolean
+}
+
+/** Port: content and profile reports (`reports`). */
+export interface ReportsRepository {
+  /** A capture or comment that is shown or hidden, or an active account; null otherwise. */
+  findTarget(targetType: ReportTarget, targetId: string): Promise<{ ownerId: string } | null>
+  findReporter(userId: string): Promise<{ emailVerifiedAt: Date | null; status: string } | null>
+  /** Inserts the report; `false` when the reporter already reported this target (US-51.3). */
+  createReport(report: NewReport): Promise<boolean>
+  countEligibleReports(targetType: ReportTarget, targetId: string): Promise<number>
+  /** Hides a shown capture or comment (US-51.2); a profile is not hidden, its reports feed the queue. */
+  hideTarget(targetType: ReportTarget, targetId: string): Promise<void>
 }

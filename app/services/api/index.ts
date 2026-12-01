@@ -47,6 +47,7 @@ import {
   type VerifyEmailBody,
   type WaitlistBody,
 } from '~~/shared/contracts/auth'
+import type { ReportBody } from '~~/shared/contracts/reports'
 
 export class ApiError extends Error {
   constructor(
@@ -201,4 +202,6 @@ export const api = {
     call('/api/me/avatar-upload-url', AvatarUploadUrlResponse, { method: 'POST', body }),
   completeAvatar: (version: string) =>
     call('/api/me/avatar/complete', z.unknown(), { method: 'POST', body: { version } }),
+  // Report of a capture, comment or profile (US-51.1): 204, also when already reported
+  report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
 }
