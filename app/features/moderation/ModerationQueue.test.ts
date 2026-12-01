@@ -52,8 +52,8 @@ let removed: unknown[] = []
 let decideHandler: (event: H3Event) => unknown
 
 registerEndpoint('/api/admin/moderation/queue', () => ({ items }))
-registerEndpoint('/api/admin/moderation/social-links', {
-  method: 'DELETE',
+registerEndpoint('/api/admin/moderation/remove-link', {
+  method: 'POST',
   handler: async (event) => {
     removed.push(await readBody(event))
     setResponseStatus(event, 204)

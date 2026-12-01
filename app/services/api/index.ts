@@ -235,7 +235,7 @@ export const api = {
   moderationUndo: (body: UndoBody) => call('/api/admin/moderation/undo', z.unknown(), { method: 'POST', body }),
   // An abusive social link removed (US-82.6): 204
   moderationRemoveLink: (body: RemoveLinkBody) =>
-    call('/api/admin/moderation/social-links', z.unknown(), { method: 'DELETE', body }),
+    call('/api/admin/moderation/remove-link', z.unknown(), { method: 'POST', body }),
   // Report of a capture, comment or profile (US-51.1): 204, also when already reported
   report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
 }

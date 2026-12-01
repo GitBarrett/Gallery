@@ -195,7 +195,7 @@ describe('moderation queue (API)', () => {
     ])
 
     const remove = () =>
-      call('/api/admin/moderation/social-links', 'DELETE', {
+      call('/api/admin/moderation/remove-link', 'POST', {
         userId,
         platform: 'twitch',
         reason: 'Links to an insulting channel.',

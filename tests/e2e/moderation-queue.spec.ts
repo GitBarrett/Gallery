@@ -108,7 +108,7 @@ test('US-82.6 a moderator removes an abusive link of a reported profile', async 
   await submitAndWait(
     page,
     card.getByRole('button', { name: 'Apply the decision' }),
-    '/api/admin/moderation/social-links',
+    '/api/admin/moderation/remove-link',
   )
   await expect(page.getByRole('status').filter({ hasText: 'Twitch link removed' })).toBeVisible()
   await expect(card.getByRole('radio', { name: /Twitch/ })).toHaveCount(0)

@@ -64,6 +64,6 @@ export const CaptureParams = z.strictObject({ id: z.uuid() })
 export const UndoBody = z.strictObject({ photoId: z.uuid(), reason, rule })
 export type UndoBody = z.infer<typeof UndoBody>
 
-/** DELETE /api/admin/moderation/social-links (US-82.6): a link judged abusive, with the reason told to the member. */
+/** POST /api/admin/moderation/remove-link (US-82.6): a link judged abusive, with the reason told to the member. */
 export const RemoveLinkBody = z.strictObject({ userId: z.uuid(), platform: z.enum(SOCIAL_PLATFORMS), reason, rule })
 export type RemoveLinkBody = z.infer<typeof RemoveLinkBody>
