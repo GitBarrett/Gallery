@@ -46,7 +46,12 @@ import {
   UsernameAvailabilityResponse,
   type VerifyEmailBody,
   type WaitlistBody,
+  MfaSetupResponse,
+  MfaVerifyResponse,
+  type MfaCodeBody,
+  type ReauthBody,
 } from '~~/shared/contracts/auth'
+import { AdminUser, AdminUsersResponse } from '~~/shared/contracts/admin'
 import type { ReportBody } from '~~/shared/contracts/reports'
 
 export class ApiError extends Error {
@@ -202,6 +207,18 @@ export const api = {
     call('/api/me/avatar-upload-url', AvatarUploadUrlResponse, { method: 'POST', body }),
   completeAvatar: (version: string) =>
     call('/api/me/avatar/complete', z.unknown(), { method: 'POST', body: { version } }),
+  // MFA setup (US-55.2): POST to get secret + QR URI, then POST the first code to get 10 recovery codes shown once
+  mfaSetup: () => call('/api/auth/mfa/setup', MfaSetupResponse, { method: 'POST', body: {} }),
+  mfaVerify: (body: MfaCodeBody) => call('/api/auth/mfa/verify', MfaVerifyResponse, { method: 'POST', body }),
+  // MFA challenge (US-55.2, US-55.5): 204 on success, session becomes verified
+  mfaChallenge: (body: MfaCodeBody) => call('/api/auth/mfa/challenge', z.unknown(), { method: 'POST', body }),
+  // Reauthentication before a sensitive action (US-55.4): 204, valid 5 min
+  reauth: (body: ReauthBody) => call('/api/auth/reauth', z.unknown(), { method: 'POST', body }),
+  // Administration (US-55): account search, role (US-55.1), TOTP reset of a staff member (US-55.5)
+  adminUsers: (q: string) => call('/api/admin/users', AdminUsersResponse, { query: { q } }),
+  adminSetRole: (id: string, role: AdminUser['role']) =>
+    call(`/api/admin/users/${id}/role`, AdminUser, { method: 'PATCH', body: { role } }),
+  adminResetMfa: (id: string) => call(`/api/admin/users/${id}/mfa-reset`, z.unknown(), { method: 'POST' }),
   // Report of a capture, comment or profile (US-51.1): 204, also when already reported
   report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
 }

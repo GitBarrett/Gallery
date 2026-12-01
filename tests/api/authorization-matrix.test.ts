@@ -28,14 +28,19 @@ const cookies = { member: '', staff: '' }
 const BODIES: Record<string, unknown> = {
   'POST /api/auth/mfa/verify': { code: '000000' },
   'POST /api/auth/mfa/challenge': { code: '000000' },
+  'PATCH /api/admin/users/[id]/role': { role: 'user' },
 }
 const PARAMS: Record<string, string> = { id: '0'.repeat(64), provider: 'google', name: 'Ash', username: 'Ash' }
+const QUERIES: Record<string, string> = { 'GET /api/admin/users': '?q=Ash' }
+// The admin routes read a UUID, the others a 64-character hex id
+const ADMIN_ID = crypto.randomUUID()
 // The sign-out ends the member's session: last
 const routes = Object.entries(ROUTES).sort(([a], [b]) => Number(a.endsWith('signout')) - Number(b.endsWith('signout')))
 
 function call(route: string, as: 'visitor' | keyof typeof cookies) {
   const [method, path] = route.split(' ') as [string, string]
-  const url = path.replace(/\[(\w+)\]/g, (_, key: string) => PARAMS[key]!)
+  const param = (key: string) => (key === 'id' && path.startsWith('/api/admin/') ? ADMIN_ID : PARAMS[key]!)
+  const url = path.replace(/\[(\w+)\]/g, (_, key: string) => param(key)) + (QUERIES[route] ?? '')
   return fetch(url, {
     method,
     redirect: 'manual',
@@ -99,12 +104,20 @@ describe('authorization matrix', () => {
 
   it.each(routes)('US-55 %s as a member: neither 401 nor 403, but 403 for a staff route', async (route, { access }) => {
     const response = await call(route, 'member')
-    if (access === 'staff') expect((await response.json()).error.details).toMatchObject({ reason: 'role' })
+    if (['staff', 'staff_mfa', 'admin'].includes(access))
+      expect((await response.json()).error.details).toMatchObject({ reason: 'role' })
     else expect([401, 403]).not.toContain(response.status)
   })
 
   const staffRoutes = routes.filter(([, { access }]) => access === 'staff')
   it.each(staffRoutes)('US-55.2 %s as a moderator before the TOTP: neither 401 nor 403', async (route) => {
     expect([401, 403]).not.toContain((await call(route, 'staff')).status)
+  })
+
+  // After the TOTP and as admin: tests/api/admin-roles.test.ts
+  const adminRoutes = routes.filter(([, { access }]) => ['staff_mfa', 'admin'].includes(access))
+  it.each(adminRoutes)('US-55.2 %s as a moderator before the TOTP: 403', async (route, { access }) => {
+    const reason = access === 'admin' ? 'role' : 'mfa_required'
+    expect((await (await call(route, 'staff')).json()).error.details).toMatchObject({ reason })
   })
 })

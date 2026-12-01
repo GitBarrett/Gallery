@@ -178,6 +178,34 @@
       "linkTitle": "Vous avez déjà un compte",
       "emailTaken": "Un compte utilise déjà {email}. Connectez-vous-y avec votre mot de passe pour lier Google : aucun nouveau compte n'est créé.",
       "signinToLink": "Se connecter pour lier Google"
+    },
+    "mfa": {
+      "setupTitle": "Configurer la double authentification",
+      "setupText": "Scannez le QR code avec votre application d'authentification (Google Authenticator, Authy…) ou saisissez le secret manuellement.",
+      "secretLabel": "Clé secrète",
+      "secretCopy": "Copier",
+      "secretCopied": "Copié",
+      "codeLabel": "Code de vérification",
+      "codePlaceholder": "Code à 6 chiffres",
+      "setupSubmit": "Activer",
+      "codesTitle": "Enregistrez vos codes de secours",
+      "codesText": "Ces 10 codes sont chacun utilisables une seule fois. Conservez-les en lieu sûr — vous ne les reverrez plus jamais.",
+      "codesDone": "J'ai enregistré mes codes",
+      "challengeTitle": "Double authentification",
+      "challengeText": "Saisissez le code de votre application d'authentification, ou l'un de vos codes de secours.",
+      "challengeCodePlaceholder": "Code à 6 chiffres ou code de secours",
+      "challengeSubmit": "Vérifier",
+      "errors": {
+        "wrong": "Code invalide. Vérifiez votre application et réessayez.",
+        "setup_required": "Configurez d'abord votre application d'authentification.",
+        "rate_limited": "Trop de tentatives. Attendez un moment et réessayez."
+      }
+    },
+    "reauth": {
+      "title": "Confirmez votre identité",
+      "text": "Saisissez un code de votre application d'authentification, ou un code de secours. Il reste valable 5 minutes.",
+      "submit": "Confirmer",
+      "cancel": "Annuler"
     }
   },
   "settings": {
@@ -659,6 +687,26 @@
       "x": "Position horizontale",
       "y": "Position verticale",
       "centre": "Revenir au centre"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "signedInAs": "Session de {username} ({role})",
+    "roles": {
+      "user": "Membre",
+      "moderator": "Modérateur",
+      "admin": "Admin"
+    },
+    "staff": {
+      "title": "Comptes et rôles",
+      "search": "Le pseudo commence par",
+      "searchSubmit": "Rechercher",
+      "none": "Aucun compte trouvé.",
+      "roleOf": "Rôle de {username}",
+      "roleDone": "{username} est maintenant {role}.",
+      "resetMfa": "Réinitialiser la double authentification",
+      "resetDone": "Double authentification de {username} réinitialisée : toutes ses sessions sont fermées, à reconfigurer à la prochaine connexion.",
+      "lastAdmin": "Le dernier admin ne peut pas être rétrogradé : promouvez d'abord un autre admin."
     }
   },
   "reports": {

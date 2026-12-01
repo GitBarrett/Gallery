@@ -217,6 +217,9 @@ importers:
       postgres:
         specifier: ^4.1.1
         version: 4.1.1
+      uqr:
+        specifier: 0.1.2
+        version: 0.1.2
       vue:
         specifier: ^3.5.45
         version: 3.5.45(typescript@6.0.3)
@@ -7861,6 +7864,9 @@ packages:
     hasBin: true
     peerDependencies:
       browserslist: '>= 4.21.0'
+
+  uqr@0.1.2:
+    resolution: {integrity: sha512-MJu7ypHq6QasgF5YRTjqscSzQp/W11zoUk6kvmlH+fmWEs63Y0Eib13hYFwAzagRJcVY8WVnlV+eBDUGMJ5IbA==}
 
   uqr@0.1.3:
     resolution: {integrity: sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==}
@@ -16780,6 +16786,8 @@ snapshots:
       browserslist: 4.29.6
       escalade: 3.2.0
       picocolors: 1.1.1
+
+  uqr@0.1.2: {}
 
   uqr@0.1.3: {}
 

@@ -1,4 +1,5 @@
 import type {
+  AuditEntry,
   BetaInvite,
   EmailToken,
   IdentityRepository,
@@ -28,8 +29,10 @@ type StoredUser = Omit<NewUser, 'passwordHash' | 'emailVerifiedAt'> & {
 /** In-memory IdentityRepository with the same case-insensitive uniqueness as the database indexes. */
 export function inMemoryIdentityRepository() {
   const users: StoredUser[] = []
+  const auditLogs: AuditEntry[] = []
+  const summaryOf = ({ id, username, role, status }: StoredUser) => ({ id, username, role, status })
   const tokens: EmailToken[] = []
-  const sessions: (NewSession & { createdAt: Date; revokedAt: Date | null })[] = []
+  const sessions: (NewSession & { createdAt: Date; revokedAt: Date | null; reauthAt?: Date })[] = []
   const recoveryCodes: { userId: string; codeHash: string; usedAt: Date | null }[] = []
   const mfaOf = (userId: string) => {
     const user = users.find((u) => u.id === userId)
@@ -95,6 +98,39 @@ export function inMemoryIdentityRepository() {
     async setPasswordHash(userId, passwordHash) {
       const user = users.find((u) => u.id === userId)
       if (user) user.passwordHash = passwordHash
+    },
+    async findPasswordHash(userId) {
+      return users.find((u) => u.id === userId)?.passwordHash ?? null
+    },
+    async findAdminIds() {
+      return users.filter((u) => u.role === 'admin' && u.status === 'active').map((u) => u.id)
+    },
+    async countAdmins() {
+      return users.filter((u) => u.role === 'admin' && u.status === 'active').length
+    },
+    async searchUsers(prefix, limit) {
+      return users
+        .filter((u) => u.username.toLowerCase().startsWith(prefix.toLowerCase()))
+        .toSorted((a, b) => a.username.toLowerCase().localeCompare(b.username.toLowerCase()))
+        .slice(0, limit)
+        .map(summaryOf)
+    },
+    async findUserSummary(userId) {
+      const user = users.find((u) => u.id === userId)
+      return user ? summaryOf(user) : null
+    },
+    async setRole(userId, role) {
+      const user = users.find((u) => u.id === userId)
+      if (user) user.role = role
+    },
+    async resetMfa(userId, at) {
+      const user = users.find((u) => u.id === userId)
+      if (user) user.mfa = { secretEnc: null, enabledAt: null, lastStep: null }
+      recoveryCodes.splice(0, recoveryCodes.length, ...recoveryCodes.filter((c) => c.userId !== userId))
+      for (const s of active(userId, at)) s.revokedAt = at
+    },
+    async writeAudit(entry) {
+      auditLogs.push(entry)
     },
     async findProfile(username) {
       const user = users.find((u) => same(u.username, username))
@@ -200,6 +236,7 @@ export function inMemoryIdentityRepository() {
         expiresAt: session.expiresAt,
         revokedAt: session.revokedAt,
         mfaVerifiedAt: session.mfaVerifiedAt ?? null,
+        reauthAt: session.reauthAt ?? null,
         account: {
           id,
           username,
@@ -213,6 +250,10 @@ export function inMemoryIdentityRepository() {
     async touchSession(idHash, lastSeenAt, expiresAt) {
       const session = sessions.find((s) => s.idHash === idHash)
       if (session) Object.assign(session, { lastSeenAt, expiresAt })
+    },
+    async markReauthenticated(idHash, at) {
+      const session = sessions.find((s) => s.idHash === idHash)
+      if (session) session.reauthAt = at
     },
     async revokeSession(idHash, at) {
       const session = sessions.find((s) => s.idHash === idHash && !s.revokedAt)
@@ -276,5 +317,5 @@ export function inMemoryIdentityRepository() {
       if (!waitlist.some((e) => same(e.email, entry.email))) waitlist.push(entry)
     },
   }
-  return { repo, users, tokens, sessions, invites, waitlist, oauth }
+  return { repo, users, tokens, sessions, invites, waitlist, oauth, auditLogs }
 }

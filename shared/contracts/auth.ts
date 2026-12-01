@@ -49,6 +49,8 @@ export const MeResponse = z.strictObject({
   role: z.enum(['user', 'moderator', 'admin']),
   emailVerified: z.boolean(),
   avatarUrl: AvatarUrl,
+  /** MFA lifecycle for staff (US-55.2): none = no TOTP ever set up, setup = must configure now, challenge = must enter code, verified = done for this session. */
+  mfaStatus: z.enum(['none', 'setup', 'challenge', 'verified']),
 })
 export type MeResponse = z.infer<typeof MeResponse>
 
@@ -108,6 +110,13 @@ export type MfaCodeBody = z.infer<typeof MfaCodeBody>
 /** The 10 recovery codes, in the answer of /verify only (shown once). */
 export const MfaVerifyResponse = z.strictObject({ recoveryCodes: z.array(z.string()) })
 export type MfaVerifyResponse = z.infer<typeof MfaVerifyResponse>
+
+/** POST /api/auth/reauth (US-55.4): the account password, or for staff a TOTP or recovery code. */
+export const ReauthBody = z.union([
+  z.strictObject({ password: z.string().min(1).max(512) }),
+  z.strictObject({ code: z.string().min(1).max(32) }),
+])
+export type ReauthBody = z.infer<typeof ReauthBody>
 
 /**
  * GET /api/me/account: email of the account (null: Battle.net, Q55), whether a password guards it (US-07.2), linked

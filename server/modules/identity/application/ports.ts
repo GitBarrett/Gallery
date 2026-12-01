@@ -98,6 +98,8 @@ export interface Actor {
   emailVerified: boolean
   /** Staff: the session passed the TOTP (08-securite.md § 3). */
   mfaVerified: boolean
+  /** Latest reauthentication of the session (08-securite.md § 3): sensitive actions require it within 5 min. */
+  reauthAt?: Date | null
   /** Version of the avatar shown (US-07.6), null for the initial; set from the session only. */
   avatar?: string | null
 }
@@ -135,6 +137,26 @@ export interface SessionSummary {
   userAgentSummary: string | null
 }
 
+export type Role = Actor['role']
+
+/** An account as the administration lists it (`/api/admin/users`). */
+export interface UserSummary {
+  id: string
+  username: string
+  role: Role
+  status: string
+}
+
+/** Insert-only row of the audit_log (US-58.1); `before` / `after` hold the changed fields. */
+export interface AuditEntry {
+  actorId: string | null
+  action: string
+  targetType: string
+  targetId: string
+  before: unknown
+  after: unknown
+}
+
 /** Port: accounts, email tokens, sessions, beta invitations and waiting list. Email and username comparisons ignore case. */
 export interface IdentityRepository {
   findUserIdByEmail(email: string): Promise<string | null>
@@ -155,6 +177,17 @@ export interface IdentityRepository {
   /** New address of the account, verified at `verifiedAt` (US-07.2). */
   setEmail(userId: string, email: string, verifiedAt: Date): Promise<void>
   setPasswordHash(userId: string, passwordHash: string): Promise<void>
+  findPasswordHash(userId: string): Promise<string | null>
+  /** Active admins, alerted when a staff TOTP is blocked (08-securite.md § 8). */
+  findAdminIds(): Promise<string[]>
+  countAdmins(): Promise<number>
+  /** Accounts whose username starts with `prefix`, ignoring case, at most `limit`, by username. */
+  searchUsers(prefix: string, limit: number): Promise<UserSummary[]>
+  findUserSummary(userId: string): Promise<UserSummary | null>
+  setRole(userId: string, role: Role): Promise<void>
+  /** Clears the TOTP and the recovery codes, revokes every session (US-55.5). */
+  resetMfa(userId: string, at: Date): Promise<void>
+  writeAudit(entry: AuditEntry): Promise<void>
   findCredentials(email: string): Promise<{ userId: string; passwordHash: string | null; status: string } | null>
   /** Public fields of the account of `username`, ignoring case; `username` in its display case. */
   findProfile(username: string): Promise<{
@@ -212,9 +245,11 @@ export interface IdentityRepository {
     expiresAt: Date
     revokedAt: Date | null
     mfaVerifiedAt: Date | null
-    account: Omit<Actor, 'mfaVerified'>
+    reauthAt: Date | null
+    account: Omit<Actor, 'mfaVerified' | 'reauthAt'>
   } | null>
   touchSession(idHash: string, lastSeenAt: Date, expiresAt: Date): Promise<void>
+  markReauthenticated(idHash: string, at: Date): Promise<void>
   revokeSession(idHash: string, at: Date): Promise<void>
   /** Sessions of `userId` neither revoked nor expired at `at`, latest activity first (US-03.7). */
   listSessions(userId: string, at: Date): Promise<SessionSummary[]>

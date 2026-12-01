@@ -109,4 +109,12 @@ describe('sendAccountEmail', () => {
       expiresAt: new Date('2026-11-23T12:00:00Z'),
     })
   })
+
+  it('US-55.2 tells an admin which staff TOTP is blocked, with the link to the administration', async () => {
+    const { send, sent } = await setup('en')
+    await send({ template: 'mfa_locked', userId: 'ash', lockedUsername: 'Mod_Legendary' })
+    expect(sent[0]).toMatchObject({ to: 'ash@example.com', subject: 'A staff two-factor authentication is blocked' })
+    expect(sent[0]!.text).toContain('staff account Mod_Legendary')
+    expect(sent[0]!.text).toContain('https://legendaryshots.gg/admin')
+  })
 })

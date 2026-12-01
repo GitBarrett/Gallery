@@ -78,7 +78,7 @@ describe('sessions', () => {
         userAgentSummary: 'Firefox',
       }),
     ])
-    expect(await resolve({ sessionId: id })).toEqual({ actor: ash, refreshed: false })
+    expect(await resolve({ sessionId: id })).toEqual({ actor: { ...ash, reauthAt: null }, refreshed: false })
   })
 
   it('US-03.1 issues a new id at each sign-in and revokes the previous one', async () => {

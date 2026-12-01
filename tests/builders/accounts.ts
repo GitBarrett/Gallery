@@ -9,6 +9,7 @@ export const aMe = (more: Partial<MeResponse> = {}): MeResponse => ({
   role: 'user',
   emailVerified: true,
   avatarUrl: null,
+  mfaStatus: 'none',
   ...more,
 })
 

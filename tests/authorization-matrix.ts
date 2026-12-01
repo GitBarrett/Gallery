@@ -3,10 +3,11 @@
 // tests/architecture.test.ts, and tests/api/authorization-matrix.test.ts calls each one as a visitor and as a member.
 // `member`: a session is required (`requireContext`, 401 without); the use case then declares the rest (own
 // resources, `notSanctioned`, `requireVerified`, `requireRole`…). `public`: open to visitors. `staff`: a session
-// too, then `requireStaff` (403 for a member, T-18b). The admin routes (T-18c) add the MFA columns; the owner column
+// too, then `requireStaff` (403 for a member, T-18b). `staff_mfa`: `requireRole(moderator)`, 403 before the TOTP; `admin`:
+// `requireRole(admin)` and, for the sensitive actions, a reauthentication < 5 min (T-18c). The owner column
 // joins with the first shared resources (T-21).
 
-export type Access = 'public' | 'member' | 'staff'
+export type Access = 'public' | 'member' | 'staff' | 'staff_mfa' | 'admin'
 
 export const ROUTES: Record<string, { access: Access; row: string }> = {
   'GET /api/health': { access: 'public', row: 'Lectures publiques' },
@@ -34,9 +35,16 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'GET /auth/[provider]': { access: 'public', row: 'Auth sans session' },
   'GET /auth/[provider]/callback': { access: 'public', row: 'Auth sans session' },
   'POST /api/auth/resend-verification': { access: 'member', row: 'Compte' },
+  'POST /api/auth/reauth': { access: 'member', row: 'Compte' },
   'POST /api/auth/mfa/setup': { access: 'staff', row: '`POST /api/auth/mfa/*`' },
   'POST /api/auth/mfa/verify': { access: 'staff', row: '`POST /api/auth/mfa/*`' },
   'POST /api/auth/mfa/challenge': { access: 'staff', row: '`POST /api/auth/mfa/*`' },
+  'GET /api/admin/users': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
+  'PATCH /api/admin/users/[id]/role': { access: 'admin', row: '`/api/admin/users/{id}/role`, `/settings`, `/legal`' },
+  'POST /api/admin/users/[id]/mfa-reset': {
+    access: 'admin',
+    row: '`/api/admin/users/{id}/role`, `/settings`, `/legal`',
+  },
   'GET /api/me': { access: 'member', row: 'Compte' },
   'PATCH /api/me': { access: 'member', row: 'Compte' },
   'GET /api/me/account': { access: 'member', row: 'Compte' },

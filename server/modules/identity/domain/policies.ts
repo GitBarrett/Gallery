@@ -5,7 +5,10 @@ import { err, ok, type Result } from '../../../../shared/domain/result'
 // call are listed in tests/authorization-matrix.ts, checked by the architecture and the matrix tests.
 
 export type PolicyDenial =
-  | { kind: 'forbidden'; reason: 'email_unverified' | 'suspended' | 'role' | 'mfa_required' | 'owner' }
+  | {
+      kind: 'forbidden'
+      reason: 'email_unverified' | 'suspended' | 'role' | 'mfa_required' | 'reauth_required' | 'owner'
+    }
   | { kind: 'not_found' }
 
 /**
@@ -40,3 +43,11 @@ export const requireStaff = (actor: { role: keyof typeof RANK }): Result<void, P
 /** Another member's private resource is not found, so its existence is not revealed (08-securite.md § 4). */
 export const requireOwner = (actor: { id: string }, ownerId: string): Result<void, PolicyDenial> =>
   actor.id === ownerId ? ok(undefined) : err({ kind: 'not_found' })
+
+/** Sensitive actions (ban, role change, site settings, account deletion) require reauthentication within 5 min (US-55.4). */
+export const REAUTH_WINDOW_MS = 5 * 60_000
+
+export const requireReauth = (actor: { reauthAt?: Date | null }, now: Date): Result<void, PolicyDenial> =>
+  actor.reauthAt && now.getTime() - actor.reauthAt.getTime() < REAUTH_WINDOW_MS
+    ? ok(undefined)
+    : err({ kind: 'forbidden', reason: 'reauth_required' })
