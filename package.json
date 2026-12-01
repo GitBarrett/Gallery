@@ -46,6 +46,7 @@
     "nuxt-auth-utils": "^0.6.2",
     "nuxt-security": "^2.7.0",
     "postgres": "^4.1.1",
+    "uqr": "0.1.2",
     "vue": "^3.5.45",
     "vue-router": "^5.5.1",
     "workbox-expiration": "^7.4.1",
