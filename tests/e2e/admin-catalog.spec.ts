@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures'
 import { hydrated, submitAndWait } from './helpers'
-import { staffPastTotp, testRoute } from './members'
+import { publishCapture, staffPastTotp, testRoute } from './members'
 
 // Admin catalog page (T-53a, US-54): visitor redirected to signin.
 test.beforeEach(async ({ page, browserName }, testInfo) => {
@@ -16,32 +16,41 @@ test('US-54 /admin/catalog redirects visitors to signin', async ({ page }) => {
   await expect(page).toHaveURL('/signin?redirect=/admin/catalog')
 })
 
-test('US-54.1 US-54.2 an admin adds a version, finds it in the navigation, cannot delete a used one, deletes an empty one', async ({
+test('US-54.1 US-54.2 an admin adds versions, one holding a capture is archived not deleted, an empty one is deleted', async ({
   page,
 }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   await staffPastTotp(page, '/admin/catalog', 'admin')
-  const slug = `e2e-${crypto.randomUUID().slice(0, 6)}`
-  const add = page.getByRole('form', { name: 'Add the version' })
-  await add.getByLabel('Identifier (URL)').fill(slug)
-  await add.getByLabel('Name (EN)').fill('E2E Realm')
-  await add.getByLabel('Name (FR)').fill('Royaume E2E')
-  await submitAndWait(page, add.getByRole('button', { name: 'Add the version' }), '/api/admin/game-versions')
-  await expect(page.getByRole('form', { name: slug })).toBeVisible()
+  const run = crypto.randomUUID().slice(0, 6)
+  const add = async (slug: string, name: string) => {
+    const form = page.getByRole('form', { name: 'Add the version' })
+    await form.getByLabel('Identifier (URL)').fill(slug)
+    await form.getByLabel('Name (EN)').fill(name)
+    await form.getByLabel('Name (FR)').fill(name)
+    await submitAndWait(page, form.getByRole('button', { name: 'Add the version' }), '/api/admin/game-versions')
+    await expect(page.getByRole('form', { name: slug })).toBeVisible()
+  }
 
-  // A version holding captures is archived, never deleted (US-54.2)
-  const used = page.getByRole('form', { name: 'retail' })
-  await submitAndWait(page, used.getByRole('button', { name: 'Delete' }), '/api/admin/game-versions/retail')
-  await expect(page.getByRole('alert').filter({ hasText: 'holds captures' })).toBeVisible()
+  // Only the versions this test creates are touched: never a shared one such as retail
+  const used = `e2e-used-${run}`
+  const empty = `e2e-empty-${run}`
+  await add(used, `Used ${run}`)
+  await add(empty, `Empty ${run}`)
+  await page.goto(`/v/${empty}`)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(`Empty ${run}`)
 
-  await page.goto(`/v/${slug}`)
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('E2E Realm')
+  // A version holding a capture is archived, never deleted (US-54.2)
+  await publishCapture(page, { title: `Catalogue ${run}`, gameVersion: used })
   await page.goto('/admin/catalog')
   await hydrated(page)
-  await submitAndWait(
-    page,
-    page.getByRole('form', { name: slug }).getByRole('button', { name: 'Delete' }),
-    `/api/admin/game-versions/${slug}`,
-  )
+  const usedForm = page.getByRole('form', { name: used })
+  await submitAndWait(page, usedForm.getByRole('button', { name: 'Delete' }), `/api/admin/game-versions/${used}`)
+  await expect(page.getByRole('alert').filter({ hasText: 'holds captures' })).toBeVisible()
+  await submitAndWait(page, usedForm.getByRole('button', { name: 'Archive' }), `/api/admin/game-versions/${used}`)
+  await expect(usedForm.getByRole('button', { name: 'Restore' })).toBeVisible()
+
+  const emptyForm = page.getByRole('form', { name: empty })
+  await submitAndWait(page, emptyForm.getByRole('button', { name: 'Delete' }), `/api/admin/game-versions/${empty}`)
   await expect(page.getByRole('status').filter({ hasText: 'Version deleted.' })).toBeVisible()
+  await expect(emptyForm).toHaveCount(0)
 })
