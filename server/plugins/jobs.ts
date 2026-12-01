@@ -18,6 +18,7 @@ import {
   fakeMailer,
   mailboxMailer,
   purgeExpiredRedirects,
+  liftEndedSuspensions,
   purgeExpiredTokens,
   resendMailer,
   type Mailer,
@@ -168,6 +169,7 @@ const crons = (env: Bindings): Record<string, CronHandler[]> => ({
     withDb(env, (db) => relayOf(env, db).publish()),
     withDb(env, (db) => purgeRateLimitCounters(db, systemClock)), // ended windows (T-05c)
     withDb(env, (db) => purgeExpiredTokens(db, systemClock)),
+    withDb(env, (db) => liftEndedSuspensions(db, systemClock)), // suspensions past their end (US-53.2)
     ...(env.R2 ? [withDb(env, (db) => purgeOrphans(db, env.R2!))] : []), // uploads never completed (US-10.7)
   ],
   '15 3 * * *': [

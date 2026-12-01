@@ -357,6 +357,11 @@
         },
         "link": {
           "link_removed": "Un modérateur a retiré votre lien {platform} de votre profil. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions."
+        },
+        "account": {
+          "warned": "Un modérateur vous a adressé un avertissement. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions.",
+          "suspended": "Votre compte est suspendu jusqu'au {until} : vous pouvez toujours naviguer, mais plus publier, liker ni commenter. Motif : {reason} (règle : {rule}). Vous pouvez faire appel par email sous 6 mois : voir les Conditions.",
+          "suspension_lifted": "Un modérateur a levé votre suspension. Motif : {reason}."
         }
       }
     },
@@ -792,6 +797,17 @@
       "trash_purged": "Trop tard : les fichiers de cette capture ont été effacés après 30 jours."
     },
     "removeLink": "Retirer le lien {platform} ({handle})",
-    "linkRemoved": "Lien {platform} retiré, le membre prévenu du motif. Les signalements du profil restent à décider."
+    "linkRemoved": "Lien {platform} retiré, le membre prévenu du motif. Les signalements du profil restent à décider.",
+    "sanctions": {
+      "warning": "Avertir",
+      "suspension": "Suspendre",
+      "lift": "Lever la suspension",
+      "days": "Jours de suspension (1 à 90)"
+    },
+    "sanctionDone": {
+      "warning": "{username} averti, motif transmis.",
+      "suspension": "{username} suspendu {days} jours, motif transmis.",
+      "lift": "Suspension de {username} levée."
+    }
   }
 }

@@ -27,7 +27,18 @@ const Event = z.discriminatedUnion('type', [
     type: z.literal('moderation'),
     photoId: z.uuid().optional(), // absent: the avatar (US-07.6)
     commentId: z.uuid().optional(), // a decision on a comment of the capture (T-51a)
-    outcome: z.enum(['published', 'pending_review', 'rejected', 'failed', 'hidden', 'link_removed']),
+    outcome: z.enum([
+      'published',
+      'pending_review',
+      'rejected',
+      'failed',
+      'hidden',
+      'link_removed',
+      'warned',
+      'suspended',
+      'suspension_lifted',
+    ]),
+    until: z.iso.datetime().optional(), // end of a suspension (T-52a)
     platform: z.enum(SOCIAL_PLATFORMS).optional(), // the social link removed (T-51d)
     reason: z.string().max(DECISION_REASON.max).optional(),
     rule: z.enum(MODERATION_RULES).optional(),

@@ -78,6 +78,8 @@ export const users = pgTable(
     role: text('role').notNull().default('user'),
     status: text('status').notNull().default('active'),
     deletionRequestedAt: at('deletion_requested_at'),
+    // end of a suspension (US-53.2): the session reads the account active again from then, the hourly cron writes it
+    suspendedUntil: at('suspended_until'),
     termsAcceptedAt: at('terms_accepted_at'),
     termsVersion: text('terms_version'),
     qualityIntroSentAt: at('quality_intro_sent_at'),
@@ -607,5 +609,30 @@ export const reports = pgTable(
     index('reports_open_idx')
       .on(t.createdAt)
       .where(sql`${t.resolvedAt} is null`),
+  ],
+)
+
+/** Sanctions of an account (US-53, T-52): warning, suspension until `ends_at`, ban (T-52b); lifted early or not. */
+export const sanctions = pgTable(
+  'sanctions',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    endsAt: at('ends_at'),
+    reason: text('reason').notNull(),
+    rule: text('rule').notNull(),
+    moderatorId: uuid('moderator_id').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    liftedAt: at('lifted_at'),
+    liftedBy: uuid('lifted_by').references(() => users.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    check('sanctions_type_check', sql`${t.type} in ('warning', 'suspension', 'ban')`),
+    index('sanctions_user_idx').on(t.userId),
+    index('sanctions_moderator_idx').on(t.moderatorId),
+    index('sanctions_lifted_by_idx').on(t.liftedBy),
   ],
 )

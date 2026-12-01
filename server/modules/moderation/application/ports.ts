@@ -105,6 +105,19 @@ export interface ModerationQueueRepository {
   publishedCount(userId: string): Promise<number>
   /** Deletes a social link of an account (US-82.6); its handle, or null when there was none. */
   removeSocialLink(userId: string, platform: SocialPlatform): Promise<string | null>
+  /** A sanction in the history of the account (US-53.1). */
+  recordSanction(sanction: {
+    userId: string
+    type: 'warning' | 'suspension'
+    endsAt: Date | null
+    reason: string
+    rule: string
+    moderatorId: string
+  }): Promise<void>
+  /** The account suspended until `until` (US-53.2). */
+  suspendAccount(userId: string, until: Date): Promise<void>
+  /** The account active again, its running suspension marked lifted by `by` (US-53.1). */
+  liftSuspension(userId: string, at: Date, by: string): Promise<void>
   /** Insert-only row of the audit_log (US-58.1). */
   writeAudit(entry: {
     actorId: string

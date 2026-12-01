@@ -44,6 +44,8 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'GET /api/admin/moderation/photos/[id]': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
   'POST /api/admin/moderation/undo': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
   'POST /api/admin/moderation/remove-link': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
+  'POST /api/admin/moderation/sanctions': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
+  'POST /api/admin/moderation/sanctions/lift': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
   'GET /api/admin/users': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
   'PATCH /api/admin/users/[id]/role': { access: 'admin', row: '`/api/admin/users/{id}/role`, `/settings`, `/legal`' },
   'POST /api/admin/users/[id]/mfa-reset': {

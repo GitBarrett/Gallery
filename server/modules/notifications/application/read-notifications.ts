@@ -23,6 +23,8 @@ export interface NotificationView {
   onComment: boolean
   /** The social link a moderator removed (T-51d). */
   platform: string | null
+  /** End of a suspension (T-52a). */
+  until: string | null
 }
 
 type Payload = {
@@ -36,6 +38,7 @@ type Payload = {
   reason?: string
   rule?: string
   platform?: string
+  until?: string
 }
 
 // shortcut: the 50 latest only, no paging; enough while a member gets few notifications (6-month retention), add a
@@ -97,6 +100,7 @@ const decisionOf = (p: Payload) => ({
   rule: p.rule ?? null,
   onComment: Boolean(p.commentId),
   platform: p.platform ?? null,
+  until: p.until ?? null,
 })
 
 const detailOf = (p: Payload) => p.outcome ?? p.quality ?? p.event ?? null

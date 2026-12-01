@@ -14,3 +14,8 @@ export type ModerationRule = (typeof MODERATION_RULES)[number]
 
 /** Bounds of the reason written by the moderator, sent to the author with the decision. */
 export const DECISION_REASON = { min: 10, max: 500 } as const
+
+/** Sanctions a moderator gives (US-53.1); the ban is an admin's, after a reauthentication (T-52b). */
+export const SANCTIONS = ['warning', 'suspension'] as const
+export type Sanction = (typeof SANCTIONS)[number]
+export const SUSPENSION_DAYS = { min: 1, max: 90 } as const

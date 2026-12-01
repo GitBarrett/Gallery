@@ -294,7 +294,8 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
         id: users.id,
         username: users.username,
         role: users.role,
-        status: users.status,
+        // a suspension past its end reads active at once (US-53.2), before the hourly cron writes it
+        status: sql<string>`case when ${users.status} = 'suspended' and ${users.suspendedUntil} <= now() then 'active' else ${users.status} end`,
         emailVerifiedAt: users.emailVerifiedAt,
         avatar: users.avatarKey,
       })
@@ -423,4 +424,12 @@ export async function purgeExpiredTokens(db: Db, clock: Clock): Promise<void> {
 /** Daily cron (03-architecture.md § Cron): former usernames past their 90 days (US-05.4). Idempotent. */
 export async function purgeExpiredRedirects(db: Db, clock: Clock): Promise<void> {
   await db.delete(usernameRedirects).where(lt(usernameRedirects.expiresAt, clock.now()))
+}
+
+/** Hourly cron (US-53.2): the suspensions past their end, the accounts active again. Idempotent. */
+export async function liftEndedSuspensions(db: Db, clock: Clock): Promise<void> {
+  await db
+    .update(users)
+    .set({ status: 'active', suspendedUntil: null })
+    .where(and(eq(users.status, 'suspended'), lt(users.suspendedUntil, clock.now())))
 }

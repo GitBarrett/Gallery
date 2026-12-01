@@ -25,6 +25,8 @@ export const NotificationItem = z.strictObject({
   onComment: z.boolean(),
   /** The social link a moderator removed (T-51d). */
   platform: z.string().nullable(),
+  /** End of a suspension (T-52a). */
+  until: z.iso.datetime().nullable(),
 })
 export type NotificationItem = z.infer<typeof NotificationItem>
 
