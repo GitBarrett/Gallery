@@ -14,7 +14,9 @@ export type NotificationEvent = { userId: string } & (
       photoId?: string
       /** A decision on a comment of `photoId` (T-51a). */
       commentId?: string
-      outcome: 'published' | 'pending_review' | 'rejected' | 'failed' | 'hidden'
+      outcome: 'published' | 'pending_review' | 'rejected' | 'failed' | 'hidden' | 'link_removed'
+      /** The social link removed by a moderator (T-51d). */
+      platform?: string
       /** A moderator's decision: reason and rule told to the author (Digital Services Act); `automated` false. */
       reason?: string
       rule?: string

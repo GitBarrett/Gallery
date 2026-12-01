@@ -52,7 +52,13 @@ import {
   type ReauthBody,
 } from '~~/shared/contracts/auth'
 import { AdminUser, AdminUsersResponse } from '~~/shared/contracts/admin'
-import { QueueItem, QueueResponse, type DecisionBody, type UndoBody } from '~~/shared/contracts/moderation'
+import {
+  QueueItem,
+  QueueResponse,
+  type DecisionBody,
+  type RemoveLinkBody,
+  type UndoBody,
+} from '~~/shared/contracts/moderation'
 import type { ReportBody } from '~~/shared/contracts/reports'
 
 export class ApiError extends Error {
@@ -227,6 +233,9 @@ export const api = {
   // Email appeal (US-52.6): a capture by its identifier, then the undo of its removal (204)
   moderationCapture: (id: string) => call(`/api/admin/moderation/photos/${id}`, QueueItem),
   moderationUndo: (body: UndoBody) => call('/api/admin/moderation/undo', z.unknown(), { method: 'POST', body }),
+  // An abusive social link removed (US-82.6): 204
+  moderationRemoveLink: (body: RemoveLinkBody) =>
+    call('/api/admin/moderation/remove-link', z.unknown(), { method: 'POST', body }),
   // Report of a capture, comment or profile (US-51.1): 204, also when already reported
   report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
 }

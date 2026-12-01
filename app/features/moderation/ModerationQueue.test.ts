@@ -8,6 +8,7 @@ import ModerationQueue from './ModerationQueue.vue'
 
 const PHOTO = '0193a000-0000-7000-8000-0000000000a1'
 const COMMENT = '0193a000-0000-7000-8000-0000000000c1'
+const PROFILE = '0193a000-0000-7000-8000-0000000000d1'
 const items: QueueItem[] = [
   {
     targetType: 'photo',
@@ -19,6 +20,7 @@ const items: QueueItem[] = [
     since: '2026-12-01T10:00:00.000Z',
     scores: { nudity: 0.12 },
     reports: [{ reason: 'nudity', comment: 'Not for kids', eligible: true, createdAt: '2026-12-01T10:00:00.000Z' }],
+    links: [],
   },
   {
     targetType: 'comment',
@@ -30,17 +32,40 @@ const items: QueueItem[] = [
     since: '2026-12-01T11:00:00.000Z',
     scores: null,
     reports: [{ reason: 'personal_info', comment: null, eligible: false, createdAt: '2026-12-01T11:00:00.000Z' }],
+    links: [],
   },
 ]
+items.push({
+  targetType: 'profile',
+  targetId: PROFILE,
+  status: 'active',
+  author: 'Thrall',
+  photoId: null,
+  text: null,
+  since: '2026-12-01T12:00:00.000Z',
+  scores: null,
+  reports: [{ reason: 'hate', comment: 'Insulting channel', eligible: true, createdAt: '2026-12-01T12:00:00.000Z' }],
+  links: [{ platform: 'twitch', handle: 'Insults_tv' }],
+})
 let decided: unknown[] = []
+let removed: unknown[] = []
 let decideHandler: (event: H3Event) => unknown
 
 registerEndpoint('/api/admin/moderation/queue', () => ({ items }))
+registerEndpoint('/api/admin/moderation/remove-link', {
+  method: 'POST',
+  handler: async (event) => {
+    removed.push(await readBody(event))
+    setResponseStatus(event, 204)
+    return null
+  },
+})
 registerEndpoint('/api/admin/moderation/decisions', { method: 'POST', handler: (event) => decideHandler(event) })
 
 describe('ModerationQueue', () => {
   beforeEach(() => {
     decided = []
+    removed = []
     decideHandler = async (event) => {
       decided.push(await readBody(event))
       setResponseStatus(event, 204)
@@ -52,7 +77,11 @@ describe('ModerationQueue', () => {
     const wrapper = await mountSuspended(ModerationQueue)
     await flushPromises()
     const cards = wrapper.findAll('article')
-    expect(cards.map((c) => c.get('h2').text())).toEqual(['Capture · Ash_Barrett', 'Comment · Jaina'])
+    expect(cards.map((c) => c.get('h2').text())).toEqual([
+      'Capture · Ash_Barrett',
+      'Comment · Jaina',
+      'Profile · Thrall',
+    ])
     expect(cards[0]!.get('img').attributes('src')).toBe(`/img/${PHOTO}/1200?preview=1`)
     expect(cards[0]!.text()).toContain('nudity0.12')
     expect(cards[0]!.text()).toContain('Nudity « Not for kids »')
@@ -78,7 +107,7 @@ describe('ModerationQueue', () => {
         reason: 'Shows a private address.',
       },
     ])
-    expect(wrapper.findAll('article')).toHaveLength(1)
+    expect(wrapper.findAll('article')).toHaveLength(2)
     expect(wrapper.get('[role="status"]').text()).toBe('Decision applied: Hide.')
   })
 
@@ -96,6 +125,25 @@ describe('ModerationQueue', () => {
     await card.get('form').trigger('submit')
     await flushPromises()
     expect(wrapper.get('[role="alert"]').text()).toContain('it comes back through the undo')
-    expect(wrapper.findAll('article')).toHaveLength(2)
+    expect(wrapper.findAll('article')).toHaveLength(3)
+  })
+
+  it('US-82.6 removes an abusive link of a reported profile; the profile stays, its reports still to decide', async () => {
+    const wrapper = await mountSuspended(ModerationQueue)
+    await flushPromises()
+    const card = wrapper.findAll('article')[2]!
+    expect(card.findAll('input[type="radio"]').map((r) => r.attributes('value'))).toEqual(['dismissed', 'link:twitch'])
+    expect(card.text()).toContain('Remove the Twitch link (Insults_tv)')
+    await card.get('input[value="link:twitch"]').setValue(true)
+    await card.get('select').setValue('hate')
+    await card.get('textarea').setValue('Links to an insulting channel.')
+    await card.get('form').trigger('submit')
+    await flushPromises()
+    expect(removed).toEqual([
+      { userId: PROFILE, platform: 'twitch', rule: 'hate', reason: 'Links to an insulting channel.' },
+    ])
+    expect(wrapper.findAll('article')).toHaveLength(3)
+    expect(wrapper.findAll('article')[2]!.text()).not.toContain('Twitch')
+    expect(wrapper.get('[role="status"]').text()).toContain('Twitch link removed')
   })
 })

@@ -15,7 +15,14 @@ export type {
 } from './application/ports'
 export { moderateCapture, PROVIDER_ATTEMPTS } from './application/moderate-capture'
 export { reportContent, REPORTS_PER_DAY, type ModerationError } from './application/reports'
-export { decideModeration, inspectCapture, listModerationQueue, QUEUE_SIZE, undoDecision } from './application/queue'
+export {
+  decideModeration,
+  inspectCapture,
+  listModerationQueue,
+  QUEUE_SIZE,
+  removeAbusiveLink,
+  undoDecision,
+} from './application/queue'
 export { drizzleModerationDecisions } from './infrastructure/drizzle-moderation-decisions'
 export { drizzleModerationQueue } from './infrastructure/drizzle-moderation-queue'
 export { drizzleReportsRepository } from './infrastructure/drizzle-reports-repository'

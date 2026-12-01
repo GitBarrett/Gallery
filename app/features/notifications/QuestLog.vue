@@ -5,6 +5,7 @@
 import type { NotificationItem } from '~~/shared/contracts/notifications'
 import { api, errorMessageKey } from '~/services/api'
 import { useUnread } from './useUnread'
+import { SOCIAL_NAMES } from '~/features/profile/social-names'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
@@ -33,6 +34,10 @@ const groups = computed(() => {
   ].filter((group) => group.items.length)
 })
 
+/** Brand name of a network, or « website » in the language of the page. */
+const platformName = (platform: string | null) =>
+  platform && platform in SOCIAL_NAMES ? SOCIAL_NAMES[platform as keyof typeof SOCIAL_NAMES] : t('profile.website')
+
 function text(n: NotificationItem) {
   const title = n.photoTitle ? t('notifications.quoted', { title: n.photoTitle }) : t('notifications.untitled')
   const values = { actor: n.actor, others: n.others, title }
@@ -43,10 +48,11 @@ function text(n: NotificationItem) {
   if (n.type === 'quality') return t('notifications.text.quality', { title, quality: t(`quality.${n.detail}`) })
   // A moderator's decision states its reason, its rule and the appeal (Digital Services Act, T-51a)
   if (n.type === 'moderation' && n.reason)
-    return t(`notifications.text.decision.${n.onComment ? 'comment' : 'capture'}.${n.detail}`, {
+    return t(`notifications.text.decision.${n.platform ? 'link' : n.onComment ? 'comment' : 'capture'}.${n.detail}`, {
       title,
       reason: n.reason,
       rule: t(`reports.reasons.${n.rule}`),
+      platform: platformName(n.platform),
     })
   if (n.type === 'moderation')
     return n.photoId
@@ -60,6 +66,8 @@ function link(n: NotificationItem): { to: string; label: string } {
   if (n.type === 'follow') return { to: `/u/${n.actor}`, label: t('notifications.cta.profile') }
   if (n.type === 'contest') return { to: '/contests', label: t('notifications.cta.contests') }
   if (n.type === 'quality' && n.detail === 'poor') return { to: '/help/quality', label: t('gallery.qualityHelp.link') }
+  if (n.type === 'moderation' && n.detail === 'link_removed')
+    return { to: '/terms', label: t('notifications.cta.appeal') }
   if (n.type === 'moderation' && !n.photoId) return { to: '/settings', label: t('notifications.cta.settings') }
   // A failed capture is uploaded again (Q68); a rejected one can be appealed by email (US-50.1, Terms)
   if (n.type === 'moderation' && n.detail === 'failed') return { to: '/upload', label: t('notifications.cta.upload') }

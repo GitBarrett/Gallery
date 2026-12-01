@@ -23,6 +23,8 @@ export const NotificationItem = z.strictObject({
   rule: z.string().nullable(),
   /** The decision is about the member's comment on the capture. */
   onComment: z.boolean(),
+  /** The social link a moderator removed (T-51d). */
+  platform: z.string().nullable(),
 })
 export type NotificationItem = z.infer<typeof NotificationItem>
 

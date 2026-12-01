@@ -4,7 +4,17 @@ import { createHash } from 'node:crypto'
 import { and, eq, inArray, like, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createDb } from '../../server/db/client'
-import { auditLog, betaInvites, comments, gameVersions, outbox, photos, reports, users } from '../../server/db/schema'
+import {
+  auditLog,
+  betaInvites,
+  comments,
+  gameVersions,
+  outbox,
+  photos,
+  reports,
+  users,
+  userSocialLinks,
+} from '../../server/db/schema'
 import { TURNSTILE_DUMMY_TOKEN } from '../../server/modules/identity'
 import { totpAt } from '../../server/modules/identity/domain/totp'
 
@@ -166,6 +176,51 @@ describe('moderation queue (API)', () => {
     // Removed, but its original was never put in trash/ here (no file in the test bucket): as after the 30 days
     await db.update(photos).set({ status: 'rejected' }).where(eq(photos.id, photoId))
     expect(await (await undo()).json()).toMatchObject({ error: { details: { reason: 'trash_purged' } } })
+  })
+
+  it('US-82.6 removes an abusive link of a reported profile: journaled, the member told why', async () => {
+    const [authorRow] = await db.select({ id: users.id }).from(users).where(eq(users.email, author.email))
+    const [modRow] = await db.select({ id: users.id }).from(users).where(eq(users.email, mod.email))
+    const userId = authorRow!.id
+    await db.insert(userSocialLinks).values({ userId, platform: 'twitch', handle: 'Insults_tv' })
+    await db
+      .insert(reports)
+      .values({ reporterId: modRow!.id, targetType: 'profile', targetId: userId, reason: 'hate', eligible: true })
+
+    const queue = (await (await call('/api/admin/moderation/queue', 'GET')).json()) as {
+      items: { targetId: string; links: unknown[] }[]
+    }
+    expect(queue.items.find((i) => i.targetId === userId)?.links).toEqual([
+      { platform: 'twitch', handle: 'Insults_tv' },
+    ])
+
+    const remove = () =>
+      call('/api/admin/moderation/remove-link', 'POST', {
+        userId,
+        platform: 'twitch',
+        reason: 'Links to an insulting channel.',
+        rule: 'hate',
+      })
+    expect((await remove()).status).toBe(204)
+    expect(await db.select().from(userSocialLinks).where(eq(userSocialLinks.userId, userId))).toEqual([])
+    expect(
+      await db
+        .select()
+        .from(auditLog)
+        .where(and(eq(auditLog.targetId, userId), eq(auditLog.action, 'moderation.social_link_removed'))),
+    ).toMatchObject([{ before: { platform: 'twitch', handle: 'Insults_tv' } }])
+    const events = await db
+      .select({ payload: outbox.payload })
+      .from(outbox)
+      .where(
+        and(
+          eq(outbox.topic, 'notifications'),
+          sql`${outbox.payload}->>'outcome' = 'link_removed'`,
+          sql`${outbox.payload}->>'userId' = ${userId}`,
+        ),
+      )
+    expect(events).toHaveLength(1)
+    expect((await remove()).status).toBe(404)
   })
 
   it('US-52.3 a decision that does not fit the target is refused', async () => {

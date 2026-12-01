@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fixedClock } from '../../../../tests/fakes/fixed-clock'
 import { inMemoryModerationQueue } from '../../../../tests/fakes/in-memory-moderation-queue'
 import { inMemoryUnitOfWork } from '../../../../tests/fakes/in-memory-unit-of-work'
-import { decideModeration, inspectCapture, listModerationQueue, undoDecision } from './queue'
+import { decideModeration, inspectCapture, listModerationQueue, removeAbusiveLink, undoDecision } from './queue'
 
 const clock = fixedClock('2026-12-01T12:00:00Z')
 const moderator = { id: 'mod', role: 'moderator' as const, mfaVerified: true }
@@ -40,6 +40,7 @@ function setup() {
     inTrash,
     decide: decideModeration({ uow, images, clock }),
     undo: undoDecision({ uow, images, clock }),
+    removeLink: removeAbusiveLink({ uow }),
     inspect: inspectCapture(fake),
     list: listModerationQueue(fake),
   }
@@ -201,5 +202,46 @@ describe('moderation queue', () => {
       error: { reason: 'role' },
     })
     expect(await inspect({ actor: moderator, photoId: 'gone' })).toEqual({ ok: false, error: { kind: 'not_found' } })
+  })
+
+  it('US-82.6 removes an abusive link of a profile: journaled with its handle, the member told why', async () => {
+    const { fake, sent, removeLink, list } = setup()
+    fake.links.push({ userId: 'thrall', platform: 'twitch', handle: 'Insults_tv' })
+    const listed = await list({ actor: moderator })
+    expect(listed.ok && listed.value.find((i) => i.targetId === 'thrall')?.links).toEqual([
+      { platform: 'twitch', handle: 'Insults_tv' },
+    ])
+    expect(await removeLink({ actor: moderator, userId: 'thrall', platform: 'twitch', ...why })).toEqual({
+      ok: true,
+      value: undefined,
+    })
+    expect(fake.links).toEqual([])
+    expect(fake.audit).toMatchObject([
+      {
+        action: 'moderation.social_link_removed',
+        targetId: 'thrall',
+        before: { platform: 'twitch', handle: 'Insults_tv' },
+      },
+    ])
+    expect(sent()).toEqual([
+      {
+        topic: 'notifications',
+        payload: {
+          type: 'moderation',
+          userId: 'thrall',
+          outcome: 'link_removed',
+          platform: 'twitch',
+          ...why,
+          automated: false,
+        },
+      },
+    ])
+    expect(await removeLink({ actor: moderator, userId: 'thrall', platform: 'twitch', ...why })).toEqual({
+      ok: false,
+      error: { kind: 'not_found' },
+    })
+    expect(
+      await removeLink({ actor: { ...moderator, mfaVerified: false }, userId: 'thrall', platform: 'x', ...why }),
+    ).toMatchObject({ error: { reason: 'mfa_required' } })
   })
 })

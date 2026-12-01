@@ -16,6 +16,7 @@ const capture = {
   since: '2026-12-01T10:00:00.000Z',
   scores: { nudity: 0.91 },
   reports: [],
+  links: [],
 }
 let undone: unknown[] = []
 let undoHandler: (event: H3Event) => unknown

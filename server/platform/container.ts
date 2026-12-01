@@ -6,6 +6,7 @@ import {
   decideModeration,
   drizzleModerationQueue,
   inspectCapture,
+  removeAbusiveLink,
   undoDecision,
   drizzleReportsRepository,
   listModerationQueue,
@@ -184,6 +185,7 @@ export interface Container {
     decide: UseCase<typeof decideModeration>
     inspect: UseCase<typeof inspectCapture>
     undo: UseCase<typeof undoDecision>
+    removeLink: UseCase<typeof removeAbusiveLink>
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
@@ -511,6 +513,10 @@ export function createContainer({
           clock,
         })(cmd),
       inspect: (cmd) => inspectCapture({ repo: drizzleModerationQueue(db()) })(cmd),
+      removeLink: (cmd) =>
+        removeAbusiveLink({
+          uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
+        })(cmd),
       undo: (cmd) =>
         undoDecision({
           uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
