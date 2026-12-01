@@ -65,7 +65,15 @@ import {
   verifyEmail,
 } from '../modules/identity'
 import {
+  createGameVersion,
+  createZone,
+  deleteGameVersion,
+  drizzleAdminCatalogRepository,
   drizzleCatalogRepository,
+  listAllGameVersions,
+  listCustomZones,
+  mergeCustomZone,
+  updateGameVersion,
   ensureTags,
   findZone,
   tagSlugs,
@@ -146,6 +154,13 @@ export interface Container {
     listGameVersions: UseCase<typeof listGameVersions>
     suggestTags: UseCase<typeof suggestTags>
     suggestZones: UseCase<typeof suggestZones>
+    adminListVersions: UseCase<typeof listAllGameVersions>
+    adminCreateVersion: UseCase<typeof createGameVersion>
+    adminUpdateVersion: UseCase<typeof updateGameVersion>
+    adminDeleteVersion: UseCase<typeof deleteGameVersion>
+    adminListCustomZones: UseCase<typeof listCustomZones>
+    adminMergeZone: UseCase<typeof mergeCustomZone>
+    adminCreateZone: UseCase<typeof createZone>
   }
   gallery: {
     browseGrid: UseCase<typeof browseGrid>
@@ -558,6 +573,13 @@ export function createContainer({
       listGameVersions: () => listGameVersions({ repo: drizzleCatalogRepository(db()) })(),
       suggestTags: (cmd) => suggestTags({ repo: drizzleCatalogRepository(db()) })(cmd),
       suggestZones: (cmd) => suggestZones({ repo: drizzleCatalogRepository(db()) })(cmd),
+      adminListVersions: (cmd) => listAllGameVersions({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
+      adminCreateVersion: (cmd) => createGameVersion({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
+      adminUpdateVersion: (cmd) => updateGameVersion({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
+      adminDeleteVersion: (cmd) => deleteGameVersion({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
+      adminListCustomZones: (cmd) => listCustomZones({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
+      adminMergeZone: (cmd) => mergeCustomZone({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
+      adminCreateZone: (cmd) => createZone({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
     },
     identity: {
       signup: (cmd) =>

@@ -17,6 +17,7 @@ else if (me.value.role === 'user') await navigateTo(localePath('/'))
     <h1 id="admin-title" class="title">{{ t('admin.title') }}</h1>
     <p class="meta">{{ t('admin.signedInAs', { username: me.username, role: t(`admin.roles.${me.role}`) }) }}</p>
     <NuxtLink :to="localePath('/admin/moderation')">{{ t('admin.moderationLink') }}</NuxtLink>
+    <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/catalog')">{{ t('admin.catalogLink') }}</NuxtLink>
     <StaffAccounts :my-id="me.id" :admin="me.role === 'admin'" />
   </section>
 </template>

@@ -1,30 +1,11 @@
-import type { Page } from '@playwright/test'
 import { totpAt } from '../../server/modules/identity/domain/totp'
 import { expect, test } from './fixtures'
-import { hydrated, submitAndWait } from './helpers'
-import { post, publishCapture, testRoute, verifiedMember } from './members'
+import { submitAndWait } from './helpers'
+import { post, publishCapture, staffPastTotp, testRoute, verifiedMember } from './members'
 
 // Moderation queue (T-51b, US-52.1, US-52.2): a capture under review, a moderator past the TOTP publishes it with a
 // reason. Desktop Chromium only (sign-up limits shared by the CI address).
 test.describe.configure({ timeout: 180_000 })
-
-/** A new member made moderator, past the TOTP setup that the queue asks first (US-55.2), back on the queue. */
-async function moderatorOnQueue(page: Page, role: 'moderator' | 'admin' = 'moderator') {
-  await page.goto('/signin')
-  const moderator = await verifiedMember(page)
-  expect((await post(page, '/__test/staff', { email: moderator.email, role })).status).toBe(200)
-  await page.goto('/admin/moderation')
-  await expect(page).toHaveURL(/\/mfa\/setup/, { timeout: 15_000 })
-  await hydrated(page)
-  await expect(page.locator('.secret-code')).toBeVisible()
-  const secret = (await page.locator('.secret-code').textContent())?.trim() ?? ''
-  await page.getByLabel('Verification code').fill(await totpAt(secret, Math.floor(Date.now() / 30_000) - 1))
-  await submitAndWait(page, page.getByRole('button', { name: 'Activate' }), '/api/auth/mfa/verify')
-  await page.getByRole('button', { name: 'I have saved my codes' }).click()
-  await expect(page).toHaveURL('/admin/moderation', { timeout: 15_000 })
-  await hydrated(page)
-  return secret
-}
 
 test.beforeEach(async ({ page, browserName }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop' || browserName !== 'chromium', 'limits shared by the CI address')
@@ -42,7 +23,7 @@ test('US-52.1 US-52.2 a moderator publishes a capture under review with a reason
   const photoId = await publishCapture(page, { title: `Review ${run}_review`, gameVersion: 'retail' }, 'pending_review')
 
   await context.clearCookies()
-  await moderatorOnQueue(page)
+  await staffPastTotp(page, '/admin/moderation')
 
   const card = page.getByRole('article', { name: `Capture · ${author.username}` })
   await expect(card.getByRole('img')).toBeVisible()
@@ -64,7 +45,7 @@ test('US-52.6 a moderator undoes the automatic removal of a capture from an emai
   const photoId = await publishCapture(page, { title: `Appeal ${run}_nsfw`, gameVersion: 'retail' }, 'rejected')
 
   await context.clearCookies()
-  await moderatorOnQueue(page)
+  await staffPastTotp(page, '/admin/moderation')
   const appeal = page.getByRole('region', { name: 'Email appeal' })
   await appeal.getByLabel('Address or identifier of the capture').fill(`https://example.com/p/${photoId}`)
   await appeal.getByRole('button', { name: 'Find' }).click() // a GET, which submitAndWait does not wait for
@@ -101,7 +82,7 @@ test('US-82.6 a moderator removes an abusive link of a reported profile', async 
   expect(reported.status).toBe(204)
 
   await context.clearCookies()
-  await moderatorOnQueue(page)
+  await staffPastTotp(page, '/admin/moderation')
   const card = page.getByRole('article', { name: `Profile · ${member.username}` })
   await card.getByRole('radio', { name: 'Remove the Twitch link (shady_tv)' }).check()
   await card.getByLabel('Rule of the Terms').selectOption('hate')
@@ -127,7 +108,7 @@ test('US-53.1 a moderator suspends a reported profile for 3 days', async ({ page
   )
 
   await context.clearCookies()
-  await moderatorOnQueue(page)
+  await staffPastTotp(page, '/admin/moderation')
   const card = page.getByRole('article', { name: `Profile · ${member.username}` })
   await card.getByRole('radio', { name: 'Suspend' }).check()
   await card.getByLabel('Days of suspension (1 to 90)').fill('3')
@@ -150,7 +131,7 @@ test('US-53.3 US-53.4 an admin bans a reported profile after a reauthentication'
   )
 
   await context.clearCookies()
-  const secret = await moderatorOnQueue(page, 'admin')
+  const secret = await staffPastTotp(page, '/admin/moderation', 'admin')
   const card = page.getByRole('article', { name: `Profile · ${member.username}` })
   await card.getByRole('radio', { name: 'Ban (admin)' }).check()
   await card.getByLabel('Rule of the Terms').selectOption('hate')

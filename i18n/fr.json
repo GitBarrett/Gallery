@@ -731,7 +731,8 @@
       "liftReason": "Motif de la levée",
       "liftDone": "Bannissement de {username} levé."
     },
-    "moderationLink": "File de modération"
+    "moderationLink": "File de modération",
+    "catalogLink": "Catalogue"
   },
   "reports": {
     "button": "Signaler",
@@ -814,6 +815,35 @@
       "suspension": "{username} suspendu {days} jours, motif transmis.",
       "lift": "Suspension de {username} levée.",
       "ban": "{username} banni, prévenu par email."
+    }
+  },
+  "adminCatalog": {
+    "title": "Catalogue",
+    "versionsTitle": "Versions du jeu",
+    "slug": "Identifiant (URL)",
+    "nameEn": "Nom (EN)",
+    "nameFr": "Nom (FR)",
+    "position": "Ordre",
+    "addVersion": "Ajouter la version",
+    "save": "Enregistrer",
+    "archive": "Archiver",
+    "unarchive": "Restaurer",
+    "archived": "archivée",
+    "delete": "Supprimer",
+    "zonesTitle": "Zones à valider",
+    "zonesEmpty": "Aucune zone saisie librement en attente.",
+    "captures": "{count} capture | {count} captures",
+    "mergeTarget": "Identifiant d'une zone existante",
+    "merge": "Fusionner",
+    "zoneSlug": "Identifiant de la nouvelle zone",
+    "create": "Créer la zone",
+    "saved": "Enregistré.",
+    "deleted": "Version supprimée.",
+    "merged": "Zone fusionnée : ses captures sont rattachées, son nom ajouté en alias.",
+    "created": "Zone créée, ses captures rattachées.",
+    "errors": {
+      "has_photos": "Cette version contient des captures : archivez-la plutôt.",
+      "slug_taken": "Cet identifiant est déjà utilisé."
     }
   }
 }

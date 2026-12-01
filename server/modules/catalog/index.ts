@@ -13,4 +13,18 @@ export {
   type GameVersion,
   type Zone,
 } from './application/catalog'
+export {
+  createGameVersion,
+  createZone,
+  deleteGameVersion,
+  listAllGameVersions,
+  listCustomZones,
+  mergeCustomZone,
+  updateGameVersion,
+  type AdminCatalogRepository,
+  type AdminGameVersion,
+  type CustomZoneEntry,
+} from './application/admin-catalog'
+export { drizzleAdminCatalogRepository } from './infrastructure/drizzle-admin-catalog'
 export { drizzleCatalogRepository } from './infrastructure/drizzle-catalog-repository'
+export { orThrow as catalogOrThrow } from './interface/catalog-http'

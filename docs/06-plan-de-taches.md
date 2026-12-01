@@ -523,7 +523,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Bannissement et levée par un admin réauthentifié, sessions révoquées, captures masquées, notification par email ; `banned_identities` (1 an) contre la réinscription par email ou OAuth, refus neutre journalisé.
   Stories : US-53.1, US-53.3, US-53.4, US-53.5. Tests : U, I, E.
 
-- [ ] **T-53a Back-office : catalogue** (dép. T-18c, T-20b)
+- [x] **T-53a Back-office : catalogue** (dép. T-18c, T-20b)
   Écrans `/admin` des versions du jeu et de la file des zones à valider (fusion).
   Stories : US-54, US-57.1. Tests : I, E.
 

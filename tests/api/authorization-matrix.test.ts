@@ -26,6 +26,9 @@ const cookies = { member: '', staff: '' }
 
 // A valid body where the validation would answer 400 before the use case declares its policy
 const BODIES: Record<string, unknown> = {
+  'POST /api/admin/game-versions': { slug: 'matrix', nameEn: 'Matrix', nameFr: 'Matrice', position: 900 },
+  'POST /api/admin/zones/merge': { zoneCustom: 'Somewhere', targetSlug: 'elwynn-forest' },
+  'POST /api/admin/zones': { slug: 'somewhere', nameEn: 'Somewhere', nameFr: 'Quelque part' },
   'POST /api/auth/mfa/verify': { code: '000000' },
   'POST /api/auth/mfa/challenge': { code: '000000' },
   'PATCH /api/admin/users/[id]/role': { role: 'user' },
@@ -61,7 +64,13 @@ const BODIES: Record<string, unknown> = {
     rule: 'other',
   },
 }
-const PARAMS: Record<string, string> = { id: '0'.repeat(64), provider: 'google', name: 'Ash', username: 'Ash' }
+const PARAMS: Record<string, string> = {
+  id: '0'.repeat(64),
+  provider: 'google',
+  name: 'Ash',
+  username: 'Ash',
+  slug: 'matrix',
+}
 const QUERIES: Record<string, string> = { 'GET /api/admin/users': '?q=Ash' }
 // The admin routes read a UUID, the others a 64-character hex id
 const ADMIN_ID = crypto.randomUUID()
