@@ -17,7 +17,8 @@
     "legalNotice": "Legal notice",
     "terms": "Terms",
     "privacy": "Privacy",
-    "cookieSettings": "Cookie settings"
+    "cookieSettings": "Cookie settings",
+    "reportBug": "Report a bug"
   },
   "errorPage": {
     "notFoundTitle": "You have wandered into an uncharted zone",
@@ -867,6 +868,55 @@
     "errors": {
       "has_photos": "This version holds captures: archive it instead.",
       "slug_taken": "This identifier is already used."
+    }
+  },
+  "feedback": {
+    "title": "Report a bug",
+    "pageDescription": "Report a bug or sign-in issue on Legendary Shots.",
+    "close": "Close",
+    "backToGallery": "Back to the gallery",
+    "categoryLabel": "What went wrong?",
+    "categories": {
+      "upload_failed": "Upload failed",
+      "display": "Page displays incorrectly",
+      "search": "Search or filters",
+      "social": "Likes, comments, follows",
+      "cant_sign_in": "Account and sign-in",
+      "other": "Something else"
+    },
+    "visitorHint": "Other bug categories require a signed-in account with a verified email.",
+    "descriptionLabel": "Describe the problem",
+    "descriptionPlaceholder": "What did you do, what did you expect, what happened instead?",
+    "descriptionHintEmpty": "At least {min} characters.",
+    "descriptionHintMore": "{count} more characters needed.",
+    "descriptionHintOk": "Looks good.",
+    "screenshotLabel": "Screenshot",
+    "screenshotOptional": "· optional, image only, max 5 MB",
+    "screenshotChoose": "Attach a screenshot",
+    "screenshotRemove": "Remove",
+    "honeypotLabel": "Leave this field empty",
+    "autoSentSummary": "Sent automatically with your report",
+    "autoSentBody": "Page URL, browser and OS, screen size, your user ID. Never your email or password.",
+    "quota": "{remaining} of {limit} reports left this hour",
+    "submit": "Send report",
+    "sentTitle": "Report received, thank you!",
+    "sentText": "Reference {reference}. We read every report; you'll get a notification if we need more details.",
+    "rateLimitedTitle": "You've reached the limit of {limit} reports per hour.",
+    "rateLimitedText": "You can send a new one in {minutes} minutes. Already reported something similar? It's being looked at.",
+    "blockedTitle": "Bug reporting is unavailable for this account.",
+    "blockedText": "Your account has reached the limit of spam-marked reports.",
+    "errors": {
+      "body": {
+        "too_short": "Please enter at least 20 characters.",
+        "too_long": "Your description must be at most 5000 characters.",
+        "too_many_links": "You can include at most 2 links.",
+        "insult": "Please keep your report respectful and remove offensive words."
+      },
+      "screenshot": {
+        "unsupported_type": "Only JPEG, PNG, or WebP images are accepted.",
+        "empty": "The selected file is empty.",
+        "too_large": "The screenshot must be 5 MB or smaller."
+      }
     }
   }
 }

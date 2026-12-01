@@ -17,7 +17,8 @@
     "legalNotice": "Mentions légales",
     "terms": "Conditions d'utilisation",
     "privacy": "Confidentialité",
-    "cookieSettings": "Gestion des cookies"
+    "cookieSettings": "Gestion des cookies",
+    "reportBug": "Signaler un bug"
   },
   "errorPage": {
     "notFoundTitle": "Vous vous êtes aventuré en zone inexplorée",
@@ -867,6 +868,55 @@
     "errors": {
       "has_photos": "Cette version contient des captures : archivez-la plutôt.",
       "slug_taken": "Cet identifiant est déjà utilisé."
+    }
+  },
+  "feedback": {
+    "title": "Signaler un bug",
+    "pageDescription": "Signalez un bug ou un problème de connexion sur Legendary Shots.",
+    "close": "Fermer",
+    "backToGallery": "Retour à la galerie",
+    "categoryLabel": "Que s'est-il passé ?",
+    "categories": {
+      "upload_failed": "Échec de publication",
+      "display": "Problème d'affichage",
+      "search": "Recherche ou filtres",
+      "social": "J'aime, commentaires, abonnements",
+      "cant_sign_in": "Compte et connexion",
+      "other": "Autre chose"
+    },
+    "visitorHint": "Les autres catégories nécessitent un compte connecté avec un email vérifié.",
+    "descriptionLabel": "Décrivez le problème",
+    "descriptionPlaceholder": "Qu'avez-vous fait, qu'attendiez-vous, que s'est-il passé ?",
+    "descriptionHintEmpty": "Au moins {min} caractères.",
+    "descriptionHintMore": "Encore {count} caractères nécessaires.",
+    "descriptionHintOk": "Parfait.",
+    "screenshotLabel": "Capture d'écran",
+    "screenshotOptional": "· facultatif, image uniquement, 5 Mo max",
+    "screenshotChoose": "Joindre une capture",
+    "screenshotRemove": "Retirer",
+    "honeypotLabel": "Laissez ce champ vide",
+    "autoSentSummary": "Envoyé automatiquement avec votre signalement",
+    "autoSentBody": "URL de la page, navigateur et système, taille d'écran, votre identifiant utilisateur. Jamais votre email ni votre mot de passe.",
+    "quota": "{remaining} sur {limit} signalements restants cette heure",
+    "submit": "Envoyer le signalement",
+    "sentTitle": "Signalement reçu, merci !",
+    "sentText": "Référence {reference}. Nous lisons chaque signalement ; vous recevrez une notification si nous avons besoin de précisions.",
+    "rateLimitedTitle": "Vous avez atteint la limite de {limit} signalements par heure.",
+    "rateLimitedText": "Vous pourrez en envoyer un nouveau dans {minutes} minutes. Un problème similaire a déjà été signalé ? Nous y travaillons.",
+    "blockedTitle": "Le signalement de bug est indisponible pour ce compte.",
+    "blockedText": "Votre compte a atteint la limite de signalements marqués comme spam.",
+    "errors": {
+      "body": {
+        "too_short": "Veuillez saisir au moins 20 caractères.",
+        "too_long": "Votre description doit contenir au plus 5000 caractères.",
+        "too_many_links": "Vous pouvez inclure au plus 2 liens.",
+        "insult": "Veuillez rester courtois et retirer les termes injurieux."
+      },
+      "screenshot": {
+        "unsupported_type": "Seules les images JPEG, PNG ou WebP sont acceptées.",
+        "empty": "Le fichier sélectionné est vide.",
+        "too_large": "La capture d'écran ne doit pas dépasser 5 Mo."
+      }
     }
   }
 }

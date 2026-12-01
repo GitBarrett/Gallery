@@ -535,7 +535,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Invitations nominatives et liste d'attente.
   Stories : US-56.4 (admin). Tests : I, E.
 
-- [ ] **T-54a Signalement de bug : réception** (dép. T-12a, T-05c)
+- [x] **T-54a Signalement de bug : réception** (dép. T-12a, T-05c)
   Module `feedback` : formulaire et `POST /api/bug-reports`, Turnstile, honeypot, délai de 3 s, limites de débit, contenu (longueur, liens, insultes), capture jointe, empreinte des doublons, disjoncteur.
   Stories : US-60 (réception). Tests : U, I, E.
 

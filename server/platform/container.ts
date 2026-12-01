@@ -151,6 +151,7 @@ import {
   unlikePhoto,
   viewLike,
 } from '../modules/social'
+import { drizzleBugReportRepository, getBugReportStatus, submitBugReport } from '../modules/feedback'
 import { systemClock, type Clock } from './clock'
 import { EMAIL_FROM, type Config } from './config'
 import { uuidV7Generator, type IdGenerator } from './ids'
@@ -224,6 +225,10 @@ export interface Container {
     liftSuspension: UseCase<typeof liftSuspension>
     ban: UseCase<typeof banAccount>
     liftBan: UseCase<typeof liftBan>
+  }
+  feedback: {
+    submitBugReport: UseCase<typeof submitBugReport>
+    getStatus: UseCase<typeof getBugReportStatus>
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
@@ -606,6 +611,26 @@ export function createContainer({
       adminListCustomZones: (cmd) => listCustomZones({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
       adminMergeZone: (cmd) => mergeCustomZone({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
       adminCreateZone: (cmd) => createZone({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
+    },
+    feedback: {
+      submitBugReport: (cmd) =>
+        submitBugReport({
+          repo: drizzleBugReportRepository(db()),
+          uow: drizzleUnitOfWork(db(), drizzleBugReportRepository, outboxRelay(db(), queues, clock), logger),
+          limiter: dbRateLimiter(db(), ipHashKey(), clock),
+          human: (token, ip) => human().verify(token, ip, 'bug_report'),
+          storage: storage(),
+          hmac: hmacFingerprint(ipHashKey()),
+          ids,
+          clock,
+        })(cmd),
+      getStatus: (cmd) =>
+        getBugReportStatus({
+          repo: drizzleBugReportRepository(db()),
+          limiter: dbRateLimiter(db(), ipHashKey(), clock),
+          hmac: hmacFingerprint(ipHashKey()),
+          clock,
+        })(cmd),
     },
     identity: {
       signup: (cmd) =>

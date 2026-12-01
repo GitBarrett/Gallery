@@ -85,6 +85,9 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   // The member's own notifications only (another's: 404), verified or not
   'GET /api/notifications': { access: 'member', row: '`/api/notifications*`' },
   'POST /api/reports': { access: 'member', row: '`POST /api/reports`' },
+  // Bug reports (US-60, T-54a): open to visitors (cant_sign_in only) and verified members (including suspended)
+  'POST /api/bug-reports': { access: 'public', row: '`GET /api/bug-reports/status`, `POST /api/bug-reports`' },
+  'GET /api/bug-reports/status': { access: 'public', row: '`GET /api/bug-reports/status`, `POST /api/bug-reports`' },
   'GET /api/notifications/unread-count': { access: 'member', row: '`/api/notifications*`' },
   'POST /api/notifications/[id]/read': { access: 'member', row: '`/api/notifications*`' },
   'POST /api/notifications/read-all': { access: 'member', row: '`/api/notifications*`' },

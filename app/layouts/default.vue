@@ -2,6 +2,7 @@
 // Shared layout: skip link first (US-75.1), the cookie panel (US-61.1), header, content, footer and, below 768 px, the tab bar (US-67.1).
 // It keeps the bell's counter fresh for the member (US-35.1).
 import ConsentPanel from '~/features/consent/ConsentPanel.vue'
+import BugReportModal from '~/features/feedback/BugReportModal.vue'
 import AppFooter from '~/features/layout/AppFooter.vue'
 import AppHeader from '~/features/layout/AppHeader.vue'
 import AppTabBar from '~/features/layout/AppTabBar.vue'
@@ -24,6 +25,7 @@ useUnreadPolling(computed(() => Boolean(me.value)))
   <div class="layout">
     <a href="#content" class="skip-link">{{ $t('layout.skipToContent') }}</a>
     <ConsentPanel />
+    <BugReportModal />
     <AppHeader :flags="flags" :username="username" :avatar-url="me?.avatarUrl ?? null" :over-hero="overHero" />
     <OfflineBanner />
     <main id="content" tabindex="-1" class="content"><slot /></main>

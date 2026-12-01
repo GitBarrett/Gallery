@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_CAPTURE_BYTES, validateCaptureFile } from './capture-file'
+import { MAX_CAPTURE_BYTES, SNIFF_BYTES, sniffType, validateCaptureFile } from './capture-file'
 
 const file = { contentType: 'image/png', bytes: 5_000_000, width: 1920, height: 1080 }
 
@@ -28,5 +28,17 @@ describe('capture file rules', () => {
         ok: false,
         error: 'dimensions',
       })
+  })
+})
+
+describe('sniffType', () => {
+  it('US-10.3 detects JPEG, PNG and WebP from magic bytes and refuses SVG/HTML/empty', () => {
+    expect(SNIFF_BYTES).toBe(12)
+    expect(sniffType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe('image/jpeg')
+    expect(sniffType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe('image/png')
+    expect(sniffType(new TextEncoder().encode('RIFF1234WEBP'))).toBe('image/webp')
+    expect(sniffType(new TextEncoder().encode('<svg></svg>'))).toBeNull()
+    expect(sniffType(new TextEncoder().encode('<html></html>'))).toBeNull()
+    expect(sniffType(new Uint8Array())).toBeNull()
   })
 })

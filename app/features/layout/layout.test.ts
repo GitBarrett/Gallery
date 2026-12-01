@@ -93,4 +93,16 @@ describe('AppFooter', () => {
     expect(link.attributes('href')).toBe('/fr')
     expect(link.attributes('lang')).toBe('fr')
   })
+
+  it('US-60.1 places the Report a bug link first in the footer and opens the bug report modal', async () => {
+    const { open } = useBugReportModal()
+    open.value = false
+    const wrapper = await mountSuspended(AppFooter)
+    const first = wrapper.findAll('nav a')[0]!
+    expect(first.attributes('href')).toBe('/feedback')
+    expect(first.text()).toContain('Report a bug')
+    await first.trigger('click')
+    expect(open.value).toBe(true)
+    open.value = false
+  })
 })

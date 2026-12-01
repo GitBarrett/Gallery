@@ -1,6 +1,6 @@
 import { and, eq, lt, sql } from 'drizzle-orm'
 import type { Clock } from '../platform/clock'
-import { fixedWindow, type AttemptCounter } from '../platform/rate-limiter'
+import { fixedWindow, type AttemptCounter, type RateLimitRule } from '../platform/rate-limiter'
 import type { Db } from './client'
 import { rateLimitCounters } from './schema'
 
@@ -19,6 +19,16 @@ async function hmacHex(secret: string, message: string): Promise<string> {
  * atomic increment per fixed window; the key is an HMAC of the rule and the subject (no IP in clear).
  */
 export function dbRateLimiter(db: Db, hmacKey: string, clock: Clock): AttemptCounter {
+  async function currentCount(rule: RateLimitRule, subject: string) {
+    const window = fixedWindow(clock.now(), rule.windowSeconds)
+    const keyHmac = await hmacHex(hmacKey, `${rule.name}\n${subject}`)
+    const [row] = await db
+      .select({ count: rateLimitCounters.count })
+      .from(rateLimitCounters)
+      .where(and(eq(rateLimitCounters.keyHmac, keyHmac), eq(rateLimitCounters.windowStart, window.start)))
+    return { count: row?.count ?? 0, retryAfterSeconds: window.retryAfterSeconds }
+  }
+
   return {
     async consume(rule, subject) {
       const window = fixedWindow(clock.now(), rule.windowSeconds)
@@ -35,15 +45,12 @@ export function dbRateLimiter(db: Db, hmacKey: string, clock: Clock): AttemptCou
         : { allowed: false, retryAfterSeconds: window.retryAfterSeconds }
     },
     async peek(rule, subject) {
-      const window = fixedWindow(clock.now(), rule.windowSeconds)
-      const keyHmac = await hmacHex(hmacKey, `${rule.name}\n${subject}`)
-      const [row] = await db
-        .select({ count: rateLimitCounters.count })
-        .from(rateLimitCounters)
-        .where(and(eq(rateLimitCounters.keyHmac, keyHmac), eq(rateLimitCounters.windowStart, window.start)))
-      return (row?.count ?? 0) < rule.limit
-        ? { allowed: true }
-        : { allowed: false, retryAfterSeconds: window.retryAfterSeconds }
+      const { count, retryAfterSeconds } = await currentCount(rule, subject)
+      return count < rule.limit ? { allowed: true } : { allowed: false, retryAfterSeconds }
+    },
+    async remaining(rule, subject) {
+      const { count, retryAfterSeconds } = await currentCount(rule, subject)
+      return { remaining: Math.max(0, rule.limit - count), retryAfterSeconds }
     },
   }
 }

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  type AnyPgColumn,
   boolean,
   check,
   customType,
@@ -658,5 +659,36 @@ export const bannedIdentities = pgTable(
     index('banned_identities_email_idx').on(t.emailHmac),
     index('banned_identities_subjects_idx').using('gin', t.oauthSubjectHmacs),
     index('banned_identities_reason_idx').on(t.reasonRef),
+  ],
+)
+
+/** Bug reports (US-60, T-54a/T-54b): persisted on reception, relayed through FEEDBACK_QUEUE, kept 12 months. */
+export const bugReports = pgTable(
+  'bug_reports',
+  {
+    id: id(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    ipHash: text('ip_hash').notNull(),
+    category: text('category').notNull(),
+    body: text('body').notNull(),
+    pageUrl: text('page_url'),
+    userAgent: text('user_agent'),
+    screenshotKey: text('screenshot_key'),
+    fingerprint: text('fingerprint').notNull(),
+    duplicateOf: uuid('duplicate_of').references((): AnyPgColumn => bugReports.id, { onDelete: 'set null' }),
+    status: text('status').notNull().default('queued'),
+    githubIssueNumber: integer('github_issue_number'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check(
+      'bug_reports_category_check',
+      sql`${t.category} in ('upload_failed', 'display', 'search', 'social', 'cant_sign_in', 'other')`,
+    ),
+    check('bug_reports_status_check', sql`${t.status} in ('queued', 'sent', 'duplicate', 'spam', 'held')`),
+    index('bug_reports_user_idx').on(t.userId),
+    index('bug_reports_fingerprint_idx').on(t.fingerprint, t.createdAt),
+    index('bug_reports_status_created_idx').on(t.status, t.createdAt),
+    index('bug_reports_duplicate_of_idx').on(t.duplicateOf),
   ],
 )

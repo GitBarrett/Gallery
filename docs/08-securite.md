@@ -154,7 +154,7 @@ Une ligne par groupe de routes de `03-architecture.md` § Inventaire ; le test d
 | `/api/notifications*` (liste, compteur, lecture) | 401 | ✓ | ✓ | — | ✓ | ✓ | ✓ |
 | `POST /api/reports` | 401 | 403 | ✓ | 403 (son propre contenu) | 403 | ✓ | ✓ |
 | `POST /api/appeals` (v1.x, T-71) | 401 | ✓ | ✓ | ✓ (décision le concernant, sinon 404) | ✓ | ✓ | ✓ |
-| `POST /api/bug-reports` | ✓ (« I can't sign in » seule) | ✓ (« I can't sign in » seule) | ✓ | — | ✓ | ✓ | ✓ |
+| `GET /api/bug-reports/status`, `POST /api/bug-reports` | ✓ (« I can't sign in » seule) | ✓ (« I can't sign in » seule) | ✓ | — | ✓ | ✓ | ✓ |
 | `/api/admin/moderation/*`, `/appeals/*` (v1.x, T-71), `/reports/*`, `/users` (recherche), `/sanctions/*` (avertissement, suspension) | 401 | 403 | 403 | 403 | 403 | ✓ (MFA ; recours : jamais l'auteur de la décision) | ✓ (MFA) |
 | `/api/admin/sanctions/*` (bannissement, levée) | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA + réauth) |
 | `/api/admin/users/{id}/role`, `/settings`, `/legal` (v1.x, T-70) | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA + réauth) |
