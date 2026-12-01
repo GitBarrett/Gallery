@@ -11,7 +11,7 @@ export type {
   VariantFormat,
 } from './application/ports'
 export { originalKey, variantKey } from './application/ports'
-export { failCapture, processCapture, VARIANTS } from './application/process-capture'
+export { failCapture, processCapture, restorable, restoreCapture, VARIANTS } from './application/process-capture'
 export {
   completeUpload,
   CONCURRENT_UPLOADS,

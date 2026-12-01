@@ -29,6 +29,11 @@ const BODIES: Record<string, unknown> = {
   'POST /api/auth/mfa/verify': { code: '000000' },
   'POST /api/auth/mfa/challenge': { code: '000000' },
   'PATCH /api/admin/users/[id]/role': { role: 'user' },
+  'POST /api/admin/moderation/undo': {
+    photoId: crypto.randomUUID(),
+    reason: 'Appeal accepted by email.',
+    rule: 'other',
+  },
   'POST /api/admin/moderation/decisions': {
     targetType: 'profile',
     targetId: crypto.randomUUID(),

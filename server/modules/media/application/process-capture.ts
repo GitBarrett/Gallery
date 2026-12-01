@@ -18,7 +18,7 @@ import {
 } from './ports'
 import type { Clock } from '../../../platform/clock'
 import type { DomainEvent, UnitOfWork } from '../../../platform/unit-of-work'
-import { moveToTrash } from './trash'
+import { moveToTrash, restoreFromTrash, trashKey } from './trash'
 
 /** Luminance thumbnail (03 § Pipeline image 5): decoded here, never written. */
 const THUMBNAIL = { width: 64, format: 'image/png' } as const
@@ -137,7 +137,7 @@ async function cleanOriginal({ storage, images }: Deps, photo: Upload): Promise<
 
 /** The luminance thumbnail, then the variants, one at a time from the cleaned original (one in memory, ≤ 1 MB). */
 async function writeVariants(
-  { storage, images }: Deps,
+  { storage, images }: Pick<Deps, 'storage' | 'images'>,
   photoId: string,
 ): Promise<Pick<Processed, 'bytes' | 'lumaBl' | 'lumaTr'>> {
   const original = originalKey(photoId)
@@ -173,4 +173,24 @@ export const failCapture =
     if (!failed) return
     const keys = [incomingKey(photoId), originalKey(photoId), ...VARIANTS.map((v) => variantKey(photoId, v.name))]
     for (const key of keys) await deps.storage.delete(key)
+  }
+
+/** Whether a removed capture can still come back: its cleaned original waits in `trash/` (30 days, US-52.6). */
+export const restorable = (deps: { storage: ObjectStorage }) => async (photoId: string) =>
+  (await deps.storage.head(trashKey(originalKey(photoId)))) !== null
+
+/**
+ * A removed capture published again by a moderator (US-52.6, T-51c): its original and its variants come back from
+ * `trash/`; the variants an automatic rejection deleted are written again from the original. Idempotent: a replay
+ * finds the objects in place.
+ */
+export const restoreCapture =
+  (deps: Pick<Deps, 'storage' | 'images'>) =>
+  async (photoId: string): Promise<void> => {
+    await restoreFromTrash(deps.storage, originalKey(photoId))
+    for (const variant of VARIANTS) await restoreFromTrash(deps.storage, variantKey(photoId, variant.name))
+    const missing = await Promise.all(
+      VARIANTS.map(async (v) => !(await deps.storage.head(variantKey(photoId, v.name)))),
+    )
+    if (missing.some(Boolean)) await writeVariants(deps, photoId)
   }

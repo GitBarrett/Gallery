@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fixedClock } from '../../../../tests/fakes/fixed-clock'
 import { inMemoryModerationQueue } from '../../../../tests/fakes/in-memory-moderation-queue'
 import { inMemoryUnitOfWork } from '../../../../tests/fakes/in-memory-unit-of-work'
-import { decideModeration, listModerationQueue } from './queue'
+import { decideModeration, inspectCapture, listModerationQueue, undoDecision } from './queue'
 
 const clock = fixedClock('2026-12-01T12:00:00Z')
 const moderator = { id: 'mod', role: 'moderator' as const, mfaVerified: true }
@@ -30,8 +30,19 @@ function setup() {
     hide: async (id: string) => void moves.push(`hide ${id}`),
     restore: async (id: string) => void moves.push(`restore ${id}`),
     remove: async (id: string) => void moves.push(`remove ${id}`),
+    restorable: async () => inTrash.value,
   }
-  return { fake, sent, moves, decide: decideModeration({ uow, images, clock }), list: listModerationQueue(fake) }
+  const inTrash = { value: true }
+  return {
+    fake,
+    sent,
+    moves,
+    inTrash,
+    decide: decideModeration({ uow, images, clock }),
+    undo: undoDecision({ uow, images, clock }),
+    inspect: inspectCapture(fake),
+    list: listModerationQueue(fake),
+  }
 }
 
 describe('moderation queue', () => {
@@ -154,5 +165,41 @@ describe('moderation queue', () => {
     expect(
       await decide({ actor: moderator, targetType: 'comment', targetId: 'c1', decision: 'rejected', ...why }),
     ).toEqual({ ok: false, error: { kind: 'invalid', field: 'decision', reason: 'target' } })
+  })
+
+  it('US-52.6 undoes the removal of a capture: published, journaled, author told why, files back through the queue', async () => {
+    const { fake, sent, undo, inspect } = setup()
+    expect(await inspect({ actor: moderator, photoId: 'p3' })).toMatchObject({
+      ok: true,
+      value: { status: 'rejected', scores: { nudity: 0.95 } },
+    })
+    expect(await undo({ actor: moderator, photoId: 'p3', ...why })).toEqual({ ok: true, value: undefined })
+    expect(fake.targets[2]!.status).toBe('published')
+    expect(fake.audit).toMatchObject([{ action: 'moderation.undo', targetId: 'p3', before: { status: 'rejected' } }])
+    expect(sent()).toEqual([
+      {
+        topic: 'notifications',
+        payload: { type: 'moderation', userId: 'jaina', photoId: 'p3', outcome: 'published', ...why, automated: false },
+      },
+      { topic: 'notifications', payload: { type: 'quality', userId: 'jaina', photoId: 'p3', quality: 'poor' } },
+      { topic: 'photo-process', payload: { kind: 'restore', photoId: 'p3' } },
+    ])
+  })
+
+  it('US-52.6 refuses to undo a capture that was not removed, or whose files left trash/; a member is refused', async () => {
+    const { undo, inTrash, inspect } = setup()
+    expect(await undo({ actor: moderator, photoId: 'p1', ...why })).toEqual({
+      ok: false,
+      error: { kind: 'conflict', reason: 'not_removed' },
+    })
+    inTrash.value = false
+    expect(await undo({ actor: moderator, photoId: 'p3', ...why })).toEqual({
+      ok: false,
+      error: { kind: 'conflict', reason: 'trash_purged' },
+    })
+    expect(await undo({ actor: { ...moderator, role: 'user' }, photoId: 'p3', ...why })).toMatchObject({
+      error: { reason: 'role' },
+    })
+    expect(await inspect({ actor: moderator, photoId: 'gone' })).toEqual({ ok: false, error: { kind: 'not_found' } })
   })
 })

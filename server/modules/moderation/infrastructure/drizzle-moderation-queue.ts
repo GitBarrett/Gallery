@@ -110,6 +110,47 @@ export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRep
       .slice(0, limit)
   },
 
+  async findCapture(photoId) {
+    const [row] = await db
+      .select({
+        status: photos.status,
+        title: photos.title,
+        authorId: photos.userId,
+        author: users.username,
+        createdAt: photos.createdAt,
+      })
+      .from(photos)
+      .innerJoin(users, eq(users.id, photos.userId))
+      .where(eq(photos.id, photoId))
+    if (!row) return null
+    const [auto] = await db
+      .select({ scores: moderationDecisions.scores })
+      .from(moderationDecisions)
+      .where(and(eq(moderationDecisions.targetId, photoId), eq(moderationDecisions.source, 'auto')))
+    const open = await db
+      .select({
+        reason: reports.reason,
+        comment: reports.comment,
+        eligible: reports.eligible,
+        createdAt: reports.createdAt,
+      })
+      .from(reports)
+      .where(and(eq(reports.targetType, 'photo'), eq(reports.targetId, photoId), isNull(reports.resolvedAt)))
+      .orderBy(asc(reports.createdAt))
+    return {
+      targetType: 'photo',
+      targetId: photoId,
+      status: row.status,
+      authorId: row.authorId,
+      authorUsername: row.author,
+      photoId,
+      text: row.title,
+      since: open[0]?.createdAt ?? row.createdAt,
+      scores: (auto?.scores as Record<string, unknown> | null) ?? null,
+      reports: open.map((r) => ({ ...r, reason: r.reason as ReportReason })),
+    }
+  },
+
   async findTarget(targetType, targetId) {
     const [row] =
       targetType === 'photo'

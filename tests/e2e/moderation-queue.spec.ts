@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { totpAt } from '../../server/modules/identity/domain/totp'
 import { expect, test } from './fixtures'
 import { hydrated, submitAndWait } from './helpers'
@@ -6,6 +7,23 @@ import { post, publishCapture, testRoute, verifiedMember } from './members'
 // Moderation queue (T-51b, US-52.1, US-52.2): a capture under review, a moderator past the TOTP publishes it with a
 // reason. Desktop Chromium only (sign-up limits shared by the CI address).
 test.describe.configure({ timeout: 180_000 })
+
+/** A new member made moderator, past the TOTP setup that the queue asks first (US-55.2), back on the queue. */
+async function moderatorOnQueue(page: Page) {
+  await page.goto('/signin')
+  const moderator = await verifiedMember(page)
+  expect((await post(page, '/__test/staff', { email: moderator.email })).status).toBe(200)
+  await page.goto('/admin/moderation')
+  await expect(page).toHaveURL(/\/mfa\/setup/, { timeout: 15_000 })
+  await hydrated(page)
+  await expect(page.locator('.secret-code')).toBeVisible()
+  const secret = (await page.locator('.secret-code').textContent())?.trim() ?? ''
+  await page.getByLabel('Verification code').fill(await totpAt(secret, Math.floor(Date.now() / 30_000) - 1))
+  await submitAndWait(page, page.getByRole('button', { name: 'Activate' }), '/api/auth/mfa/verify')
+  await page.getByRole('button', { name: 'I have saved my codes' }).click()
+  await expect(page).toHaveURL('/admin/moderation', { timeout: 15_000 })
+  await hydrated(page)
+}
 
 test.beforeEach(async ({ page, browserName }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop' || browserName !== 'chromium', 'limits shared by the CI address')
@@ -23,21 +41,7 @@ test('US-52.1 US-52.2 a moderator publishes a capture under review with a reason
   const photoId = await publishCapture(page, { title: `Review ${run}_review`, gameVersion: 'retail' }, 'pending_review')
 
   await context.clearCookies()
-  await page.goto('/signin')
-  const moderator = await verifiedMember(page)
-  expect((await post(page, '/__test/staff', { email: moderator.email })).status).toBe(200)
-
-  // The queue asks for the TOTP first (US-55.2), then comes back
-  await page.goto('/admin/moderation')
-  await expect(page).toHaveURL(/\/mfa\/setup/, { timeout: 15_000 })
-  await hydrated(page)
-  await expect(page.locator('.secret-code')).toBeVisible()
-  const secret = (await page.locator('.secret-code').textContent())?.trim() ?? ''
-  await page.getByLabel('Verification code').fill(await totpAt(secret, Math.floor(Date.now() / 30_000) - 1))
-  await submitAndWait(page, page.getByRole('button', { name: 'Activate' }), '/api/auth/mfa/verify')
-  await page.getByRole('button', { name: 'I have saved my codes' }).click()
-  await expect(page).toHaveURL('/admin/moderation', { timeout: 15_000 })
-  await hydrated(page)
+  await moderatorOnQueue(page)
 
   const card = page.getByRole('article', { name: `Capture · ${author.username}` })
   await expect(card.getByRole('img')).toBeVisible()
@@ -48,4 +52,29 @@ test('US-52.1 US-52.2 a moderator publishes a capture under review with a reason
   await expect(page.getByRole('status').filter({ hasText: 'Decision applied: Publish.' })).toBeVisible()
   await expect(card).toHaveCount(0)
   expect((await testRoute(page, `/__test/photos/${photoId}`, 'GET')).body?.status).toBe('published')
+})
+
+test('US-52.6 a moderator undoes the automatic removal of a capture from an email appeal', async ({
+  page,
+  context,
+}) => {
+  await verifiedMember(page)
+  const run = crypto.randomUUID().slice(0, 8)
+  const photoId = await publishCapture(page, { title: `Appeal ${run}_nsfw`, gameVersion: 'retail' }, 'rejected')
+
+  await context.clearCookies()
+  await moderatorOnQueue(page)
+  const appeal = page.getByRole('region', { name: 'Email appeal' })
+  await appeal.getByLabel('Address or identifier of the capture').fill(`https://example.com/p/${photoId}`)
+  await submitAndWait(page, appeal.getByRole('button', { name: 'Find' }), `/api/admin/moderation/photos/${photoId}`)
+  await expect(appeal.getByText('Removed')).toBeVisible()
+  await appeal.getByLabel('Rule of the Terms').selectOption('other')
+  await appeal.getByLabel('Reason told to the author').fill('Appeal accepted: nothing against the rules.')
+  await submitAndWait(page, appeal.getByRole('button', { name: 'Undo the removal' }), '/api/admin/moderation/undo')
+  await expect(appeal.getByRole('status')).toContainText('the capture is published again')
+
+  // Published, and its variants written again from the original that came back from trash/
+  expect((await testRoute(page, `/__test/photos/${photoId}`, 'GET')).body?.status).toBe('published')
+  const imageStatus = () => page.evaluate(async (url) => (await fetch(url)).status, `/img/${photoId}/400`)
+  await expect.poll(imageStatus, { timeout: 60_000 }).toBe(200)
 })

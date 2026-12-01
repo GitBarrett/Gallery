@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Moderation queue (US-52.1): moderators and admins after the TOTP (the mfa-guard middleware leads the others to it).
 import ModerationQueue from '~/features/moderation/ModerationQueue.vue'
+import UndoDecision from '~/features/moderation/UndoDecision.vue'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -15,11 +16,15 @@ else if (me.value.role === 'user') await navigateTo(localePath('/'))
 <template>
   <div v-if="me && me.role !== 'user'" class="page">
     <ModerationQueue />
+    <UndoDecision />
   </div>
 </template>
 
 <style scoped>
 .page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   max-width: 48rem;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4);

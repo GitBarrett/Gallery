@@ -5,6 +5,8 @@ import { drizzleUnitOfWork } from '../db/unit-of-work'
 import {
   decideModeration,
   drizzleModerationQueue,
+  inspectCapture,
+  undoDecision,
   drizzleReportsRepository,
   listModerationQueue,
   reportContent,
@@ -97,6 +99,7 @@ import {
   deleteCapture,
   cloudflareCachePurger,
   removeImages,
+  restorable,
   restoreImages,
   trashCapture,
   type R2Bucket,
@@ -179,6 +182,8 @@ export interface Container {
     reportContent: UseCase<typeof reportContent>
     queue: UseCase<typeof listModerationQueue>
     decide: UseCase<typeof decideModeration>
+    inspect: UseCase<typeof inspectCapture>
+    undo: UseCase<typeof undoDecision>
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
@@ -293,7 +298,12 @@ export function createContainer({
   const captureImages = (): CaptureImages => {
     const purger = cloudflareCachePurger({ token: config.cfApiTokenPurge, zoneId: config.cfZoneId, fetch: fetcher })
     const images = { storage: storage(), purger, siteUrl: config.siteUrl }
-    return { hide: removeImages(images), restore: restoreImages(images), remove: trashCapture(images) }
+    return {
+      hide: removeImages(images),
+      restore: restoreImages(images),
+      remove: trashCapture(images),
+      restorable: restorable(images),
+    }
   }
   const mfaDeps = () => ({
     repo: drizzleIdentityRepository(db()),
@@ -496,6 +506,13 @@ export function createContainer({
       queue: (cmd) => listModerationQueue({ repo: drizzleModerationQueue(db()) })(cmd),
       decide: (cmd) =>
         decideModeration({
+          uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
+          images: captureImages(),
+          clock,
+        })(cmd),
+      inspect: (cmd) => inspectCapture({ repo: drizzleModerationQueue(db()) })(cmd),
+      undo: (cmd) =>
+        undoDecision({
           uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
           images: captureImages(),
           clock,

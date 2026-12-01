@@ -53,3 +53,10 @@ export const DecisionBody = z.discriminatedUnion('targetType', [
   }),
 ])
 export type DecisionBody = z.infer<typeof DecisionBody>
+
+/** GET /api/admin/moderation/photos/{id} (US-52.6): a capture found from an email appeal, whatever its status. */
+export const CaptureParams = z.strictObject({ id: z.uuid() })
+
+/** POST /api/admin/moderation/undo (US-52.6): a removed capture published again, with the reason told to its author. */
+export const UndoBody = z.strictObject({ photoId: z.uuid(), reason, rule })
+export type UndoBody = z.infer<typeof UndoBody>

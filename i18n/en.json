@@ -777,6 +777,16 @@
     "reasonHint": "10 to 500 characters, sent with the decision.",
     "submit": "Apply the decision",
     "done": "Decision applied: {decision}.",
-    "undoRequired": "This capture was removed: it comes back through the undo of a decision."
+    "undoRequired": "This capture was removed: it comes back through the undo of a decision.",
+    "appeal": {
+      "title": "Email appeal",
+      "address": "Address or identifier of the capture",
+      "find": "Find",
+      "notFound": "No capture at this address.",
+      "undo": "Undo the removal",
+      "done": "Removal undone: the capture is published again, its author told why.",
+      "not_removed": "This capture is not removed: decide on it from the queue.",
+      "trash_purged": "Too late: the files of this capture were deleted after 30 days."
+    }
   }
 }

@@ -26,6 +26,12 @@ export function inMemoryModerationQueue() {
           reports: [],
         }))
     },
+    async findCapture(photoId) {
+      const t = find('photo', photoId)
+      return t
+        ? { ...t, authorUsername: t.authorId, text: null, since: new Date(0), scores: { nudity: 0.95 }, reports: [] }
+        : null
+    },
     async findTarget(type, id) {
       const t = find(type, id)
       return t ? { authorId: t.authorId, status: t.status, photoId: t.photoId } : null
