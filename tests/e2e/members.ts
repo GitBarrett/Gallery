@@ -58,6 +58,7 @@ export async function verifiedMember(page: Page) {
 export async function publishCapture(
   page: Page,
   capture: { title: string; gameVersion: string } & Record<string, unknown>, // + the details of CompleteUploadBody
+  status = 'published', // `pending_review` for a title with `_review`
 ) {
   const photoId = await page.evaluate(async (details) => {
     const canvas = new OffscreenCanvas(1600, 900)
@@ -79,6 +80,6 @@ export async function publishCapture(
   }, capture)
   await expect
     .poll(async () => (await testRoute(page, `/__test/photos/${photoId}`, 'GET')).body?.status, { timeout: 120_000 })
-    .toBe('published')
+    .toBe(status)
   return photoId
 }

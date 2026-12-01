@@ -718,7 +718,8 @@
       "resetMfa": "Réinitialiser la double authentification",
       "resetDone": "Double authentification de {username} réinitialisée : toutes ses sessions sont fermées, à reconfigurer à la prochaine connexion.",
       "lastAdmin": "Le dernier admin ne peut pas être rétrogradé : promouvez d'abord un autre admin."
-    }
+    },
+    "moderationLink": "File de modération"
   },
   "reports": {
     "button": "Signaler",
@@ -740,5 +741,42 @@
     "sent": "Signalement enregistré. Merci de contribuer à la sécurité de la galerie.",
     "visitorText": "Connectez-vous pour signaler ce contenu, ou écrivez à l'adresse indiquée dans nos mentions légales.",
     "verifyText": "Vérifiez votre adresse email avant d'envoyer un signalement."
+  },
+  "moderation": {
+    "title": "File de modération",
+    "empty": "Rien en attente. Le royaume est en paix.",
+    "targets": {
+      "photo": "Capture",
+      "comment": "Commentaire",
+      "profile": "Profil"
+    },
+    "statuses": {
+      "published": "Publiée",
+      "pending_review": "En vérification",
+      "hidden": "Masquée",
+      "rejected": "Supprimée",
+      "visible": "Visible",
+      "active": "Actif",
+      "suspended": "Suspendu",
+      "banned": "Banni"
+    },
+    "preview": "Capture à modérer : {title}",
+    "openCapture": "Ouvrir la capture",
+    "openProfile": "Ouvrir le profil",
+    "reports": "Signalements",
+    "notEligible": "ne compte pas pour le masquage",
+    "decision": "Décision",
+    "decisions": {
+      "published": "Publier",
+      "hidden": "Masquer",
+      "rejected": "Supprimer",
+      "dismissed": "Classer les signalements"
+    },
+    "rule": "Règle des Conditions",
+    "reason": "Motif transmis à l'auteur",
+    "reasonHint": "10 à 500 caractères, envoyés avec la décision.",
+    "submit": "Appliquer la décision",
+    "done": "Décision appliquée : {decision}.",
+    "undoRequired": "Cette capture a été supprimée : elle revient par l'annulation d'une décision."
   }
 }
