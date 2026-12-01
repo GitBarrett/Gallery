@@ -18,7 +18,7 @@ describe('ReportButton (T-50)', () => {
     }
   })
 
-  it('US-51.5 invites visitors to sign in or to write to the address of the legal notice', async () => {
+  it('US-51.5 US-51.6 invites visitors to sign in, and rights holders without an account to the legal notice address', async () => {
     useNuxtData('me').data.value = null
     const wrapper = await mountSuspended(ReportButton, {
       props: { targetType: 'photo', targetId: '0193a000-0000-7000-8000-0000000000a1' },
