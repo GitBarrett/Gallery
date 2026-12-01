@@ -52,6 +52,7 @@ import {
   type ReauthBody,
 } from '~~/shared/contracts/auth'
 import { AdminUser, AdminUsersResponse } from '~~/shared/contracts/admin'
+import type { ReportBody } from '~~/shared/contracts/reports'
 
 export class ApiError extends Error {
   constructor(
@@ -218,4 +219,6 @@ export const api = {
   adminSetRole: (id: string, role: AdminUser['role']) =>
     call(`/api/admin/users/${id}/role`, AdminUser, { method: 'PATCH', body: { role } }),
   adminResetMfa: (id: string) => call(`/api/admin/users/${id}/mfa-reset`, z.unknown(), { method: 'POST' }),
+  // Report of a capture, comment or profile (US-51.1): 204, also when already reported
+  report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
 }

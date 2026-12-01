@@ -708,5 +708,26 @@
       "resetDone": "Double authentification de {username} réinitialisée : toutes ses sessions sont fermées, à reconfigurer à la prochaine connexion.",
       "lastAdmin": "Le dernier admin ne peut pas être rétrogradé : promouvez d'abord un autre admin."
     }
+  },
+  "reports": {
+    "button": "Signaler",
+    "title": "Signaler un contenu",
+    "close": "Fermer",
+    "reasonLabel": "Motif",
+    "reasons": {
+      "nudity": "Nudité",
+      "violence": "Violence ou gore",
+      "hate": "Haine ou harcèlement",
+      "spam": "Spam",
+      "copyright": "Capture volée ou droits d'auteur",
+      "personal_info": "Informations personnelles",
+      "other": "Autre"
+    },
+    "commentLabel": "Précisions (facultatif)",
+    "commentPlaceholder": "Ajoutez du contexte pour les modérateurs…",
+    "submit": "Envoyer le signalement",
+    "sent": "Signalement enregistré. Merci de contribuer à la sécurité de la galerie.",
+    "visitorText": "Connectez-vous pour signaler ce contenu, ou écrivez à l'adresse indiquée dans nos mentions légales.",
+    "verifyText": "Vérifiez votre adresse email avant d'envoyer un signalement."
   }
 }

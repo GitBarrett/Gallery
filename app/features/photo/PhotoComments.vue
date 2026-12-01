@@ -6,6 +6,7 @@
 import { canEditComment } from '~~/shared/domain/comments'
 import { shownCount } from '~~/shared/domain/counters'
 import TurnstileCheck from '~/features/auth/TurnstileCheck.vue'
+import ReportButton from '~/features/moderation/ReportButton.vue'
 import { useComments } from './useComments'
 
 const props = defineProps<{ photoId: string; total: number; author: string }>()
@@ -108,13 +109,20 @@ function startEdit(commentId: string, body: string) {
               </div>
             </form>
             <p v-else class="body">{{ comment.body }}</p>
-            <div v-if="editing !== comment.id && canDelete(comment.author.username)" class="row">
-              <UiButton v-if="canEdit(comment)" variant="ghost" @click="startEdit(comment.id, comment.body)">
-                {{ t('comments.edit') }}
-              </UiButton>
-              <UiButton variant="ghost" :disabled="busy" @click="comments.remove(comment.id)">
-                {{ t('comments.delete') }}
-              </UiButton>
+            <div v-if="editing !== comment.id" class="row">
+              <template v-if="canDelete(comment.author.username)">
+                <UiButton v-if="canEdit(comment)" variant="ghost" @click="startEdit(comment.id, comment.body)">
+                  {{ t('comments.edit') }}
+                </UiButton>
+                <UiButton variant="ghost" :disabled="busy" @click="comments.remove(comment.id)">
+                  {{ t('comments.delete') }}
+                </UiButton>
+              </template>
+              <ReportButton
+                target-type="comment"
+                :target-id="comment.id"
+                :own="me?.username === comment.author.username"
+              />
             </div>
           </div>
         </article>

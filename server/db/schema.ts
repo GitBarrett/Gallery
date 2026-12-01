@@ -577,3 +577,30 @@ export const photoTags = pgTable(
   },
   (t) => [primaryKey({ columns: [t.photoId, t.tagId] }), index('photo_tags_tag_idx').on(t.tagId)],
 )
+
+/** Content and profile reports (US-51, T-50): one per reporter and target. */
+export const reports = pgTable(
+  'reports',
+  {
+    id: id(),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    targetType: text('target_type').notNull(),
+    targetId: uuid('target_id').notNull(),
+    reason: text('reason').notNull(),
+    comment: text('comment'),
+    // reporter verified for more than 7 days and not sanctioned when reporting: counts for the automatic hiding
+    eligible: boolean('eligible').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check('reports_target_check', sql`${t.targetType} in ('photo', 'comment', 'profile')`),
+    check(
+      'reports_reason_check',
+      sql`${t.reason} in ('nudity', 'violence', 'hate', 'spam', 'copyright', 'personal_info', 'other')`,
+    ),
+    uniqueIndex('reports_unique_idx').on(t.reporterId, t.targetType, t.targetId),
+    index('reports_target_idx').on(t.targetType, t.targetId),
+  ],
+)

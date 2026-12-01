@@ -15,6 +15,7 @@ export const aMe = (more: Partial<MeResponse> = {}): MeResponse => ({
 
 /** GET /api/users/{username}: a profile without avatar, bio or social link. */
 export const aProfile = (more: Partial<ProfileResponse> = {}): ProfileResponse => ({
+  id: '0193a000-0000-7000-8000-0000000000a1',
   username: 'Ash_Barrett',
   avatarUrl: null,
   bio: null,

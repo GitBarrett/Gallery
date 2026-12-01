@@ -708,5 +708,26 @@
       "resetDone": "Two-factor authentication of {username} reset: all their sessions are closed, to set up again at the next sign-in.",
       "lastAdmin": "The last admin cannot be demoted: promote another admin first."
     }
+  },
+  "reports": {
+    "button": "Report",
+    "title": "Report content",
+    "close": "Close",
+    "reasonLabel": "Reason",
+    "reasons": {
+      "nudity": "Nudity",
+      "violence": "Violence or gore",
+      "hate": "Hate or harassment",
+      "spam": "Spam",
+      "copyright": "Stolen capture or copyright",
+      "personal_info": "Personal information",
+      "other": "Other"
+    },
+    "commentLabel": "Details (optional)",
+    "commentPlaceholder": "Add context for moderators…",
+    "submit": "Send report",
+    "sent": "Report recorded. Thank you for helping keep the gallery safe.",
+    "visitorText": "Sign in to report this content, or write to the contact address in our legal notice.",
+    "verifyText": "Verify your email address before sending a report."
   }
 }

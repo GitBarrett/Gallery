@@ -491,7 +491,7 @@ T-43 est découpée le 27/11/2026 en T-43a et T-43b : le profil n'affiche pas en
   Promotion et rétrogradation, écriture de l'`audit_log`, squelette `/admin` (accès MFA).
   Stories : US-55, US-58.1. Tests : I, E.
 
-- [ ] **T-50 Signalements** (dép. T-41)
+- [x] **T-50 Signalements** (dép. T-41)
   Motifs, signalement de profil, masquage automatique limité aux signalements de comptes éligibles (vérifiés depuis plus de 7 jours, non sanctionnés).
   Stories : US-51. Tests : U, I, E.
 

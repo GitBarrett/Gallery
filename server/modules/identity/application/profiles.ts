@@ -10,6 +10,7 @@ import { isEnded } from './sessions'
 import { notSanctioned } from '../domain/policies'
 
 export interface PublicProfile {
+  id: string
   username: string
   /** Base address of the avatar shown, `/64`, `/128` or `/256` appended (US-07.6); null: the initial. */
   avatarUrl: string | null
@@ -39,6 +40,7 @@ export const getProfile =
           return link ? [{ platform, ...link }] : []
         })
     return ok({
+      id: found.id,
       username: found.username,
       avatarUrl: avatarPath(found.id, found.avatar),
       bio: found.bio,

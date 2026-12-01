@@ -5,6 +5,7 @@
 // profile leads to « My captures » and the settings (sign-out).
 import type { ProfileResponse } from '~~/shared/contracts/auth'
 import GalleryGrid from '~/features/gallery/GalleryGrid.vue'
+import ReportButton from '~/features/moderation/ReportButton.vue'
 import SocialLinks from './SocialLinks.vue'
 import { useProfileCaptures } from './useProfileCaptures'
 
@@ -34,6 +35,7 @@ const since = computed(() =>
         <UiButton :to="localePath('/my-captures')" variant="secondary">{{ t('captures.title') }}</UiButton>
         <UiButton :to="localePath('/settings')" variant="secondary">{{ t('profile.settings') }}</UiButton>
       </div>
+      <ReportButton v-else target-type="profile" :target-id="profile.id" variant="secondary" />
     </section>
     <section class="captures" aria-labelledby="profile-captures">
       <h2 id="profile-captures" class="section-title">{{ t('profile.captures') }}</h2>
