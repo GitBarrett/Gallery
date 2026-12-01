@@ -69,17 +69,11 @@ const localePath = useLocalePath()
   display: flex;
   align-items: flex-end;
   width: 100vw;
-  min-height: 70svh;
+  min-height: 50svh; /* the first captures show above the fold (Q108) */
   margin-top: calc(-1 * var(--space-4));
   overflow: hidden;
   background: linear-gradient(160deg, var(--color-surface-raised) 0%, var(--color-bg) 70%);
   translate: -50% 0;
-}
-
-@media (width >= 1024px) {
-  .hero {
-    min-height: max(70svh, 680px);
-  }
 }
 
 .hero .image {
