@@ -5,27 +5,21 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { aMe } from '../../../tests/builders/accounts'
 import ReportButton from './ReportButton.vue'
 
-let meHandler: (event: H3Event) => unknown
 let reportHandler: (event: H3Event) => unknown
 
-registerEndpoint('/api/me', { method: 'GET', handler: (e) => meHandler(e) })
 registerEndpoint('/api/reports', { method: 'POST', handler: (e) => reportHandler(e) })
 
 describe('ReportButton (T-50)', () => {
   beforeEach(() => {
-    clearNuxtData('me')
-    meHandler = () => aMe()
+    useNuxtData('me').data.value = aMe() // loaded by the layout
     reportHandler = (e) => {
       setResponseStatus(e, 204)
       return null
     }
   })
 
-  it('US-51.5 US-51.6 invites visitors and non-registered rights holders to sign in or contact legal address', async () => {
-    meHandler = (e) => {
-      setResponseStatus(e, 401)
-      return { error: { code: 'UNAUTHENTICATED', message: 'no', correlationId: 'c' } }
-    }
+  it('US-51.5 invites visitors to sign in or to write to the address of the legal notice', async () => {
+    useNuxtData('me').data.value = null
     const wrapper = await mountSuspended(ReportButton, {
       props: { targetType: 'photo', targetId: '0193a000-0000-7000-8000-0000000000a1' },
     })

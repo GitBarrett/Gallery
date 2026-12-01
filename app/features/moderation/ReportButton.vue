@@ -3,6 +3,7 @@
 // or invites visitors to sign in / use the legal notice contact address.
 import { REPORT_REASONS, type ReportReason, type ReportTarget } from '~~/shared/domain/reports'
 import { api, errorMessageKey } from '~/services/api'
+import type { MeResponse } from '~~/shared/contracts/auth'
 
 const props = withDefaults(
   defineProps<{ targetType: ReportTarget; targetId: string; own?: boolean; variant?: 'secondary' | 'ghost' }>(),
@@ -12,7 +13,9 @@ const props = withDefaults(
 const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
-const { me } = await useMe()
+// The member that the layout loaded (`me`): read, not awaited, so the button stays a synchronous component that a
+// comment added after the page load mounts at once (an awaited setup would suspend the page again)
+const { data: me } = useNuxtData<MeResponse | null>('me')
 
 const open = ref(false)
 const reason = ref<ReportReason>('spam')

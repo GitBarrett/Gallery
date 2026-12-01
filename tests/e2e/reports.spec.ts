@@ -25,7 +25,7 @@ test('US-51.1 US-51.5 visitor sees sign-in prompt and verified member can report
   await hydrated(page)
   await page.getByRole('button', { name: 'Report' }).click()
   await expect(page.getByText('Sign in to report this content')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Legal notice' })).toHaveAttribute('href', '/legal')
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Legal notice' })).toHaveAttribute('href', '/legal')
 
   // Another verified member reports the capture
   await verifiedMember(page)
