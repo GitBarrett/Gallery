@@ -531,7 +531,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Réglages du site et flags (réauthentification), consultation du journal d'audit.
   Stories : US-56, US-58.2. Tests : U, I, E.
 
-- [ ] **T-53c Back-office : invitations** (dép. T-18c, T-11d)
+- [x] **T-53c Back-office : invitations** (dép. T-18c, T-11d)
   Invitations nominatives et liste d'attente.
   Stories : US-56.4 (admin). Tests : I, E.
 

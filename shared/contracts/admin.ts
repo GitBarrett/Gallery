@@ -52,3 +52,30 @@ export const AuditResponse = z.strictObject({
   ),
 })
 export type AuditResponse = z.infer<typeof AuditResponse>
+
+/** POST /api/admin/invites (US-56.5): invite an email for 14 days. */
+export const AdminInviteBody = z.strictObject({
+  email: z.email().max(254),
+  locale: z.enum(['en', 'fr']).default('en'),
+})
+export type AdminInviteBody = z.infer<typeof AdminInviteBody>
+
+export const AdminInviteResponse = z.strictObject({
+  id: z.uuid(),
+  expiresAt: z.iso.datetime(),
+})
+export type AdminInviteResponse = z.infer<typeof AdminInviteResponse>
+
+export const WaitlistListResponse = z.strictObject({
+  entries: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      email: z.string(),
+      locale: z.enum(['en', 'fr']),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+})
+export type WaitlistListResponse = z.infer<typeof WaitlistListResponse>
+
+export const PromoteWaitlistParams = z.strictObject({ id: z.uuid() })

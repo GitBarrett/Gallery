@@ -734,7 +734,8 @@
     "moderationLink": "File de modération",
     "catalogLink": "Catalogue",
     "settingsLink": "Réglages du site",
-    "auditLink": "Journal d'audit"
+    "auditLink": "Journal d'audit",
+    "invitesLink": "Invitations et liste d'attente"
   },
   "adminSettings": {
     "title": "Réglages du site",
@@ -746,6 +747,15 @@
     "actionFilter": "Action",
     "filter": "Filtrer",
     "empty": "Aucune entrée."
+  },
+  "adminInvites": {
+    "title": "Invitations et liste d'attente",
+    "email": "Email",
+    "send": "Envoyer l'invitation",
+    "sent": "Invitation envoyée.",
+    "waitlistTitle": "Liste d'attente",
+    "empty": "Personne sur la liste d'attente.",
+    "promote": "Inviter"
   },
   "reports": {
     "button": "Signaler",

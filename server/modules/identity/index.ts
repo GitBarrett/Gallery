@@ -38,6 +38,14 @@ export { challengeMfa, mfaStatus, startMfaSetup, verifyMfa, type MfaStatus } fro
 export { reauth } from './application/reauth'
 export { listAuditLog, type AuditLogRecord, type AuditReader } from './application/audit'
 export { drizzleAuditReader } from './infrastructure/drizzle-audit-reader'
+export {
+  listWaitlist,
+  promoteWaitlistEntry,
+  sendBetaInvite,
+  type AdminInvitesRepository,
+  type WaitlistRow,
+} from './application/admin-invites'
+export { drizzleAdminInvitesRepository } from './infrastructure/drizzle-admin-invites'
 export { resetUserMfa, searchUsers, setUserRole } from './application/roles'
 export { aesGcmSecretBox } from './infrastructure/aes-gcm-secret-box'
 export { hmacFingerprint } from './infrastructure/hmac-fingerprint'

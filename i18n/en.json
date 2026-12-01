@@ -734,7 +734,8 @@
     "moderationLink": "Moderation queue",
     "catalogLink": "Catalogue",
     "settingsLink": "Site settings",
-    "auditLink": "Audit log"
+    "auditLink": "Audit log",
+    "invitesLink": "Invitations & waiting list"
   },
   "adminSettings": {
     "title": "Site settings",
@@ -746,6 +747,15 @@
     "actionFilter": "Action",
     "filter": "Filter",
     "empty": "No audit entries."
+  },
+  "adminInvites": {
+    "title": "Invitations & waiting list",
+    "email": "Email",
+    "send": "Send invitation",
+    "sent": "Invitation sent.",
+    "waitlistTitle": "Waiting list",
+    "empty": "No one on the waiting list.",
+    "promote": "Invite"
   },
   "reports": {
     "button": "Report",

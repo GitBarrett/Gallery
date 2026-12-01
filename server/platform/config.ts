@@ -53,6 +53,9 @@ const schema = z
     message: 'fake providers are forbidden in production',
   })
 
+// shortcut: sending domain to set up with the site domain (Q24); until then Resend refuses other senders
+export const EMAIL_FROM = 'Legendary Shots <noreply@mail.legendaryshots.gg>'
+
 export interface Config {
   siteUrl: string
   fakeProviders: boolean
