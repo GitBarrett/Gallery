@@ -46,6 +46,9 @@ import {
   UsernameAvailabilityResponse,
   type VerifyEmailBody,
   type WaitlistBody,
+  MfaSetupResponse,
+  MfaVerifyResponse,
+  type MfaCodeBody,
 } from '~~/shared/contracts/auth'
 
 export class ApiError extends Error {
@@ -201,4 +204,9 @@ export const api = {
     call('/api/me/avatar-upload-url', AvatarUploadUrlResponse, { method: 'POST', body }),
   completeAvatar: (version: string) =>
     call('/api/me/avatar/complete', z.unknown(), { method: 'POST', body: { version } }),
+  // MFA setup (US-55.2): POST to get secret + QR URI, then POST the first code to get 10 recovery codes shown once
+  mfaSetup: () => call('/api/auth/mfa/setup', MfaSetupResponse, { method: 'POST', body: {} }),
+  mfaVerify: (body: MfaCodeBody) => call('/api/auth/mfa/verify', MfaVerifyResponse, { method: 'POST', body }),
+  // MFA challenge (US-55.2, US-55.5): 204 on success, session becomes verified
+  mfaChallenge: (body: MfaCodeBody) => call('/api/auth/mfa/challenge', z.unknown(), { method: 'POST', body }),
 }

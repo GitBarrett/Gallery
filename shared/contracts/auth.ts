@@ -49,6 +49,8 @@ export const MeResponse = z.strictObject({
   role: z.enum(['user', 'moderator', 'admin']),
   emailVerified: z.boolean(),
   avatarUrl: AvatarUrl,
+  /** MFA lifecycle for staff (US-55.2): none = no TOTP ever set up, setup = must configure now, challenge = must enter code, verified = done for this session. */
+  mfaStatus: z.enum(['none', 'setup', 'challenge', 'verified']),
 })
 export type MeResponse = z.infer<typeof MeResponse>
 

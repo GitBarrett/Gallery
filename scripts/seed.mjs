@@ -7,6 +7,23 @@ import postgres from 'postgres'
 import { migrate } from './database.mjs'
 
 export const SEED_ACCOUNT = { email: 'ash@example.com', username: 'Ash_Barrett', password: 'a long passphrase' }
+export const SEED_MODERATOR = {
+  email: 'mod@example.com',
+  username: 'Mod_Legendary',
+  password: 'a long passphrase',
+  totpSecret: 'JBSWY3DPEHPK3PXP',
+}
+
+const FAKE_MFA_KEY = 'fake-providers-mfa-key-not-secret'
+
+async function sealTotp(secret, keyString) {
+  const raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(keyString))
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt'])
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(secret))
+  const b64 = (bytes) => Buffer.from(bytes).toString('base64')
+  return `v1.${b64(iv)}.${b64(data)}`
+}
 
 /** PHC string with the parameters of ADR-015, as argon2idHasher writes it. */
 export function phc(password, salt = randomBytes(16)) {
@@ -32,6 +49,13 @@ async function seed(url) {
       insert into beta_invites (email_hmac, token_hash, expires_at)
       values ('seed', ${tokenHash}, now() + interval '14 days')`
     console.log(`Account: ${email} / ${password} (${username}, email verified)`)
+    const mod = SEED_MODERATOR
+    const totpEnc = await sealTotp(mod.totpSecret, process.env.MFA_ENCRYPTION_KEY ?? FAKE_MFA_KEY)
+    await sql`
+      insert into users (email, email_verified_at, password_hash, username, role, mfa_totp_secret_enc, mfa_enabled_at, terms_accepted_at, terms_version)
+      values (${mod.email}, now(), ${phc(mod.password)}, ${mod.username}, 'moderator', ${totpEnc}, now(), now(), 'seed')
+      on conflict do nothing`
+    console.log(`Moderator: ${mod.email} / ${mod.password} (${mod.username}, TOTP secret: ${mod.totpSecret})`)
     console.log(`Invitation: http://localhost:3000/signup?invite=${token}`)
   } finally {
     await sql.end()

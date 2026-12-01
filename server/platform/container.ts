@@ -26,6 +26,7 @@ import {
   changePassword,
   aesGcmSecretBox,
   startMfaSetup,
+  mfaStatus,
   verifyMfa,
   challengeMfa,
   getSocialLinks,
@@ -178,6 +179,7 @@ export interface Container {
     startMfaSetup: UseCase<typeof startMfaSetup>
     verifyMfa: UseCase<typeof verifyMfa>
     challengeMfa: UseCase<typeof challengeMfa>
+    mfaStatus: UseCase<typeof mfaStatus>
     getSocialLinks: UseCase<typeof getSocialLinks>
     setSocialLinks: UseCase<typeof setSocialLinks>
     getAccount: UseCase<typeof getAccount>
@@ -528,6 +530,7 @@ export function createContainer({
       startMfaSetup: (cmd) => startMfaSetup(mfaDeps())(cmd),
       verifyMfa: (cmd) => verifyMfa(mfaDeps())(cmd),
       challengeMfa: (cmd) => challengeMfa(mfaDeps())(cmd),
+      mfaStatus: (cmd) => mfaStatus({ repo: drizzleIdentityRepository(db()) })(cmd),
       getSocialLinks: (cmd) => getSocialLinks({ repo: drizzleIdentityRepository(db()) })(cmd),
       setSocialLinks: (cmd) =>
         setSocialLinks({ uow: identityUow(), limiter: dbRateLimiter(db(), ipHashKey(), clock) })(cmd),
