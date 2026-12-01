@@ -54,6 +54,8 @@ test('US-55 US-55.2 /admin redirects visitor to signin, staff without MFA to set
   await testRoute(page, '/__test/staff', 'POST', { email })
   await page.goto('/admin')
   await expect(page).toHaveURL(/\/mfa\/setup/, { timeout: 15_000 })
+  await hydrated(page) // before hydration, the form would submit natively instead of calling the API
+  await expect(page.locator('.secret-code')).toBeVisible() // the secret comes from POST /api/auth/mfa/setup
 
   const secret = (await page.locator('.secret-code').textContent())?.trim() ?? ''
   await page.getByLabel('Verification code').fill(await totpAt(secret, step() - 1))

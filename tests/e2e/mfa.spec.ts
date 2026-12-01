@@ -61,6 +61,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await page.getByRole('button', { name: 'Allow' }).click()
 
   await expect(page).toHaveURL(/\/mfa\/setup/, { timeout: 15_000 })
+  await hydrated(page)
   await expect(page.getByRole('heading', { level: 2, name: 'Set up two-factor authentication' })).toBeVisible()
   const secret = (await page.locator('.secret-code').textContent())?.trim() ?? ''
   expect(secret.length).toBeGreaterThanOrEqual(16)
@@ -82,6 +83,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL(/\/mfa\/challenge/, { timeout: 15_000 })
+  await hydrated(page) // before hydration, the form would submit natively instead of calling the API
 
   // Enter current TOTP code -> access granted
   const code = await totpAt(secret, step())
@@ -97,6 +99,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL(/\/mfa\/challenge/, { timeout: 15_000 })
+  await hydrated(page) // before hydration, the form would submit natively instead of calling the API
 
   await page.getByLabel('Verification code').fill(codes[0]!)
   await submitAndWait(page, page.getByRole('button', { name: 'Verify' }), '/api/auth/mfa/challenge')
@@ -110,6 +113,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL(/\/mfa\/challenge/, { timeout: 15_000 })
+  await hydrated(page) // before hydration, the form would submit natively instead of calling the API
 
   await page.getByLabel('Verification code').fill(codes[0]!)
   await submitAndWait(page, page.getByRole('button', { name: 'Verify' }), '/api/auth/mfa/challenge')
