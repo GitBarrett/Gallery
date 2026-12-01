@@ -732,7 +732,20 @@
       "liftDone": "Ban of {username} lifted."
     },
     "moderationLink": "Moderation queue",
-    "catalogLink": "Catalogue"
+    "catalogLink": "Catalogue",
+    "settingsLink": "Site settings",
+    "auditLink": "Audit log"
+  },
+  "adminSettings": {
+    "title": "Site settings",
+    "save": "Save",
+    "saved": "Setting saved."
+  },
+  "adminAudit": {
+    "title": "Audit log",
+    "actionFilter": "Action",
+    "filter": "Filter",
+    "empty": "No audit entries."
   },
   "reports": {
     "button": "Report",

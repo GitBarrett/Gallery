@@ -46,6 +46,8 @@ import {
   verifyMfa,
   challengeMfa,
   reauth,
+  listAuditLog,
+  drizzleAuditReader,
   resetUserMfa,
   searchUsers,
   setUserRole,
@@ -125,7 +127,13 @@ import {
   markRead,
   unreadCount,
 } from '../modules/notifications'
-import { MAX_HERO_LUMINANCE, type SiteSettings } from '../modules/settings'
+import {
+  drizzleAdminSettingsRepository,
+  getAdminSettings,
+  MAX_HERO_LUMINANCE,
+  updateAdminSetting,
+  type SiteSettings,
+} from '../modules/settings'
 import {
   deleteComment,
   drizzleCommentsRepository,
@@ -213,6 +221,10 @@ export interface Container {
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
+  adminSettings: {
+    get: UseCase<typeof getAdminSettings>
+    update: UseCase<typeof updateAdminSetting>
+  }
   identity: {
     signup: UseCase<typeof signup>
     verifyEmail: UseCase<typeof verifyEmail>
@@ -231,6 +243,7 @@ export interface Container {
     verifyMfa: UseCase<typeof verifyMfa>
     challengeMfa: UseCase<typeof challengeMfa>
     reauth: UseCase<typeof reauth>
+    listAuditLog: UseCase<typeof listAuditLog>
     searchUsers: UseCase<typeof searchUsers>
     setUserRole: UseCase<typeof setUserRole>
     resetUserMfa: UseCase<typeof resetUserMfa>
@@ -361,6 +374,10 @@ export function createContainer({
     ids,
     logger,
     settings: () => readSettings(logger),
+    adminSettings: {
+      get: (cmd) => getAdminSettings({ read: () => readSettings(logger) })(cmd),
+      update: (cmd) => updateAdminSetting({ repo: drizzleAdminSettingsRepository(db()), clock })(cmd),
+    },
     gallery: {
       authorCaptures: (cmd) =>
         authorCaptures({
@@ -654,6 +671,7 @@ export function createContainer({
       verifyMfa: (cmd) => verifyMfa(mfaDeps())(cmd),
       challengeMfa: (cmd) => challengeMfa(mfaDeps())(cmd),
       reauth: (cmd) => reauth({ ...mfaDeps(), hasher: argon2idHasher() })(cmd),
+      listAuditLog: (cmd) => listAuditLog({ reader: drizzleAuditReader(db()) })(cmd),
       searchUsers: (cmd) => searchUsers({ repo: drizzleIdentityRepository(db()) })(cmd),
       setUserRole: (cmd) => setUserRole({ repo: drizzleIdentityRepository(db()), uow: identityUow(), clock })(cmd),
       resetUserMfa: (cmd) => resetUserMfa({ repo: drizzleIdentityRepository(db()), uow: identityUow(), clock })(cmd),

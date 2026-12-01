@@ -732,7 +732,20 @@
       "liftDone": "Bannissement de {username} levé."
     },
     "moderationLink": "File de modération",
-    "catalogLink": "Catalogue"
+    "catalogLink": "Catalogue",
+    "settingsLink": "Réglages du site",
+    "auditLink": "Journal d'audit"
+  },
+  "adminSettings": {
+    "title": "Réglages du site",
+    "save": "Enregistrer",
+    "saved": "Réglage enregistré."
+  },
+  "adminAudit": {
+    "title": "Journal d'audit",
+    "actionFilter": "Action",
+    "filter": "Filtrer",
+    "empty": "Aucune entrée."
   },
   "reports": {
     "button": "Signaler",
