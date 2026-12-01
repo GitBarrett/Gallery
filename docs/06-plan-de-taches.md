@@ -483,7 +483,7 @@ T-43 est découpée le 27/11/2026 en T-43a et T-43b : le profil n'affiche pas en
   Page de configuration (QR code, secret, 10 codes de secours affichés une fois) et page de défi après connexion ; `GET /api/me` indique l'état MFA ; seed : modérateur avec TOTP de test.
   Stories : US-55.2, US-55.5. Tests : C, E (connexion OAuth puis TOTP exigé ; code de secours ; code réutilisé refusé).
 
-- [ ] **T-18e Réauthentification, alerte et commandes staff** (dép. T-18b)
+- [x] **T-18e Réauthentification, alerte et commandes staff** (dép. T-18b)
   `POST /api/auth/reauth` (`sessions.reauth_at`, < 5 min), alerte aux admins au blocage du TOTP, commandes `pnpm admin:promote` (premier admin) et `pnpm admin:reset-mfa` (sessions révoquées, journalisé).
   Stories : US-55.4, US-55.5. Tests : U, I. **Action humaine** : exécuter `admin:promote` en production après le premier déploiement.
 

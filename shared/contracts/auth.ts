@@ -111,6 +111,13 @@ export type MfaCodeBody = z.infer<typeof MfaCodeBody>
 export const MfaVerifyResponse = z.strictObject({ recoveryCodes: z.array(z.string()) })
 export type MfaVerifyResponse = z.infer<typeof MfaVerifyResponse>
 
+/** POST /api/auth/reauth (US-55.4): the account password, or for staff a TOTP or recovery code. */
+export const ReauthBody = z.union([
+  z.strictObject({ password: z.string().min(1).max(512) }),
+  z.strictObject({ code: z.string().min(1).max(32) }),
+])
+export type ReauthBody = z.infer<typeof ReauthBody>
+
 /**
  * GET /api/me/account: email of the account (null: Battle.net, Q55), whether a password guards it (US-07.2), linked
  * providers (US-07.4), notification preferences (US-07.5, Q69).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { notSanctioned, requireOwner, requireRole, requireStaff, requireVerified } from './policies'
+import { notSanctioned, requireOwner, requireReauth, requireRole, requireStaff, requireVerified } from './policies'
 
 describe('requireVerified', () => {
   it('US-08.1 refuses a member whose email is not verified, with the reason the banner shows', () => {
@@ -57,5 +57,21 @@ describe('requireOwner', () => {
   it('US-55 answers not found for the private resource of another member', () => {
     expect(requireOwner({ id: 'ash' }, 'ash')).toEqual({ ok: true, value: undefined })
     expect(requireOwner({ id: 'ash' }, 'thrall')).toEqual({ ok: false, error: { kind: 'not_found' } })
+  })
+})
+
+describe('requireReauth', () => {
+  const now = new Date('2026-11-24T12:05:00Z')
+
+  it('US-55.4 accepts a reauthentication within 5 minutes and refuses an older or missing one', () => {
+    expect(requireReauth({ reauthAt: new Date('2026-11-24T12:00:01Z') }, now)).toEqual({ ok: true, value: undefined })
+    expect(requireReauth({ reauthAt: new Date('2026-11-24T12:00:00Z') }, now)).toEqual({
+      ok: false,
+      error: { kind: 'forbidden', reason: 'reauth_required' },
+    })
+    expect(requireReauth({ reauthAt: null }, now)).toEqual({
+      ok: false,
+      error: { kind: 'forbidden', reason: 'reauth_required' },
+    })
   })
 })

@@ -32,6 +32,7 @@ export { forgotPassword } from './application/forgot-password'
 export { resetPassword } from './application/reset-password'
 export { changePassword } from './application/change-password'
 export { challengeMfa, mfaStatus, startMfaSetup, verifyMfa, type MfaStatus } from './application/mfa'
+export { reauth } from './application/reauth'
 export { aesGcmSecretBox } from './infrastructure/aes-gcm-secret-box'
 export { getSocialLinks, setSocialLinks } from './application/social-links'
 export { confirmEmailChange, getAccount, requestEmailChange } from './application/email-change'
@@ -40,7 +41,9 @@ export { getProfile, updateProfile } from './application/profiles'
 export { changeUsername, usernameAvailability } from './application/usernames'
 export {
   notSanctioned,
+  REAUTH_WINDOW_MS,
   requireOwner,
+  requireReauth,
   requireRole,
   requireStaff,
   requireVerified,

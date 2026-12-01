@@ -5,10 +5,19 @@ import type { IdentityRepository, Locale, Mailer } from './ports'
 
 export type AccountEmail = {
   template:
-    'verify' | 'reset' | 'password_changed' | 'account_exists' | 'signin_locked' | 'email_change' | 'email_change_alert'
+    | 'verify'
+    | 'reset'
+    | 'password_changed'
+    | 'account_exists'
+    | 'signin_locked'
+    | 'mfa_locked'
+    | 'email_change'
+    | 'email_change_alert'
   userId: string
   /** `email_change` only: the address to confirm, which receives the link (US-07.2). */
   newEmail?: string
+  /** `mfa_locked` only: the staff member whose TOTP is blocked, told to the admins (08-securite.md § 8). */
+  lockedUsername?: string
 }
 
 // Templates that carry a single-use link: token type, validity and page that reads it from the fragment
@@ -18,7 +27,7 @@ const LINKS = {
   email_change: { type: 'email_change', ttlMs: VERIFY_TTL_MS, page: '/confirm-email' },
 } as const
 
-type Texts = { subject: string; text: (username: string, link: string) => string }
+type Texts = { subject: string; text: (username: string, link: string, lockedUsername?: string) => string }
 
 // Bilingual templates (03-architecture.md § Emails transactionnels): plain text, no user HTML
 const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
@@ -56,6 +65,12 @@ const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
         `Hello ${name},\n\nThere were 20 failed sign-in attempts on your Legendary Shots account within an hour, ` +
         `so signing in with your password is paused for up to an hour.\n\nIf it was you, wait a little and try ` +
         `again. If it was not, your password is still safe; you can change it from the sign-in page:\n${link}`,
+    },
+    mfa_locked: {
+      subject: 'A staff two-factor authentication is blocked',
+      text: (name, link, staff) =>
+        `Hello ${name},\n\nThe two-factor authentication of the staff account ${staff} is blocked for 15 minutes ` +
+        `after 5 wrong codes.\n\nIf they did not do it, their account may be under attack. Staff administration:\n${link}`,
     },
     email_change: {
       subject: 'Confirm your new email',
@@ -109,6 +124,13 @@ const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
         `peu avant de réessayer. Sinon, votre mot de passe reste protégé ; vous pouvez le changer depuis la page ` +
         `de connexion :\n${link}`,
     },
+    mfa_locked: {
+      subject: 'Une double authentification du staff est bloquée',
+      text: (name, link, staff) =>
+        `Bonjour ${name},\n\nLa double authentification du compte staff ${staff} est bloquée pour 15 minutes ` +
+        `après 5 codes erronés.\n\nSi cette personne n'en est pas à l'origine, son compte est peut-être attaqué. ` +
+        `Administration du staff :\n${link}`,
+    },
     email_change: {
       subject: 'Confirmez votre nouvelle adresse email',
       text: (name, link) =>
@@ -132,12 +154,12 @@ const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
  */
 export const sendAccountEmail =
   (deps: { repo: IdentityRepository; mailer: Mailer; clock: Clock; ids: IdGenerator; siteUrl: string }) =>
-  async ({ template, userId, newEmail }: AccountEmail): Promise<void> => {
+  async ({ template, userId, newEmail, lockedUsername }: AccountEmail): Promise<void> => {
     const recipient = await deps.repo.findRecipient(userId)
     const to = template === 'email_change' ? newEmail : recipient?.email
     if (!recipient || !to) return // account deleted in the meantime, or without email (Battle.net, Q55)
     const base = `${deps.siteUrl}${recipient.locale === 'fr' ? '/fr' : ''}`
-    let link = `${base}${template === 'password_changed' ? '/reset' : '/signin'}`
+    let link = `${base}${template === 'password_changed' ? '/reset' : template === 'mfa_locked' ? '/admin' : '/signin'}`
     if (template in LINKS) {
       const { type, ttlMs, page } = LINKS[template as keyof typeof LINKS]
       const token = newToken()
@@ -152,5 +174,5 @@ export const sendAccountEmail =
       link = `${base}${page}#${token}` // fragment: the token never reaches a server log
     }
     const texts = TEMPLATES[recipient.locale][template]
-    await deps.mailer.send({ to, subject: texts.subject, text: texts.text(recipient.username, link) })
+    await deps.mailer.send({ to, subject: texts.subject, text: texts.text(recipient.username, link, lockedUsername) })
   }

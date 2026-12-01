@@ -90,6 +90,23 @@ const mismatch = (mfa: MfaState | null, expected: 'setup' | 'challenge'): Identi
       ? { kind: 'forbidden', reason: 'mfa_enabled' }
       : undefined
 
+/**
+ * Counts a wrong TOTP or recovery code (challenge or reauthentication); the failure that blocks the account alerts
+ * the active admins, once: the next attempts stop at the block (08-securite.md § 8).
+ */
+export async function countTotpFailure(
+  deps: Pick<Deps, 'repo' | 'uow' | 'limiter'>,
+  staff: Pick<Actor, 'id' | 'username'>,
+) {
+  await deps.limiter.consume(MFA_FAILURES, staff.id)
+  if ((await deps.limiter.peek(MFA_FAILURES, staff.id)).allowed) return
+  const adminIds = await deps.repo.findAdminIds()
+  await deps.uow.run(async (_repo, publish) => {
+    for (const userId of adminIds)
+      publish({ topic: 'emails', payload: { template: 'mfa_locked', userId, lockedUsername: staff.username } })
+  })
+}
+
 /** The session gets a new id that has passed the TOTP, the previous one ends (privilege change, 08-securite.md § 3). */
 async function passMfa(
   deps: Deps,
@@ -107,7 +124,7 @@ async function passMfa(
   const now = deps.clock.now()
   const { passed, recoveryCodes } = await useCode(deps, userId, { ...mfa, secretEnc: mfa.secretEnc }, cmd.code, now)
   if (!passed) {
-    await deps.limiter.consume(MFA_FAILURES, userId)
+    await countTotpFailure(deps, cmd.actor)
     return err(invalid('code', 'wrong'))
   }
   const sessionId = await startSession(deps.repo, now, {

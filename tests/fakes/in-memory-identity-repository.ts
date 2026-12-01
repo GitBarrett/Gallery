@@ -29,7 +29,7 @@ type StoredUser = Omit<NewUser, 'passwordHash' | 'emailVerifiedAt'> & {
 export function inMemoryIdentityRepository() {
   const users: StoredUser[] = []
   const tokens: EmailToken[] = []
-  const sessions: (NewSession & { createdAt: Date; revokedAt: Date | null })[] = []
+  const sessions: (NewSession & { createdAt: Date; revokedAt: Date | null; reauthAt?: Date })[] = []
   const recoveryCodes: { userId: string; codeHash: string; usedAt: Date | null }[] = []
   const mfaOf = (userId: string) => {
     const user = users.find((u) => u.id === userId)
@@ -95,6 +95,12 @@ export function inMemoryIdentityRepository() {
     async setPasswordHash(userId, passwordHash) {
       const user = users.find((u) => u.id === userId)
       if (user) user.passwordHash = passwordHash
+    },
+    async findPasswordHash(userId) {
+      return users.find((u) => u.id === userId)?.passwordHash ?? null
+    },
+    async findAdminIds() {
+      return users.filter((u) => u.role === 'admin' && u.status === 'active').map((u) => u.id)
     },
     async findProfile(username) {
       const user = users.find((u) => same(u.username, username))
@@ -200,6 +206,7 @@ export function inMemoryIdentityRepository() {
         expiresAt: session.expiresAt,
         revokedAt: session.revokedAt,
         mfaVerifiedAt: session.mfaVerifiedAt ?? null,
+        reauthAt: session.reauthAt ?? null,
         account: {
           id,
           username,
@@ -213,6 +220,10 @@ export function inMemoryIdentityRepository() {
     async touchSession(idHash, lastSeenAt, expiresAt) {
       const session = sessions.find((s) => s.idHash === idHash)
       if (session) Object.assign(session, { lastSeenAt, expiresAt })
+    },
+    async markReauthenticated(idHash, at) {
+      const session = sessions.find((s) => s.idHash === idHash)
+      if (session) session.reauthAt = at
     },
     async revokeSession(idHash, at) {
       const session = sessions.find((s) => s.idHash === idHash && !s.revokedAt)

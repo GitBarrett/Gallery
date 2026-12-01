@@ -23,7 +23,7 @@ async function setup(role: 'user' | 'moderator' | 'admin' = 'moderator') {
     termsVersion: 'v',
   })
   fake.users[0]!.role = role
-  const { uow } = inMemoryUnitOfWork(fake.repo)
+  const { uow, sent } = inMemoryUnitOfWork(fake.repo)
   const deps = {
     repo: fake.repo,
     uow,
@@ -39,6 +39,7 @@ async function setup(role: 'user' | 'moderator' | 'admin' = 'moderator') {
     deps,
     actor,
     sessionId,
+    sent,
     resolve,
     setUp: startMfaSetup(deps),
     verify: verifyMfa(deps),
@@ -121,9 +122,23 @@ describe('staff TOTP', () => {
     expect(await fake.repo.useRecoveryCode('ash', await hashToken(codes[4]!), clock.now())).toBe(true)
   })
 
-  it('US-55.2 blocks the TOTP of the account for 15 min after 5 failures', async () => {
-    const { challenge, actor, sessionId, secret } = await enrolled()
+  it('US-55.2 blocks the TOTP of the account for 15 min after 5 failures and alerts admins', async () => {
+    const { challenge, actor, sessionId, secret, fake, sent } = await enrolled()
+    await fake.repo.createUser({
+      id: 'thrall',
+      email: 'thrall@example.com',
+      username: 'Thrall',
+      passwordHash: 'h',
+      locale: 'en',
+      termsAcceptedAt: clock.now(),
+      termsVersion: 'v',
+    })
+    fake.users.find((u) => u.id === 'thrall')!.role = 'admin'
+
     for (let i = 0; i < 5; i++) expect(await challenge({ actor, sessionId, code: '000000' })).toEqual(wrong)
+    expect(sent()).toEqual([
+      { topic: 'emails', payload: { template: 'mfa_locked', userId: 'thrall', lockedUsername: 'Ash_Barrett' } },
+    ])
     expect(await challenge({ actor, sessionId, code: await totpAt(secret, step) })).toMatchObject({
       ok: false,
       error: { kind: 'rate_limited' },
