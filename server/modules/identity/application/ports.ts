@@ -98,6 +98,8 @@ export interface Actor {
   emailVerified: boolean
   /** Staff: the session passed the TOTP (08-securite.md § 3). */
   mfaVerified: boolean
+  /** Latest reauthentication of the session (08-securite.md § 3): sensitive actions require it within 5 min. */
+  reauthAt?: Date | null
   /** Version of the avatar shown (US-07.6), null for the initial; set from the session only. */
   avatar?: string | null
 }
@@ -155,6 +157,9 @@ export interface IdentityRepository {
   /** New address of the account, verified at `verifiedAt` (US-07.2). */
   setEmail(userId: string, email: string, verifiedAt: Date): Promise<void>
   setPasswordHash(userId: string, passwordHash: string): Promise<void>
+  findPasswordHash(userId: string): Promise<string | null>
+  /** Active admins, alerted when a staff TOTP is blocked (08-securite.md § 8). */
+  findAdminIds(): Promise<string[]>
   findCredentials(email: string): Promise<{ userId: string; passwordHash: string | null; status: string } | null>
   /** Public fields of the account of `username`, ignoring case; `username` in its display case. */
   findProfile(username: string): Promise<{
@@ -212,9 +217,11 @@ export interface IdentityRepository {
     expiresAt: Date
     revokedAt: Date | null
     mfaVerifiedAt: Date | null
-    account: Omit<Actor, 'mfaVerified'>
+    reauthAt: Date | null
+    account: Omit<Actor, 'mfaVerified' | 'reauthAt'>
   } | null>
   touchSession(idHash: string, lastSeenAt: Date, expiresAt: Date): Promise<void>
+  markReauthenticated(idHash: string, at: Date): Promise<void>
   revokeSession(idHash: string, at: Date): Promise<void>
   /** Sessions of `userId` neither revoked nor expired at `at`, latest activity first (US-03.7). */
   listSessions(userId: string, at: Date): Promise<SessionSummary[]>

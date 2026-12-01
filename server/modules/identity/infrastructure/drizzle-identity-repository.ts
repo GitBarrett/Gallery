@@ -92,6 +92,17 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
   async setPasswordHash(userId, passwordHash) {
     await db.update(users).set({ passwordHash }).where(eq(users.id, userId))
   },
+  async findPasswordHash(userId) {
+    const [row] = await db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, userId))
+    return row?.passwordHash ?? null
+  },
+  async findAdminIds() {
+    const rows = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.role, 'admin'), eq(users.status, 'active')))
+    return rows.map((r) => r.id)
+  },
   async findProfile(username) {
     const [row] = await db
       .select({
@@ -235,6 +246,7 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
         expiresAt: sessions.expiresAt,
         revokedAt: sessions.revokedAt,
         mfaVerifiedAt: sessions.mfaVerifiedAt,
+        reauthAt: sessions.reauthAt,
         id: users.id,
         username: users.username,
         role: users.role,
@@ -259,6 +271,9 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
   },
   async touchSession(idHash, lastSeenAt, expiresAt) {
     await db.update(sessions).set({ lastSeenAt, expiresAt }).where(eq(sessions.idHash, idHash))
+  },
+  async markReauthenticated(idHash, at) {
+    await db.update(sessions).set({ reauthAt: at }).where(eq(sessions.idHash, idHash))
   },
   async revokeSession(idHash, at) {
     await db

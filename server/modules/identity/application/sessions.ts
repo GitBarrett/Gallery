@@ -53,7 +53,10 @@ export const resolveSession =
     }
     const refreshed = now.getTime() - session.lastSeenAt.getTime() >= TOUCH_MS
     if (refreshed) await deps.repo.touchSession(idHash, now, new Date(now.getTime() + SESSION_TTL_MS))
-    return { actor: { ...session.account, mfaVerified: Boolean(session.mfaVerifiedAt) }, refreshed }
+    return {
+      actor: { ...session.account, mfaVerified: Boolean(session.mfaVerifiedAt), reauthAt: session.reauthAt },
+      refreshed,
+    }
   }
 
 /**

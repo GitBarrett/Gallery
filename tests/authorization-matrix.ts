@@ -34,6 +34,7 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'GET /auth/[provider]': { access: 'public', row: 'Auth sans session' },
   'GET /auth/[provider]/callback': { access: 'public', row: 'Auth sans session' },
   'POST /api/auth/resend-verification': { access: 'member', row: 'Compte' },
+  'POST /api/auth/reauth': { access: 'member', row: 'Compte' },
   'POST /api/auth/mfa/setup': { access: 'staff', row: '`POST /api/auth/mfa/*`' },
   'POST /api/auth/mfa/verify': { access: 'staff', row: '`POST /api/auth/mfa/*`' },
   'POST /api/auth/mfa/challenge': { access: 'staff', row: '`POST /api/auth/mfa/*`' },

@@ -29,6 +29,7 @@ import {
   mfaStatus,
   verifyMfa,
   challengeMfa,
+  reauth,
   getSocialLinks,
   setSocialLinks,
   getAccount,
@@ -179,6 +180,7 @@ export interface Container {
     startMfaSetup: UseCase<typeof startMfaSetup>
     verifyMfa: UseCase<typeof verifyMfa>
     challengeMfa: UseCase<typeof challengeMfa>
+    reauth: UseCase<typeof reauth>
     mfaStatus: UseCase<typeof mfaStatus>
     getSocialLinks: UseCase<typeof getSocialLinks>
     setSocialLinks: UseCase<typeof setSocialLinks>
@@ -530,6 +532,7 @@ export function createContainer({
       startMfaSetup: (cmd) => startMfaSetup(mfaDeps())(cmd),
       verifyMfa: (cmd) => verifyMfa(mfaDeps())(cmd),
       challengeMfa: (cmd) => challengeMfa(mfaDeps())(cmd),
+      reauth: (cmd) => reauth({ ...mfaDeps(), hasher: argon2idHasher() })(cmd),
       mfaStatus: (cmd) => mfaStatus({ repo: drizzleIdentityRepository(db()) })(cmd),
       getSocialLinks: (cmd) => getSocialLinks({ repo: drizzleIdentityRepository(db()) })(cmd),
       setSocialLinks: (cmd) =>

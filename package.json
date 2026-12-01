@@ -29,6 +29,8 @@
     "db:migrate": "node scripts/database.mjs migrate",
     "predb:seed": "node scripts/preflight.mjs",
     "db:seed": "node scripts/seed.mjs",
+    "admin:promote": "node scripts/admin.mjs promote",
+    "admin:reset-mfa": "node scripts/admin.mjs reset-mfa",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build --quiet"
   },

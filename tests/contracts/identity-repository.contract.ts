@@ -275,6 +275,7 @@ export function identityRepositoryContract(name: string, make: () => Promise<Ide
         expiresAt: session.expiresAt,
         revokedAt: null,
         mfaVerifiedAt: null,
+        reauthAt: null,
         account,
       })
       const verified = { ...session, idHash: crypto.randomUUID(), mfaVerifiedAt: at }
@@ -282,10 +283,20 @@ export function identityRepositoryContract(name: string, make: () => Promise<Ide
       expect(await repo.findSession(verified.idHash)).toMatchObject({ mfaVerifiedAt: at })
       const later = new Date('2026-11-23T12:00:00Z')
       await repo.touchSession(session.idHash, later, new Date('2026-12-23T12:00:00Z'))
-      expect(await repo.findSession(session.idHash)).toMatchObject({ lastSeenAt: later })
+      await repo.markReauthenticated(session.idHash, later)
+      expect(await repo.findSession(session.idHash)).toMatchObject({ lastSeenAt: later, reauthAt: later })
       await repo.revokeSession(session.idHash, later)
       expect(await repo.findSession(session.idHash)).toMatchObject({ revokedAt: later })
       expect(await repo.findSession(crypto.randomUUID())).toBeNull()
+    })
+
+    it('US-55.4 reads the password hash for the reauthentication; a member is not among the admins to alert', async () => {
+      const repo = await make()
+      const ash = user()
+      await repo.createUser(ash)
+      expect(await repo.findPasswordHash(ash.id)).toBe(ash.passwordHash)
+      expect(await repo.findPasswordHash(crypto.randomUUID())).toBeNull()
+      expect(await repo.findAdminIds()).not.toContain(ash.id)
     })
 
     it('US-55.2 keeps a pending TOTP secret, enables it with its recovery codes, each step and code once', async () => {
