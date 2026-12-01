@@ -5,7 +5,17 @@ import { z } from '~~/shared/contracts/zod'
 import { ErrorResponse, type ErrorCode } from '~~/shared/contracts/errors'
 import { HealthResponse } from '~~/shared/contracts/health'
 import { NotificationsResponse, UnreadCountResponse } from '~~/shared/contracts/notifications'
-import { GameVersionsResponse, TagSuggestResponse, ZoneSuggestResponse } from '~~/shared/contracts/catalog'
+import {
+  AdminGameVersionsResponse,
+  CustomZonesResponse,
+  GameVersionsResponse,
+  TagSuggestResponse,
+  ZoneSuggestResponse,
+  type CreateGameVersionBody,
+  type CreateZoneBody,
+  type MergeZoneBody,
+  type UpdateGameVersionBody,
+} from '~~/shared/contracts/catalog'
 import {
   AvatarUploadUrlResponse,
   HomeResponse,
@@ -249,4 +259,15 @@ export const api = {
   moderationLiftBan: (body: LiftBody) => call('/api/admin/moderation/ban/lift', z.unknown(), { method: 'POST', body }),
   // Report of a capture, comment or profile (US-51.1): 204, also when already reported
   report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
+  // Catalogue of the administration (US-54, US-57.1): game versions and the zones typed freely
+  adminGameVersions: () => call('/api/admin/game-versions', AdminGameVersionsResponse),
+  adminCreateGameVersion: (body: CreateGameVersionBody) =>
+    call('/api/admin/game-versions', z.unknown(), { method: 'POST', body }),
+  adminUpdateGameVersion: (slug: string, body: UpdateGameVersionBody) =>
+    call(`/api/admin/game-versions/${encodeURIComponent(slug)}`, z.unknown(), { method: 'PATCH', body }),
+  adminDeleteGameVersion: (slug: string) =>
+    call(`/api/admin/game-versions/${encodeURIComponent(slug)}`, z.unknown(), { method: 'DELETE' }),
+  adminCustomZones: () => call('/api/admin/zones/review', CustomZonesResponse),
+  adminMergeZone: (body: MergeZoneBody) => call('/api/admin/zones/merge', z.unknown(), { method: 'POST', body }),
+  adminCreateZone: (body: CreateZoneBody) => call('/api/admin/zones', z.unknown(), { method: 'POST', body }),
 }

@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
+import { totpAt } from '../../server/modules/identity/domain/totp'
 import { expect } from './fixtures'
+import { hydrated, submitAndWait } from './helpers'
 
 // Members of the specs that upload (T-21, T-22b): test routes and API calls made from the page, as the site does.
 
@@ -82,4 +84,22 @@ export async function publishCapture(
     .poll(async () => (await testRoute(page, `/__test/photos/${photoId}`, 'GET')).body?.status, { timeout: 120_000 })
     .toBe(status)
   return photoId
+}
+
+/** A new member made moderator or admin, past the TOTP setup that a staff page asks first (US-55.2), back on `path`. */
+export async function staffPastTotp(page: Page, path: string, role: 'moderator' | 'admin' = 'moderator') {
+  await page.goto('/signin')
+  const staff = await verifiedMember(page)
+  expect((await post(page, '/__test/staff', { email: staff.email, role })).status).toBe(200)
+  await page.goto(path)
+  await expect(page).toHaveURL(/\/mfa\/setup/, { timeout: 15_000 })
+  await hydrated(page)
+  await expect(page.locator('.secret-code')).toBeVisible()
+  const secret = (await page.locator('.secret-code').textContent())?.trim() ?? ''
+  await page.getByLabel('Verification code').fill(await totpAt(secret, Math.floor(Date.now() / 30_000) - 1))
+  await submitAndWait(page, page.getByRole('button', { name: 'Activate' }), '/api/auth/mfa/verify')
+  await page.getByRole('button', { name: 'I have saved my codes' }).click()
+  await expect(page).toHaveURL(path, { timeout: 15_000 })
+  await hydrated(page)
+  return secret
 }

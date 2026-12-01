@@ -21,3 +21,67 @@ export const ZoneSuggestResponse = z.strictObject({
   zones: z.array(z.strictObject({ slug: z.string(), nameEn: z.string(), nameFr: z.string() })),
 })
 export type ZoneSuggestResponse = z.infer<typeof ZoneSuggestResponse>
+
+export const AdminGameVersionsResponse = z.strictObject({
+  versions: z.array(
+    z.strictObject({
+      slug: z.string(),
+      nameEn: z.string(),
+      nameFr: z.string(),
+      position: z.number().int(),
+      archived: z.boolean(),
+    }),
+  ),
+})
+export type AdminGameVersionsResponse = z.infer<typeof AdminGameVersionsResponse>
+
+export const GameVersionParams = z.strictObject({
+  slug: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .max(40),
+})
+
+export const CreateGameVersionBody = z.strictObject({
+  slug: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .max(40),
+  nameEn: z.string().trim().min(1).max(80),
+  nameFr: z.string().trim().min(1).max(80),
+  position: z.number().int().min(0).max(999),
+})
+export type CreateGameVersionBody = z.infer<typeof CreateGameVersionBody>
+
+export const UpdateGameVersionBody = z.strictObject({
+  nameEn: z.string().trim().min(1).max(80).optional(),
+  nameFr: z.string().trim().min(1).max(80).optional(),
+  position: z.number().int().min(0).max(999).optional(),
+  archived: z.boolean().optional(),
+})
+export type UpdateGameVersionBody = z.infer<typeof UpdateGameVersionBody>
+
+export const CustomZonesResponse = z.strictObject({
+  zones: z.array(z.strictObject({ zoneCustom: z.string(), count: z.number().int() })),
+})
+export type CustomZonesResponse = z.infer<typeof CustomZonesResponse>
+
+export const MergeZoneBody = z.strictObject({
+  zoneCustom: z.string().trim().min(1).max(120),
+  targetSlug: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .max(80),
+})
+export type MergeZoneBody = z.infer<typeof MergeZoneBody>
+
+export const CreateZoneBody = z.strictObject({
+  slug: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .max(80),
+  nameEn: z.string().trim().min(1).max(100),
+  nameFr: z.string().trim().min(1).max(100),
+  fromCustom: z.string().trim().min(1).max(120).optional(),
+})
+export type CreateZoneBody = z.infer<typeof CreateZoneBody>
