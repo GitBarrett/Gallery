@@ -4,8 +4,10 @@ import { api } from '~/services/api'
 
 const { t } = useI18n()
 const action = ref('')
+// The visitor's cookies on the server-side call: without them, a preview answers with Cloudflare Access
+const fetch = useRequestFetch()
 const { data, refresh } = await useAsyncData('admin-audit', () =>
-  api.adminAudit(action.value.trim() ? { action: action.value.trim() } : {}),
+  api.adminAudit(action.value.trim() ? { action: action.value.trim() } : {}, fetch),
 )
 </script>
 

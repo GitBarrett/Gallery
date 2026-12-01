@@ -247,9 +247,10 @@ export const api = {
     call(`/api/admin/users/${id}/role`, AdminUser, { method: 'PATCH', body: { role } }),
   adminResetMfa: (id: string) => call(`/api/admin/users/${id}/mfa-reset`, z.unknown(), { method: 'POST' }),
   // Admin settings and audit log (US-56, US-58.2)
-  adminSettings: () => call('/api/admin/settings', AdminSettingsResponse),
+  adminSettings: (fetch?: typeof $fetch) => call('/api/admin/settings', AdminSettingsResponse, {}, fetch),
   adminUpdateSetting: (body: UpdateSettingBody) => call('/api/admin/settings', z.unknown(), { method: 'PATCH', body }),
-  adminAudit: (query: Partial<AuditQuery> = {}) => call('/api/admin/audit', AuditResponse, { query }),
+  adminAudit: (query: Partial<AuditQuery> = {}, fetch?: typeof $fetch) =>
+    call('/api/admin/audit', AuditResponse, { query }, fetch),
   // Moderation (US-52.1, US-52.2): the queue, then a reasoned decision (204)
   moderationQueue: () => call('/api/admin/moderation/queue', QueueResponse),
   moderationDecide: (body: DecisionBody) =>

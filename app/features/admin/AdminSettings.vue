@@ -3,7 +3,9 @@
 import { api, errorMessageKey } from '~/services/api'
 
 const { t } = useI18n()
-const { data, refresh } = await useAsyncData('admin-settings', () => api.adminSettings())
+// The visitor's cookies on the server-side call: without them, a preview answers with Cloudflare Access
+const fetch = useRequestFetch()
+const { data, refresh } = await useAsyncData('admin-settings', () => api.adminSettings(fetch))
 const drafts = reactive<Record<string, string>>({})
 const error = ref<string>()
 const saved = ref(false)
