@@ -144,6 +144,18 @@ describe('moderation queue (API)', () => {
     expect(queue.items.filter((i) => [photoId, commentId].includes(i.targetId))).toEqual([]) // decided: out of the queue
   })
 
+  it('US-52.2 publishes the hidden capture again, dated', async () => {
+    const response = await call('/api/admin/moderation/decisions', 'POST', {
+      targetType: 'photo',
+      targetId: photoId,
+      decision: 'published',
+      ...why,
+    })
+    expect(response.status).toBe(204)
+    const [photo] = await db.select().from(photos).where(eq(photos.id, photoId))
+    expect(photo).toMatchObject({ status: 'published', publishedAt: expect.any(Date) })
+  })
+
   it('US-52.3 a decision that does not fit the target is refused', async () => {
     const response = await call('/api/admin/moderation/decisions', 'POST', {
       targetType: 'comment',

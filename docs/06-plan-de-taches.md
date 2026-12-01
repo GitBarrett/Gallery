@@ -501,7 +501,7 @@ T-51 est découpée le 01/12/2026 en T-51a, T-51b et T-51c : une décision doit 
   `GET /api/admin/moderation/queue` (contenus `pending_review`, `hidden` et signalés non traités, profils signalés, du plus ancien au plus récent, scores et signalements), `POST /api/admin/moderation/decisions` (publier, masquer, supprimer une capture ; publier, masquer un commentaire ; classer un profil) : motif et règle obligatoires (Digital Services Act), signalements traités, `audit_log`, images déplacées ou restaurées, notification de l'auteur avec motif, règle, automatisation et **voie de recours par email** (recours traités à la main au MVP, 20/11/2026) ; le masquage automatique de T-50 déplace aussi les images. Recours dans l'application : T-71 (v1.x).
   Stories : US-52.1–3. Tests : U, I.
 
-- [ ] **T-51b File de modération et décisions : écran** (dép. T-51a)
+- [x] **T-51b File de modération et décisions : écran** (dép. T-51a)
   Écran `/admin/moderation` : file, aperçu, scores, signalements, formulaire de décision (motif, règle).
   Stories : US-52.1–2. Tests : C, E.
 

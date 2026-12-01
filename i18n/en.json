@@ -718,7 +718,8 @@
       "resetMfa": "Reset two-factor",
       "resetDone": "Two-factor authentication of {username} reset: all their sessions are closed, to set up again at the next sign-in.",
       "lastAdmin": "The last admin cannot be demoted: promote another admin first."
-    }
+    },
+    "moderationLink": "Moderation queue"
   },
   "reports": {
     "button": "Report",
@@ -740,5 +741,42 @@
     "sent": "Report recorded. Thank you for helping keep the gallery safe.",
     "visitorText": "Sign in to report this content, or write to the contact address in our legal notice.",
     "verifyText": "Verify your email address before sending a report."
+  },
+  "moderation": {
+    "title": "Moderation queue",
+    "empty": "Nothing waiting. The realm is at peace.",
+    "targets": {
+      "photo": "Capture",
+      "comment": "Comment",
+      "profile": "Profile"
+    },
+    "statuses": {
+      "published": "Published",
+      "pending_review": "Under review",
+      "hidden": "Hidden",
+      "rejected": "Removed",
+      "visible": "Visible",
+      "active": "Active",
+      "suspended": "Suspended",
+      "banned": "Banned"
+    },
+    "preview": "Capture under review: {title}",
+    "openCapture": "Open the capture",
+    "openProfile": "Open the profile",
+    "reports": "Reports",
+    "notEligible": "does not count for hiding",
+    "decision": "Decision",
+    "decisions": {
+      "published": "Publish",
+      "hidden": "Hide",
+      "rejected": "Remove",
+      "dismissed": "Dismiss the reports"
+    },
+    "rule": "Rule of the Terms",
+    "reason": "Reason told to the author",
+    "reasonHint": "10 to 500 characters, sent with the decision.",
+    "submit": "Apply the decision",
+    "done": "Decision applied: {decision}.",
+    "undoRequired": "This capture was removed: it comes back through the undo of a decision."
   }
 }

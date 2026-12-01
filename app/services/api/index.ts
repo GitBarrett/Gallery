@@ -52,6 +52,7 @@ import {
   type ReauthBody,
 } from '~~/shared/contracts/auth'
 import { AdminUser, AdminUsersResponse } from '~~/shared/contracts/admin'
+import { QueueResponse, type DecisionBody } from '~~/shared/contracts/moderation'
 import type { ReportBody } from '~~/shared/contracts/reports'
 
 export class ApiError extends Error {
@@ -219,6 +220,10 @@ export const api = {
   adminSetRole: (id: string, role: AdminUser['role']) =>
     call(`/api/admin/users/${id}/role`, AdminUser, { method: 'PATCH', body: { role } }),
   adminResetMfa: (id: string) => call(`/api/admin/users/${id}/mfa-reset`, z.unknown(), { method: 'POST' }),
+  // Moderation (US-52.1, US-52.2): the queue, then a reasoned decision (204)
+  moderationQueue: () => call('/api/admin/moderation/queue', QueueResponse),
+  moderationDecide: (body: DecisionBody) =>
+    call('/api/admin/moderation/decisions', z.unknown(), { method: 'POST', body }),
   // Report of a capture, comment or profile (US-51.1): 204, also when already reported
   report: (body: ReportBody) => call('/api/reports', z.unknown(), { method: 'POST', body }),
 }
