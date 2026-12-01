@@ -44,6 +44,7 @@ import {
 } from '../modules/moderation'
 import { drizzleGalleryRepository, objectSitemapStore, publishSitemap } from '../modules/gallery'
 import { drizzleNotificationsRepository, notificationsConsumer, purgeNotifications } from '../modules/notifications'
+import { fakeGitHubClient, feedbackConsumer, githubAppClient, type FeedbackGitHubClient } from '../modules/feedback'
 import { drizzleSettingsRepository, settingsReader } from '../modules/settings'
 import { EMAIL_FROM, loadConfig } from '../platform/config'
 import { uuidV7Generator } from '../platform/ids'
@@ -72,9 +73,58 @@ function consumers(db: Db, logger: Logger, env: Bindings): Record<string, Messag
           }).send(message),
       }
   const ids = uuidV7Generator(systemClock)
+  // Keys checked at sending time, as the mailer: missing ones fail the feedback messages only (retried, then DLQ)
+  const githubApp = () =>
+    githubAppClient({
+      appId: required(config.githubAppId, 'GITHUB_APP_ID'),
+      installationId: required(config.githubAppInstallationId, 'GITHUB_APP_INSTALLATION_ID'),
+      privateKey: required(config.githubAppPrivateKey, 'GITHUB_APP_PRIVATE_KEY'),
+      repo: required(config.githubFeedbackRepo, 'GITHUB_FEEDBACK_REPO'),
+      fetch: fetcher,
+    })
+  const github: FeedbackGitHubClient = config.fakeProviders
+    ? fakeGitHubClient(logger)
+    : {
+        createIssue: (input) => githubApp().createIssue(input),
+        commentIssue: (issueNumber, body) => githubApp().commentIssue(issueNumber, body),
+      }
+  const feedbackStorage = env.R2
+    ? r2ObjectStorage({ bucket: env.R2, prefix: config.r2Prefix, now: systemClock.now })
+    : undefined
+  const feedbackBucket = env.R2
+  const feedbackImages = env.IMAGES ? imagesBindingService(env.IMAGES) : undefined
   const handlers: Record<string, MessageHandler> = {
     emails: emailsConsumer({ db, mailer, clock: systemClock, ids, siteUrl: config.siteUrl }),
     notifications: notificationsConsumer({ db, clock: systemClock }),
+    feedback: feedbackConsumer({
+      db,
+      github,
+      storage:
+        feedbackStorage && feedbackBucket
+          ? {
+              get: async (key) => {
+                const obj = await feedbackBucket.get(`${config.r2Prefix}${key}`)
+                return obj ? new Uint8Array(await new Response(obj.body).arrayBuffer()) : null
+              },
+              put: (key, body, meta) => feedbackStorage.put(key, body, meta),
+              delete: (key) => feedbackStorage.delete(key),
+            }
+          : undefined,
+      reencoder: feedbackImages
+        ? {
+            reencodeToWebp: (bytes) =>
+              feedbackImages.render(
+                new ReadableStream({
+                  start(c) {
+                    c.enqueue(bytes)
+                    c.close()
+                  },
+                }),
+                { width: 1920, format: 'image/webp', quality: 85 },
+              ),
+          }
+        : undefined,
+    }),
   }
   // Without R2 or Images (local runs), captures wait in the queue
   if (env.R2 && env.IMAGES) {

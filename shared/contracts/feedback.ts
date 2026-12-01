@@ -27,3 +27,21 @@ export const BugReportStatusResponse = z.strictObject({
   retryAfterSeconds: z.number().int().min(1).optional(),
 })
 export type BugReportStatusResponse = z.infer<typeof BugReportStatusResponse>
+
+export const AdminBugReportParams = z.strictObject({ id: z.uuid() })
+
+export const AdminBugReportsResponse = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      userId: z.uuid().nullable(),
+      category: z.enum(BUG_REPORT_CATEGORIES),
+      body: z.string(),
+      status: z.enum(['queued', 'sent', 'duplicate', 'spam', 'held']),
+      duplicateOf: z.uuid().nullable(),
+      githubIssueNumber: z.number().int().nullable(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+})
+export type AdminBugReportsResponse = z.infer<typeof AdminBugReportsResponse>

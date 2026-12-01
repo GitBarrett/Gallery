@@ -741,7 +741,14 @@
     "catalogLink": "Catalogue",
     "settingsLink": "Réglages du site",
     "auditLink": "Journal d'audit",
-    "invitesLink": "Invitations et liste d'attente"
+    "invitesLink": "Invitations et liste d'attente",
+    "bugReportsLink": "Signalements de bugs"
+  },
+  "adminBugReports": {
+    "title": "Signalements de bugs",
+    "empty": "Aucun signalement de bug.",
+    "markSpam": "Marquer spam",
+    "markedSpam": "Signalement marqué comme spam."
   },
   "adminSettings": {
     "title": "Réglages du site",

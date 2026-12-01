@@ -83,7 +83,7 @@ import {
   type UndoBody,
 } from '~~/shared/contracts/moderation'
 import type { ReportBody } from '~~/shared/contracts/reports'
-import { BugReportResponse, BugReportStatusResponse } from '~~/shared/contracts/feedback'
+import { AdminBugReportsResponse, BugReportResponse, BugReportStatusResponse } from '~~/shared/contracts/feedback'
 
 export class ApiError extends Error {
   constructor(
@@ -294,4 +294,6 @@ export const api = {
   // Bug reports (US-60)
   bugReportStatus: () => call('/api/bug-reports/status', BugReportStatusResponse),
   submitBugReport: (body: FormData) => call('/api/bug-reports', BugReportResponse, { method: 'POST', body }),
+  adminBugReports: (fetch?: typeof $fetch) => call('/api/admin/bug-reports', AdminBugReportsResponse, {}, fetch),
+  adminMarkBugReportSpam: (id: string) => call(`/api/admin/bug-reports/${id}/spam`, z.unknown(), { method: 'POST' }),
 }

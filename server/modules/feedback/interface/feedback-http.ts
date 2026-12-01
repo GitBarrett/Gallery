@@ -1,6 +1,7 @@
 import { BugReportFields } from '../../../../shared/contracts/feedback'
 import type { Result } from '../../../../shared/domain/result'
 import { AppError } from '../../../platform/http-errors'
+import type { AdminBugReportsError } from '../application/admin-bug-reports'
 import type { FeedbackError, ScreenshotInput } from '../application/submit-bug-report'
 
 const TEXT_FIELDS = ['category', 'body', 'pageUrl', 'turnstileToken', 'honeypot', 'elapsedMs'] as const
@@ -47,4 +48,13 @@ export function orThrow<R extends Result<unknown, FeedbackError>>(result: R): Ex
   if (error.kind === 'forbidden') throw new AppError('FORBIDDEN', 'Forbidden', { reason: error.reason })
   if (error.kind === 'too_large') throw new AppError('PAYLOAD_TOO_LARGE', 'Screenshot exceeds 5 MB')
   throw new AppError('VALIDATION_FAILED', 'Invalid bug report', { field: error.field, reason: error.reason })
+}
+
+export function adminOrThrow<R extends Result<unknown, AdminBugReportsError>>(
+  result: R,
+): Extract<R, { ok: true }>['value'] {
+  if (result.ok) return result.value as Extract<R, { ok: true }>['value']
+  const error = result.error
+  if (error.kind === 'forbidden') throw new AppError('FORBIDDEN', 'Forbidden', { reason: error.reason })
+  throw new AppError('NOT_FOUND', 'Not found')
 }

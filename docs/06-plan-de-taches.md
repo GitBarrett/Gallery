@@ -539,7 +539,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Module `feedback` : formulaire et `POST /api/bug-reports`, Turnstile, honeypot, délai de 3 s, limites de débit, contenu (longueur, liens, insultes), capture jointe, empreinte des doublons, disjoncteur.
   Stories : US-60 (réception). Tests : U, I, E.
 
-- [ ] **T-54b Signalement de bug : GitHub et admin** (dép. T-54a, T-18c) — **action humaine** : dépôt privé et GitHub App (Q10).
+- [x] **T-54b Signalement de bug : GitHub et admin** (dép. T-54a, T-18c) — **action humaine** : dépôt privé et GitHub App (Q10) ; code livré, étapes de création dans sa PR.
   Consommateur `feedback` : réencodage de la capture, issue GitHub échappée (Markdown neutralisé, mentions désactivées, aucune donnée personnelle), compteur « +1 » des doublons ; écran admin « marquer spam ».
   Stories : US-60 (envoi, admin). Tests : U (échappement), I (fake GitHub), E.
 
