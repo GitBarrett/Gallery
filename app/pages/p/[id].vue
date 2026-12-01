@@ -19,11 +19,12 @@ import { usePhotoHead } from '~/features/photo/usePhotoHead'
 import { usePhotoNavigation } from '~/features/photo/usePhotoNavigation'
 import { useRelated } from '~/features/photo/useRelated'
 import type { PhotoResponse } from '~~/shared/contracts/photos'
+import type { MeResponse } from '~~/shared/contracts/auth'
 
 definePageMeta({ key: (route) => route.path })
 const route = useRoute()
 const { t, locale } = useI18n()
-const { me } = await useMe()
+const { data: me } = useNuxtData<MeResponse | null>('me') // loaded by the layout: read, not fetched again
 const localePath = useLocalePath()
 const id = String(route.params.id)
 const [found, related] = await Promise.all([usePhoto(id), useRelated(id)])
