@@ -30,6 +30,9 @@ import {
   verifyMfa,
   challengeMfa,
   reauth,
+  resetUserMfa,
+  searchUsers,
+  setUserRole,
   getSocialLinks,
   setSocialLinks,
   getAccount,
@@ -181,6 +184,9 @@ export interface Container {
     verifyMfa: UseCase<typeof verifyMfa>
     challengeMfa: UseCase<typeof challengeMfa>
     reauth: UseCase<typeof reauth>
+    searchUsers: UseCase<typeof searchUsers>
+    setUserRole: UseCase<typeof setUserRole>
+    resetUserMfa: UseCase<typeof resetUserMfa>
     mfaStatus: UseCase<typeof mfaStatus>
     getSocialLinks: UseCase<typeof getSocialLinks>
     setSocialLinks: UseCase<typeof setSocialLinks>
@@ -533,6 +539,9 @@ export function createContainer({
       verifyMfa: (cmd) => verifyMfa(mfaDeps())(cmd),
       challengeMfa: (cmd) => challengeMfa(mfaDeps())(cmd),
       reauth: (cmd) => reauth({ ...mfaDeps(), hasher: argon2idHasher() })(cmd),
+      searchUsers: (cmd) => searchUsers({ repo: drizzleIdentityRepository(db()) })(cmd),
+      setUserRole: (cmd) => setUserRole({ repo: drizzleIdentityRepository(db()), uow: identityUow(), clock })(cmd),
+      resetUserMfa: (cmd) => resetUserMfa({ repo: drizzleIdentityRepository(db()), uow: identityUow(), clock })(cmd),
       mfaStatus: (cmd) => mfaStatus({ repo: drizzleIdentityRepository(db()) })(cmd),
       getSocialLinks: (cmd) => getSocialLinks({ repo: drizzleIdentityRepository(db()) })(cmd),
       setSocialLinks: (cmd) =>

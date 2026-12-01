@@ -487,7 +487,7 @@ T-43 est découpée le 27/11/2026 en T-43a et T-43b : le profil n'affiche pas en
   `POST /api/auth/reauth` (`sessions.reauth_at`, < 5 min), alerte aux admins au blocage du TOTP, commandes `pnpm admin:promote` (premier admin) et `pnpm admin:reset-mfa` (sessions révoquées, journalisé).
   Stories : US-55.4, US-55.5. Tests : U, I. **Action humaine** : exécuter `admin:promote` en production après le premier déploiement.
 
-- [ ] **T-18c Rôles, audit et squelette d'admin** (dép. T-18d, T-18e)
+- [x] **T-18c Rôles, audit et squelette d'admin** (dép. T-18d, T-18e)
   Promotion et rétrogradation, écriture de l'`audit_log`, squelette `/admin` (accès MFA).
   Stories : US-55, US-58.1. Tests : I, E.
 

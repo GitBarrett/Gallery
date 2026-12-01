@@ -1,6 +1,7 @@
 // identity module (03-architecture.md § Modules): accounts, passwords, emails.
 export type {
   Actor,
+  AuditEntry,
   BetaInvite,
   BreachChecker,
   EmailMessage,
@@ -18,6 +19,7 @@ export type {
   PasswordHasher,
   SecretBox,
   SocialLink,
+  UserSummary,
 } from './application/ports'
 export { signup, SIGNUP_PER_IP, TERMS_VERSION } from './application/signup'
 export { verifyEmail } from './application/verify-email'
@@ -33,6 +35,7 @@ export { resetPassword } from './application/reset-password'
 export { changePassword } from './application/change-password'
 export { challengeMfa, mfaStatus, startMfaSetup, verifyMfa, type MfaStatus } from './application/mfa'
 export { reauth } from './application/reauth'
+export { resetUserMfa, searchUsers, setUserRole } from './application/roles'
 export { aesGcmSecretBox } from './infrastructure/aes-gcm-secret-box'
 export { getSocialLinks, setSocialLinks } from './application/social-links'
 export { confirmEmailChange, getAccount, requestEmailChange } from './application/email-change'

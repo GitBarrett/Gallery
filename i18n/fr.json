@@ -200,6 +200,12 @@
         "setup_required": "Configurez d'abord votre application d'authentification.",
         "rate_limited": "Trop de tentatives. Attendez un moment et réessayez."
       }
+    },
+    "reauth": {
+      "title": "Confirmez votre identité",
+      "text": "Saisissez un code de votre application d'authentification, ou un code de secours. Il reste valable 5 minutes.",
+      "submit": "Confirmer",
+      "cancel": "Annuler"
     }
   },
   "settings": {
@@ -681,6 +687,26 @@
       "x": "Position horizontale",
       "y": "Position verticale",
       "centre": "Revenir au centre"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "signedInAs": "Session de {username} ({role})",
+    "roles": {
+      "user": "Membre",
+      "moderator": "Modérateur",
+      "admin": "Admin"
+    },
+    "staff": {
+      "title": "Comptes et rôles",
+      "search": "Le pseudo commence par",
+      "searchSubmit": "Rechercher",
+      "none": "Aucun compte trouvé.",
+      "roleOf": "Rôle de {username}",
+      "roleDone": "{username} est maintenant {role}.",
+      "resetMfa": "Réinitialiser la double authentification",
+      "resetDone": "Double authentification de {username} réinitialisée : toutes ses sessions sont fermées, à reconfigurer à la prochaine connexion.",
+      "lastAdmin": "Le dernier admin ne peut pas être rétrogradé : promouvez d'abord un autre admin."
     }
   }
 }
