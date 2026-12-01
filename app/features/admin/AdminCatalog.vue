@@ -13,8 +13,14 @@ const draft = reactive({ slug: '', nameEn: '', nameFr: '', position: 10 })
 const edits = reactive<Record<string, Version>>({})
 const zoneForms = reactive<Record<string, { target: string; slug: string; nameEn: string; nameFr: string }>>({})
 
-const { data: versions, refresh: refreshVersions } = await useAsyncData('admin-versions', () => api.adminGameVersions())
-const { data: zones, refresh: refreshZones } = await useAsyncData('admin-custom-zones', () => api.adminCustomZones())
+// The visitor's cookies on the server-side call: without them, a preview answers with Cloudflare Access
+const fetch = useRequestFetch()
+const { data: versions, refresh: refreshVersions } = await useAsyncData('admin-versions', () =>
+  api.adminGameVersions(fetch),
+)
+const { data: zones, refresh: refreshZones } = await useAsyncData('admin-custom-zones', () =>
+  api.adminCustomZones(fetch),
+)
 watchEffect(() => {
   for (const v of versions.value?.versions ?? []) edits[v.slug] = { ...v }
   for (const z of zones.value?.zones ?? []) zoneForms[z.zoneCustom] ??= { target: '', slug: '', nameEn: '', nameFr: '' }
