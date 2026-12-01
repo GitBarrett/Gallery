@@ -5,3 +5,6 @@ allowBuilds:
 overrides:
   # GHSA-ghv9-86vm-4v8m (critical, Windows command injection): transitive via workbox-build, execa
   cross-spawn: ^7.1.2
+  # GHSA-25mm-r35j-6hgm (high, >=7.5.22 <8): transitive via nitropack > @vercel/nft > @mapbox/node-pre-gyp.
+  # 8.x fixes it but is younger than minimumReleaseAge; 7.5.21 predates the flaw. Remove once tar 8 is allowed.
+  tar: 7.5.21
