@@ -11,6 +11,8 @@ export function inMemoryModerationQueue() {
   const audit: Parameters<ModerationQueueRepository['writeAudit']>[0][] = []
   const sanctions: (Parameters<ModerationQueueRepository['recordSanction']>[0] & { liftedBy?: string })[] = []
   const suspended = new Map<string, Date>()
+  const identities = new Map<string, { email: string | null; oauth: { provider: string; subject: string }[] }>()
+  const bannedRows: Parameters<ModerationQueueRepository['recordBannedIdentity']>[0][] = []
   const links: { userId: string; platform: SocialPlatform; handle: string }[] = []
   const find = (type: ReportTarget, id: string) => targets.find((t) => t.targetType === type && t.targetId === id)
 
@@ -69,6 +71,21 @@ export function inMemoryModerationQueue() {
     },
     async recordSanction(sanction) {
       sanctions.push(sanction)
+      return `sanction-${sanctions.length}`
+    },
+    async accountIdentities(userId) {
+      return identities.get(userId) ?? { email: null, oauth: [] }
+    },
+    async banAccount(userId) {
+      find('profile', userId)!.status = 'banned'
+    },
+    async recordBannedIdentity(row) {
+      bannedRows.push(row)
+    },
+    async liftBan(userId, _at, by) {
+      find('profile', userId)!.status = 'active'
+      for (const s of sanctions) if (s.userId === userId && s.type === 'ban') s.liftedBy = by
+      bannedRows.splice(0, bannedRows.length)
     },
     async suspendAccount(userId, until) {
       find('profile', userId)!.status = 'suspended'
@@ -83,5 +100,5 @@ export function inMemoryModerationQueue() {
       audit.push(entry)
     },
   }
-  return { repo, targets, reports, audit, links, sanctions, suspended }
+  return { repo, targets, reports, audit, links, sanctions, suspended, identities, bannedRows }
 }

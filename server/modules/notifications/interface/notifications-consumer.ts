@@ -37,6 +37,7 @@ const Event = z.discriminatedUnion('type', [
       'warned',
       'suspended',
       'suspension_lifted',
+      'ban_lifted',
     ]),
     until: z.iso.datetime().optional(), // end of a suspension (T-52a)
     platform: z.enum(SOCIAL_PLATFORMS).optional(), // the social link removed (T-51d)

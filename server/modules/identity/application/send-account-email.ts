@@ -11,6 +11,7 @@ export type AccountEmail = {
     | 'account_exists'
     | 'signin_locked'
     | 'mfa_locked'
+    | 'account_banned'
     | 'email_change'
     | 'email_change_alert'
   userId: string
@@ -18,6 +19,8 @@ export type AccountEmail = {
   newEmail?: string
   /** `mfa_locked` only: the staff member whose TOTP is blocked, told to the admins (08-securite.md § 8). */
   lockedUsername?: string
+  /** `account_banned` only: the reason of the ban (US-53.1). */
+  reason?: string
 }
 
 // Templates that carry a single-use link: token type, validity and page that reads it from the fragment
@@ -27,7 +30,14 @@ const LINKS = {
   email_change: { type: 'email_change', ttlMs: VERIFY_TTL_MS, page: '/confirm-email' },
 } as const
 
-type Texts = { subject: string; text: (username: string, link: string, lockedUsername?: string) => string }
+/** The page an email without a single-use link points to; the sign-in for the others. */
+const PAGES: Partial<Record<AccountEmail['template'], string>> = {
+  password_changed: '/reset',
+  mfa_locked: '/admin',
+  account_banned: '/terms',
+}
+
+type Texts = { subject: string; text: (username: string, link: string, detail?: string) => string }
 
 // Bilingual templates (03-architecture.md § Emails transactionnels): plain text, no user HTML
 const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
@@ -71,6 +81,18 @@ const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
       text: (name, link, staff) =>
         `Hello ${name},\n\nThe two-factor authentication of the staff account ${staff} is blocked for 15 minutes ` +
         `after 5 wrong codes.\n\nIf they did not do it, their account may be under attack. Staff administration:\n${link}`,
+    },
+    account_banned: {
+      subject: 'Your Legendary Shots account is banned',
+      text: (name, link, reason) =>
+        `Hello ${name},
+
+Your account was banned by the administration: you can no longer sign in, and your ` +
+        `captures and comments are no longer shown. Reason: ${reason}
+
+You can appeal by email within 6 months; ` +
+        `the address is in the Terms:
+${link}`,
     },
     email_change: {
       subject: 'Confirm your new email',
@@ -131,6 +153,18 @@ const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
         `après 5 codes erronés.\n\nSi cette personne n'en est pas à l'origine, son compte est peut-être attaqué. ` +
         `Administration du staff :\n${link}`,
     },
+    account_banned: {
+      subject: 'Votre compte Legendary Shots est banni',
+      text: (name, link, reason) =>
+        `Bonjour ${name},
+
+Votre compte a été banni par l'administration : vous ne pouvez plus vous connecter, ` +
+        `et vos captures et commentaires ne sont plus affichés. Motif : ${reason}
+
+Vous pouvez faire appel par ` +
+        `email sous 6 mois ; l'adresse figure dans les Conditions :
+${link}`,
+    },
     email_change: {
       subject: 'Confirmez votre nouvelle adresse email',
       text: (name, link) =>
@@ -154,12 +188,12 @@ const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
  */
 export const sendAccountEmail =
   (deps: { repo: IdentityRepository; mailer: Mailer; clock: Clock; ids: IdGenerator; siteUrl: string }) =>
-  async ({ template, userId, newEmail, lockedUsername }: AccountEmail): Promise<void> => {
+  async ({ template, userId, newEmail, lockedUsername, reason }: AccountEmail): Promise<void> => {
     const recipient = await deps.repo.findRecipient(userId)
     const to = template === 'email_change' ? newEmail : recipient?.email
     if (!recipient || !to) return // account deleted in the meantime, or without email (Battle.net, Q55)
     const base = `${deps.siteUrl}${recipient.locale === 'fr' ? '/fr' : ''}`
-    let link = `${base}${template === 'password_changed' ? '/reset' : template === 'mfa_locked' ? '/admin' : '/signin'}`
+    let link = `${base}${PAGES[template] ?? '/signin'}`
     if (template in LINKS) {
       const { type, ttlMs, page } = LINKS[template as keyof typeof LINKS]
       const token = newToken()
@@ -174,5 +208,9 @@ export const sendAccountEmail =
       link = `${base}${page}#${token}` // fragment: the token never reaches a server log
     }
     const texts = TEMPLATES[recipient.locale][template]
-    await deps.mailer.send({ to, subject: texts.subject, text: texts.text(recipient.username, link, lockedUsername) })
+    await deps.mailer.send({
+      to,
+      subject: texts.subject,
+      text: texts.text(recipient.username, link, lockedUsername ?? reason),
+    })
   }

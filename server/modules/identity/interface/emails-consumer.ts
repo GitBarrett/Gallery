@@ -17,12 +17,14 @@ const AccountEmail = z.strictObject({
     'account_exists',
     'signin_locked',
     'mfa_locked',
+    'account_banned',
     'email_change',
     'email_change_alert',
   ]),
   userId: z.uuid(),
   newEmail: z.email().max(254).optional(),
   lockedUsername: z.string().max(64).optional(),
+  reason: z.string().max(500).optional(),
 })
 
 /** Consumer of the `emails` queue: one email per event, even when Queues delivers it twice. */

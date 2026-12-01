@@ -519,7 +519,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Avertissement et suspension de 1 à 90 jours avec motif depuis la file (profil signalé), historisés (`sanctions`, `audit_log`) et notifiés ; un compte suspendu ne publie, ne like, ne commente ni ne participe plus jusqu'à la fin, levée automatique à l'échéance ; levée anticipée par un modérateur.
   Stories : US-53.1, US-53.2. Tests : U, I (matrice avec rôle suspendu), C, E.
 
-- [ ] **T-52b Sanctions : bannissement** (dép. T-52a)
+- [x] **T-52b Sanctions : bannissement** (dép. T-52a)
   Bannissement et levée par un admin réauthentifié, sessions révoquées, captures masquées, notification par email ; `banned_identities` (1 an) contre la réinscription par email ou OAuth, refus neutre journalisé.
   Stories : US-53.1, US-53.3, US-53.4, US-53.5. Tests : U, I, E.
 

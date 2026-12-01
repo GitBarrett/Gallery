@@ -31,6 +31,7 @@ function setup({ identity = { subject: 'g-1', email: 'ash@example.com' } as OAut
       ids: { next: () => `id-${++n}` },
       clock,
       inviteOnly: async () => inviteOnly,
+      fingerprint: async (value) => `fp:${value}`,
     })
   return { ...fake, provider, callback, complete }
 }
@@ -204,5 +205,13 @@ describe('completeOAuthSignup', () => {
     })
     expect((await complete(true)({ ...signupCmd, inviteToken: 'tok' })).ok).toBe(true)
     expect(invites[0]?.usedAt).toEqual(clock.now())
+  })
+
+  it('US-53.5 refuses an OAuth identity of a banned account like a failed sign-in, journaled', async () => {
+    const { complete, banned, auditLogs, users } = await setup()
+    banned.push({ fingerprints: ['fp:oauth:google:g-1'], expiresAt: new Date('2027-12-01T00:00:00Z') })
+    expect(await complete()(signupCmd)).toEqual({ ok: false, error: { kind: 'oauth_failed' } })
+    expect(users).toEqual([])
+    expect(auditLogs).toMatchObject([{ action: 'signup.refused_banned', targetId: 'fp:oauth:google:g-1' }])
   })
 })

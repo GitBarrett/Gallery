@@ -12,10 +12,12 @@ import {
   SUSPENSION_DAYS,
   type Sanction,
 } from '~~/shared/domain/moderation'
+import ReauthDialog from '~/features/auth/ReauthDialog.vue'
 import { api, ApiError, errorMessageKey } from '~/services/api'
 import { SOCIAL_NAMES } from '~/features/profile/social-names'
 import type { SocialPlatform } from '~~/shared/domain/social-links'
 
+defineProps<{ admin: boolean }>()
 const { t } = useI18n()
 const localePath = useLocalePath()
 
@@ -26,7 +28,7 @@ const forms = reactive<
   Record<
     string,
     {
-      decision?: Decision | `link:${SocialPlatform}` | Sanction | 'lift'
+      decision?: Decision | `link:${SocialPlatform}` | Sanction | 'lift' | 'ban'
       days?: number
       rule?: ModerationRule
       reason: string
@@ -53,10 +55,11 @@ function messageOf(thrown: unknown) {
 }
 
 /** A warning, a suspension or its lift (US-53.1): the profile leaves the queue, its reports closed. */
-async function sanction(item: QueueItem, decision: Sanction | 'lift') {
+async function sanction(item: QueueItem, decision: Sanction | 'lift' | 'ban') {
   const form = forms[item.targetId]!
   const reason = form.reason.trim()
-  if (decision === 'lift') await api.moderationLift({ userId: item.targetId, reason })
+  if (decision === 'ban') await api.moderationBan({ userId: item.targetId, rule: form.rule!, reason })
+  else if (decision === 'lift') await api.moderationLift({ userId: item.targetId, reason })
   else if (decision === 'warning')
     await api.moderationSanction({ type: decision, userId: item.targetId, rule: form.rule!, reason })
   else
@@ -84,8 +87,8 @@ async function decide(item: QueueItem) {
   form.sending = true
   try {
     if (form.decision?.startsWith('link:')) return await removeLink(item, form.decision.slice(5) as SocialPlatform)
-    if (form.decision === 'warning' || form.decision === 'suspension' || form.decision === 'lift')
-      return await sanction(item, form.decision)
+    if (['warning', 'suspension', 'lift', 'ban'].includes(form.decision ?? ''))
+      return await sanction(item, form.decision as Sanction | 'lift' | 'ban')
     await api.moderationDecide({
       targetType: item.targetType,
       targetId: item.targetId,
@@ -96,10 +99,22 @@ async function decide(item: QueueItem) {
     items.value = items.value?.filter((i) => i.targetId !== item.targetId)
     done.value = t('moderation.done', { decision: t(`moderation.decisions.${form.decision}`) })
   } catch (thrown) {
-    error.value = messageOf(thrown)
+    // US-53.4: a ban asks for a reauthentication within 5 min, then runs again
+    if (thrown instanceof ApiError && thrown.details?.reason === 'reauth_required') {
+      pending = item
+      reauthOpen.value = true
+    } else error.value = messageOf(thrown)
   } finally {
     form.sending = false
   }
+}
+
+const reauthOpen = ref(false)
+let pending: QueueItem | undefined
+async function reauthenticated() {
+  const item = pending
+  pending = undefined
+  if (item) await decide(item)
 }
 </script>
 
@@ -165,6 +180,10 @@ async function decide(item: QueueItem) {
                   <input v-model="forms[item.targetId]!.decision" type="radio" :value="type" required />
                   {{ t(`moderation.sanctions.${type}`) }}
                 </label>
+                <label v-if="admin" class="choice">
+                  <input v-model="forms[item.targetId]!.decision" type="radio" value="ban" required />
+                  {{ t('moderation.sanctions.ban') }}
+                </label>
                 <label v-if="item.status === 'suspended'" class="choice">
                   <input v-model="forms[item.targetId]!.decision" type="radio" value="lift" required />
                   {{ t('moderation.sanctions.lift') }}
@@ -215,6 +234,7 @@ async function decide(item: QueueItem) {
         </article>
       </li>
     </ol>
+    <ReauthDialog v-model:open="reauthOpen" @done="reauthenticated" />
   </section>
 </template>
 

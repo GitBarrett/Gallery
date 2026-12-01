@@ -105,19 +105,32 @@ export interface ModerationQueueRepository {
   publishedCount(userId: string): Promise<number>
   /** Deletes a social link of an account (US-82.6); its handle, or null when there was none. */
   removeSocialLink(userId: string, platform: SocialPlatform): Promise<string | null>
-  /** A sanction in the history of the account (US-53.1). */
+  /** A sanction in the history of the account (US-53.1); its id. */
   recordSanction(sanction: {
     userId: string
-    type: 'warning' | 'suspension'
+    type: 'warning' | 'suspension' | 'ban'
     endsAt: Date | null
     reason: string
     rule: string
     moderatorId: string
-  }): Promise<void>
+  }): Promise<string>
   /** The account suspended until `until` (US-53.2). */
   suspendAccount(userId: string, until: Date): Promise<void>
   /** The account active again, its running suspension marked lifted by `by` (US-53.1). */
   liftSuspension(userId: string, at: Date, by: string): Promise<void>
+  /** The email and OAuth identities of an account, to fingerprint at its ban (US-53.5). */
+  accountIdentities(userId: string): Promise<{ email: string | null; oauth: { provider: string; subject: string }[] }>
+  /** Banned (US-53.3): the account ended, its sessions revoked; its captures leave every list by its status. */
+  banAccount(userId: string, at: Date): Promise<void>
+  /** The fingerprints a ban keeps for a year against signing up again (US-53.5). */
+  recordBannedIdentity(row: {
+    emailHmac: string | null
+    oauthSubjectHmacs: string[]
+    reasonRef: string
+    expiresAt: Date
+  }): Promise<void>
+  /** The ban lifted (US-53.4): the account active again, its fingerprints removed, the sanction marked lifted. */
+  liftBan(userId: string, at: Date, by: string): Promise<void>
   /** Insert-only row of the audit_log (US-58.1). */
   writeAudit(entry: {
     actorId: string

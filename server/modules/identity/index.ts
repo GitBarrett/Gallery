@@ -2,6 +2,7 @@
 export type {
   Actor,
   AuditEntry,
+  Fingerprint,
   BetaInvite,
   BreachChecker,
   EmailMessage,
@@ -37,6 +38,8 @@ export { challengeMfa, mfaStatus, startMfaSetup, verifyMfa, type MfaStatus } fro
 export { reauth } from './application/reauth'
 export { resetUserMfa, searchUsers, setUserRole } from './application/roles'
 export { aesGcmSecretBox } from './infrastructure/aes-gcm-secret-box'
+export { hmacFingerprint } from './infrastructure/hmac-fingerprint'
+export { emailIdentity, oauthIdentity } from './application/ports'
 export { getSocialLinks, setSocialLinks } from './application/social-links'
 export { confirmEmailChange, getAccount, requestEmailChange } from './application/email-change'
 export { unlinkOAuth } from './application/linked-accounts'
@@ -55,6 +58,7 @@ export {
 export { argon2idHasher } from './infrastructure/argon2id-hasher'
 export {
   drizzleIdentityRepository,
+  purgeExpiredBans,
   purgeExpiredRedirects,
   liftEndedSuspensions,
   purgeExpiredTokens,

@@ -3,6 +3,7 @@ import type { Db, Transaction } from '../../../db/client'
 import type { Clock } from '../../../platform/clock'
 import {
   auditLog,
+  bannedIdentities,
   betaInvites,
   emailTokens,
   mfaRecoveryCodes,
@@ -143,6 +144,24 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
       .update(sessions)
       .set({ revokedAt: at })
       .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+  },
+  async isBannedIdentity(fingerprints, at) {
+    if (!fingerprints.length) return false
+    const [row] = await db
+      .select({ id: bannedIdentities.id })
+      .from(bannedIdentities)
+      .where(
+        and(
+          gt(bannedIdentities.expiresAt, at),
+          or(
+            inArray(bannedIdentities.emailHmac, fingerprints),
+            // raw array: the client refuses a JS array as a parameter; HMACs are hex, anything else is stripped
+            sql`${bannedIdentities.oauthSubjectHmacs} && ${sql.raw(`ARRAY[${fingerprints.map((f) => `'${f.replace(/[^0-9a-f]/g, '')}'`).join(',')}]::text[]`)}`,
+          ),
+        ),
+      )
+      .limit(1)
+    return Boolean(row)
   },
   async writeAudit(entry) {
     await db.insert(auditLog).values(entry)
@@ -432,4 +451,9 @@ export async function liftEndedSuspensions(db: Db, clock: Clock): Promise<void> 
     .update(users)
     .set({ status: 'active', suspendedUntil: null })
     .where(and(eq(users.status, 'suspended'), lt(users.suspendedUntil, clock.now())))
+}
+
+/** Daily cron (03 § Crons): the fingerprints of banned accounts past their year (US-53.5). Idempotent. */
+export async function purgeExpiredBans(db: Db, clock: Clock): Promise<void> {
+  await db.delete(bannedIdentities).where(lt(bannedIdentities.expiresAt, clock.now()))
 }

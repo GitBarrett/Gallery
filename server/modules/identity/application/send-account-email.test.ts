@@ -117,4 +117,12 @@ describe('sendAccountEmail', () => {
     expect(sent[0]!.text).toContain('staff account Mod_Legendary')
     expect(sent[0]!.text).toContain('https://legendaryshots.gg/admin')
   })
+
+  it('US-53.3 tells a banned member by email, with the reason and the Terms for the appeal', async () => {
+    const { send, sent } = await setup('fr')
+    await send({ template: 'account_banned', userId: 'ash', reason: 'Insultes répétées.' })
+    expect(sent[0]).toMatchObject({ to: 'ash@example.com', subject: 'Votre compte Legendary Shots est banni' })
+    expect(sent[0]!.text).toContain('Motif : Insultes répétées.')
+    expect(sent[0]!.text).toContain('https://legendaryshots.gg/fr/terms')
+  })
 })

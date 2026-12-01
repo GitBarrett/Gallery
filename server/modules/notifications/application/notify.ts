@@ -24,6 +24,7 @@ export type NotificationEvent = { userId: string } & (
         | 'warned'
         | 'suspended'
         | 'suspension_lifted'
+        | 'ban_lifted'
       /** End of a suspension (T-52a). */
       until?: string
       /** The social link removed by a moderator (T-51d). */

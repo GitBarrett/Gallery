@@ -15,7 +15,7 @@ else if (me.value.role === 'user') await navigateTo(localePath('/'))
 
 <template>
   <div v-if="me && me.role !== 'user'" class="page">
-    <ModerationQueue />
+    <ModerationQueue :admin="me.role === 'admin'" />
     <UndoDecision />
   </div>
 </template>

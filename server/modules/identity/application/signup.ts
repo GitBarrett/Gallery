@@ -3,9 +3,17 @@ import { err, ok } from '../../../../shared/domain/result'
 import type { Clock } from '../../../platform/clock'
 import type { IdGenerator } from '../../../platform/ids'
 import type { RateLimiter, RateLimitRule } from '../../../platform/rate-limiter'
-import type { UnitOfWork } from '../../../platform/unit-of-work'
+import type { DomainEvent, UnitOfWork } from '../../../platform/unit-of-work'
 import { hashToken, invalid, type IdentityResult } from './email-tokens'
-import type { BreachChecker, HumanVerifier, IdentityRepository, Locale, PasswordHasher } from './ports'
+import {
+  emailIdentity,
+  type BreachChecker,
+  type Fingerprint,
+  type HumanVerifier,
+  type IdentityRepository,
+  type Locale,
+  type PasswordHasher,
+} from './ports'
 
 /** Date of docs/legal/terms.md. shortcut: constant until the versioned Terms of T-70 (site_settings.legal) */
 export const TERMS_VERSION = '2026-11-22'
@@ -20,6 +28,39 @@ export interface SignupCommand {
   ip: string | undefined
   /** Token of the invitation link, required while `features.inviteOnly` is on (US-56.4). */
   inviteToken?: string
+}
+
+/** The journal of a refused sign-up keeps the fingerprint only (no email in clear, 08-securite.md § 7). */
+export const bannedSignup = (fingerprint: string) => ({
+  actorId: null,
+  action: 'signup.refused_banned',
+  targetType: 'identity',
+  targetId: fingerprint,
+  before: null,
+  after: null,
+})
+
+/** Whether one of these fingerprints is banned; the refusal is journaled with the first one only. */
+export async function refusedAsBanned(repo: IdentityRepository, fingerprints: string[], now: Date) {
+  if (!(await repo.isBannedIdentity(fingerprints, now))) return false
+  await repo.writeAudit(bannedSignup(fingerprints[0]!))
+  return true
+}
+
+/**
+ * A used email: its owner is told by email; the email of a banned account (US-53.5, 1 year): journaled. Both are
+ * answered like a new sign-up.
+ */
+async function answeredNeutrally(
+  repo: IdentityRepository,
+  publish: (event: DomainEvent) => void,
+  email: string,
+  emailHmac: string,
+  now: Date,
+) {
+  const existing = await repo.findUserIdByEmail(email)
+  if (existing) publish({ topic: 'emails', payload: { template: 'account_exists', userId: existing } })
+  return Boolean(existing) || refusedAsBanned(repo, [emailHmac], now)
 }
 
 const inviteRequired = err({ kind: 'invite_required' } as const)
@@ -43,6 +84,7 @@ export const signup =
     ids: IdGenerator
     clock: Clock
     inviteOnly: () => Promise<boolean>
+    fingerprint: Fingerprint
   }) =>
   async (cmd: SignupCommand): Promise<IdentityResult> => {
     const human = await deps.human.verify(cmd.turnstileToken, cmd.ip, 'signup')
@@ -57,17 +99,14 @@ export const signup =
     if (!password.ok) return err(invalid('password', password.error))
     if (await deps.breaches.isBreached(cmd.password)) return err(invalid('password', 'breached'))
     const passwordHash = await deps.hasher.hash(cmd.password) // even for a used email: same response time
+    const emailHmac = await deps.fingerprint(emailIdentity(cmd.email))
 
     const run = deps.uow.run(async (repo, publish): Promise<IdentityResult> => {
       if (await repo.usernameTaken(username.value)) return err({ kind: 'taken', field: 'username' })
       const now = deps.clock.now()
       const inviteId = inviteHash === null ? null : await repo.findUsableInvite(inviteHash, now)
       if (inviteHash !== null && !inviteId) return inviteRequired
-      const existing = await repo.findUserIdByEmail(cmd.email)
-      if (existing) {
-        publish({ topic: 'emails', payload: { template: 'account_exists', userId: existing } })
-        return ok(undefined)
-      }
+      if (await answeredNeutrally(repo, publish, cmd.email, emailHmac, now)) return ok(undefined)
       const id = deps.ids.next()
       const created = await repo.createUser({
         id,

@@ -6,9 +6,17 @@ import type { Logger } from '../../../platform/logger'
 import type { RateLimiter } from '../../../platform/rate-limiter'
 import type { UnitOfWork } from '../../../platform/unit-of-work'
 import { base64url, hashToken, invalid, newToken, type IdentityError } from './email-tokens'
-import type { IdentityRepository, Locale, OAuthProvider, OAuthProviderName } from './ports'
+import {
+  emailIdentity,
+  oauthIdentity,
+  type Fingerprint,
+  type IdentityRepository,
+  type Locale,
+  type OAuthProvider,
+  type OAuthProviderName,
+} from './ports'
 import { isEnded, startSession } from './sessions'
-import { SIGNUP_PER_IP, TERMS_VERSION } from './signup'
+import { refusedAsBanned, SIGNUP_PER_IP, TERMS_VERSION } from './signup'
 
 /**
  * Identity back from the provider with no linked account: it waits, in a sealed cookie, for the username step
@@ -118,6 +126,7 @@ export const completeOAuthSignup =
     ids: IdGenerator
     clock: Clock
     inviteOnly: () => Promise<boolean>
+    fingerprint: Fingerprint
   }) =>
   async (cmd: CompleteOAuthCommand): Promise<Result<{ sessionId: string }, IdentityError>> => {
     const limit = await deps.limiter.consume(SIGNUP_PER_IP, cmd.ip ?? 'unknown')
@@ -126,11 +135,17 @@ export const completeOAuthSignup =
     const username = validateUsername(cmd.username)
     if (!username.ok) return err(invalid('username', username.error))
     const { pending } = cmd
+    const fingerprints = await Promise.all([
+      deps.fingerprint(oauthIdentity(pending.provider, pending.subject)),
+      ...(pending.email ? [deps.fingerprint(emailIdentity(pending.email))] : []),
+    ])
 
     const run = deps.uow.run(async (repo): Promise<Result<{ sessionId: string }, IdentityError>> => {
       const now = deps.clock.now()
       const checked = await refusalOf(repo, pending, username.value, inviteHash, now)
       if ('kind' in checked) return err(checked)
+      // US-53.5: an identity of a banned account, refused like any failed sign-in with the provider, journaled
+      if (await refusedAsBanned(repo, fingerprints, now)) return err({ kind: 'oauth_failed' })
       const id = deps.ids.next()
       const created = await repo.createUser({
         id,
