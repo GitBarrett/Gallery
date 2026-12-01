@@ -47,6 +47,15 @@ jobs:
       - name: Architecture (dependency-cruiser)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm arch
+      # Each integration file starts its own server, one connection per request: the default 100 ran out
+      # (« too many clients already », then 30 s timeouts). Services take no command, hence ALTER SYSTEM.
+      - name: Postgres accepts the parallel test servers
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          id=$(docker ps -qf ancestor=postgres:18)
+          docker exec "$id" psql -U postgres -c "ALTER SYSTEM SET max_connections = 400"
+          docker restart "$id"
+          until docker exec "$id" pg_isready -U postgres; do sleep 1; done
       - name: Unit, component and integration tests with coverage thresholds
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:coverage
