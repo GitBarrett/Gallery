@@ -1,17 +1,23 @@
-// moderation module (03-architecture.md § Modules): automatic moderation (T-24), reports (T-50); the queue, decisions
-// and sanctions arrive with their tasks.
+// moderation module (03-architecture.md § Modules): automatic moderation (T-24), reports (T-50), queue and decisions
+// (T-51a); undo, sanctions and the screens arrive with their tasks.
 export { decide, type ModerationOutcome, type ModerationThresholds } from './domain/decision'
 export type {
   AutoDecision,
   ModerationDecisionsRepository,
   ModerationProvider,
+  CaptureImages,
+  ModerationQueueRepository,
   ModerationScores,
+  QueueItem,
+  QueueReport,
   NewReport,
   ReportsRepository,
 } from './application/ports'
 export { moderateCapture, PROVIDER_ATTEMPTS } from './application/moderate-capture'
 export { reportContent, REPORTS_PER_DAY, type ModerationError } from './application/reports'
+export { decideModeration, listModerationQueue, QUEUE_SIZE } from './application/queue'
 export { drizzleModerationDecisions } from './infrastructure/drizzle-moderation-decisions'
+export { drizzleModerationQueue } from './infrastructure/drizzle-moderation-queue'
 export { drizzleReportsRepository } from './infrastructure/drizzle-reports-repository'
 export { fakeModerationProvider } from './infrastructure/fake-moderation-provider'
 export { sightengineProvider } from './infrastructure/sightengine-provider'

@@ -29,6 +29,13 @@ const BODIES: Record<string, unknown> = {
   'POST /api/auth/mfa/verify': { code: '000000' },
   'POST /api/auth/mfa/challenge': { code: '000000' },
   'PATCH /api/admin/users/[id]/role': { role: 'user' },
+  'POST /api/admin/moderation/decisions': {
+    targetType: 'profile',
+    targetId: crypto.randomUUID(),
+    decision: 'dismissed',
+    reason: 'Nothing against the rules.',
+    rule: 'other',
+  },
 }
 const PARAMS: Record<string, string> = { id: '0'.repeat(64), provider: 'google', name: 'Ash', username: 'Ash' }
 const QUERIES: Record<string, string> = { 'GET /api/admin/users': '?q=Ash' }

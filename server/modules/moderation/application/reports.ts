@@ -5,18 +5,23 @@ import type { RateLimiter, RateLimitRule } from '../../../platform/rate-limiter'
 import type { UnitOfWork } from '../../../platform/unit-of-work'
 import { notSanctioned, requireVerified, type Actor, type PolicyDenial } from '../../identity'
 import { isEligibleReporter } from '../domain/reports'
-import type { ReportsRepository } from './ports'
+import type { CaptureImages, ReportsRepository } from './ports'
 
 // 08-securite.md § 8: 20 reports per 24 hours per account.
 export const REPORTS_PER_DAY: RateLimitRule = { name: 'reports', limit: 20, windowSeconds: 86_400 }
 
-export type ModerationError = PolicyDenial | { kind: 'rate_limited'; retryAfterSeconds: number }
+export type ModerationError =
+  | PolicyDenial
+  | { kind: 'rate_limited'; retryAfterSeconds: number }
+  | { kind: 'invalid'; field: string; reason: string }
+  | { kind: 'conflict'; reason: string }
 
 type Deps = {
   uow: UnitOfWork<ReportsRepository>
   limiter: RateLimiter
   clock: Clock
   reportsToHide: () => Promise<number>
+  images: Pick<CaptureImages, 'hide'>
 }
 
 /**
@@ -43,7 +48,7 @@ export const reportContent =
 
     const threshold = await deps.reportsToHide()
     const now = deps.clock.now()
-    return deps.uow.run(async (repo) => {
+    const result = await deps.uow.run<Result<{ recorded: boolean; hidden: boolean }, ModerationError>>(async (repo) => {
       const target = await repo.findTarget(cmd.targetType, cmd.targetId)
       if (!target) return err({ kind: 'not_found' })
       if (target.ownerId === cmd.actor.id) return err({ kind: 'forbidden', reason: 'owner' })
@@ -64,4 +69,7 @@ export const reportContent =
       if (shouldHide) await repo.hideTarget(cmd.targetType, cmd.targetId)
       return ok({ recorded: true, hidden: shouldHide })
     })
+    // After the commit: a hidden capture's images leave the edge cache and go to trash/ (03 § Pipeline image 6)
+    if (result.ok && result.value.hidden && cmd.targetType === 'photo') await deps.images.hide(cmd.targetId)
+    return result
   }

@@ -1,7 +1,7 @@
 import { err, ok, type Result } from '../../../../shared/domain/result'
 import { requireOwner, requireRole, type Actor } from '../../identity'
-import { variantKey, type CachePurger, type MediaRepository, type ObjectStorage } from './ports'
-import { moveToTrash, trashKey } from './trash'
+import { originalKey, variantKey, type CachePurger, type MediaRepository, type ObjectStorage } from './ports'
+import { moveToTrash, restoreFromTrash, trashKey } from './trash'
 
 /** The only served sizes (03 § Pipeline image 6, ADR-012): the stored WebP widths and the og:image JPEG. */
 export const IMAGE_SIZES: Record<string, string> = {
@@ -59,4 +59,20 @@ export const removeImages =
   async (photoId: string): Promise<void> => {
     for (const name of new Set(Object.values(IMAGE_SIZES))) await moveToTrash(deps.storage, variantKey(photoId, name))
     await deps.purger.purge(Object.keys(IMAGE_SIZES).map((size) => `${deps.siteUrl}/img/${photoId}/${size}`))
+  }
+
+/** Images of a hidden capture published again by a moderator (T-51a): its variants come back from `trash/`. */
+export const restoreImages =
+  (deps: { storage: ObjectStorage }) =>
+  async (photoId: string): Promise<void> => {
+    for (const name of new Set(Object.values(IMAGE_SIZES)))
+      await restoreFromTrash(deps.storage, variantKey(photoId, name))
+  }
+
+/** A capture removed by a moderator (T-51a): its cleaned original goes to `trash/` with its variants. */
+export const trashCapture =
+  (deps: { storage: ObjectStorage; purger: CachePurger; siteUrl: string }) =>
+  async (photoId: string): Promise<void> => {
+    await moveToTrash(deps.storage, originalKey(photoId))
+    await removeImages(deps)(photoId)
   }

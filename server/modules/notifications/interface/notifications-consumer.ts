@@ -1,3 +1,4 @@
+import { DECISION_REASON, MODERATION_RULES } from '../../../../shared/domain/moderation'
 import { z } from 'zod'
 import { QUALITIES } from '../../../../shared/domain/quality'
 import type { Db } from '../../../db/client'
@@ -24,7 +25,11 @@ const Event = z.discriminatedUnion('type', [
     ...recipient,
     type: z.literal('moderation'),
     photoId: z.uuid().optional(), // absent: the avatar (US-07.6)
-    outcome: z.enum(['published', 'pending_review', 'rejected', 'failed']),
+    commentId: z.uuid().optional(), // a decision on a comment of the capture (T-51a)
+    outcome: z.enum(['published', 'pending_review', 'rejected', 'failed', 'hidden']),
+    reason: z.string().max(DECISION_REASON.max).optional(),
+    rule: z.enum(MODERATION_RULES).optional(),
+    automated: z.boolean().optional(),
   }),
   z.strictObject({ ...recipient, type: z.literal('quality'), photoId: z.uuid(), quality: z.enum(QUALITIES) }),
   z.strictObject({

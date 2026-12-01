@@ -1,0 +1,164 @@
+import { and, asc, count, eq, inArray, isNull, or, sql } from 'drizzle-orm'
+import type { ReportReason, ReportTarget } from '../../../../shared/domain/reports'
+import type { Db, Transaction } from '../../../db/client'
+import { auditLog, comments, moderationDecisions, photos, reports, users } from '../../../db/schema'
+import type { ModerationQueueRepository, QueueItem, QueueReport } from '../application/ports'
+import { setCommentStatus } from './comment-status'
+
+const key = (targetType: string, targetId: string) => `${targetType}:${targetId}`
+
+export const drizzleModerationQueue = (db: Db | Transaction): ModerationQueueRepository => ({
+  async listQueue(limit) {
+    const open = await db
+      .select({
+        targetType: reports.targetType,
+        targetId: reports.targetId,
+        reason: reports.reason,
+        comment: reports.comment,
+        eligible: reports.eligible,
+        createdAt: reports.createdAt,
+      })
+      .from(reports)
+      .where(isNull(reports.resolvedAt))
+      .orderBy(asc(reports.createdAt))
+      .limit(limit * 5) // shortcut: the 500 oldest open reports; a paginated queue when the moderators fall behind
+    const reportsOf = new Map<string, QueueReport[]>()
+    for (const r of open) {
+      const list = reportsOf.get(key(r.targetType, r.targetId)) ?? []
+      list.push({ reason: r.reason as ReportReason, comment: r.comment, eligible: r.eligible, createdAt: r.createdAt })
+      reportsOf.set(key(r.targetType, r.targetId), list)
+    }
+    const reported = (type: ReportTarget) => open.filter((r) => r.targetType === type).map((r) => r.targetId)
+
+    const photoRows = await db
+      .select({
+        id: photos.id,
+        title: photos.title,
+        status: photos.status,
+        authorId: photos.userId,
+        author: users.username,
+        createdAt: photos.createdAt,
+      })
+      .from(photos)
+      .innerJoin(users, eq(users.id, photos.userId))
+      .where(or(eq(photos.status, 'pending_review'), inArray(photos.id, reported('photo'))))
+      .orderBy(asc(photos.createdAt))
+      .limit(limit)
+    const commentRows = await db
+      .select({
+        id: comments.id,
+        body: comments.body,
+        photoId: comments.photoId,
+        status: comments.status,
+        authorId: comments.userId,
+        author: users.username,
+        createdAt: comments.createdAt,
+      })
+      .from(comments)
+      .innerJoin(users, eq(users.id, comments.userId))
+      .where(inArray(comments.id, reported('comment')))
+      .orderBy(asc(comments.createdAt))
+      .limit(limit)
+    const profileIds = reported('profile')
+    const profileRows = profileIds.length
+      ? await db
+          .select({ id: users.id, author: users.username, status: users.status, createdAt: users.createdAt })
+          .from(users)
+          .where(inArray(users.id, profileIds))
+      : []
+    const photoIds = photoRows.map((p) => p.id)
+    const autos = photoIds.length
+      ? await db
+          .select({ targetId: moderationDecisions.targetId, scores: moderationDecisions.scores })
+          .from(moderationDecisions)
+          .where(
+            and(
+              eq(moderationDecisions.targetType, 'photo'),
+              eq(moderationDecisions.source, 'auto'),
+              inArray(moderationDecisions.targetId, photoIds),
+            ),
+          )
+      : []
+    const scoresOf = new Map(autos.map((a) => [a.targetId, a.scores as Record<string, unknown> | null]))
+
+    const item = (
+      targetType: ReportTarget,
+      row: { id: string; status: string; authorId: string; author: string; createdAt: Date },
+      photoId: string | null,
+      text: string | null,
+    ): QueueItem => {
+      const list = reportsOf.get(key(targetType, row.id)) ?? []
+      return {
+        targetType,
+        targetId: row.id,
+        status: row.status,
+        authorId: row.authorId,
+        authorUsername: row.author,
+        photoId,
+        text,
+        since: list[0]?.createdAt ?? row.createdAt,
+        scores: targetType === 'photo' ? (scoresOf.get(row.id) ?? null) : null,
+        reports: list,
+      }
+    }
+    return [
+      ...photoRows.map((p) => item('photo', p, p.id, p.title)),
+      ...commentRows.map((c) => item('comment', c, c.photoId, c.body)),
+      ...profileRows.map((u) => item('profile', { ...u, authorId: u.id }, null, null)),
+    ]
+      .sort((a, b) => a.since.getTime() - b.since.getTime())
+      .slice(0, limit)
+  },
+
+  async findTarget(targetType, targetId) {
+    const [row] =
+      targetType === 'photo'
+        ? await db
+            .select({ authorId: photos.userId, status: photos.status, photoId: photos.id })
+            .from(photos)
+            .where(eq(photos.id, targetId))
+        : targetType === 'comment'
+          ? await db
+              .select({ authorId: comments.userId, status: comments.status, photoId: comments.photoId })
+              .from(comments)
+              .where(eq(comments.id, targetId))
+          : await db
+              .select({ authorId: users.id, status: users.status, photoId: sql<null>`null` })
+              .from(users)
+              .where(eq(users.id, targetId))
+    return row ?? null
+  },
+
+  async setPhotoStatus(photoId, status, at) {
+    await db
+      .update(photos)
+      .set({
+        status,
+        ...(status === 'published' ? { publishedAt: sql`coalesce(${photos.publishedAt}, ${at}::timestamptz)` } : {}),
+      })
+      .where(eq(photos.id, photoId))
+  },
+
+  async setCommentStatus(commentId, status) {
+    await setCommentStatus(db, commentId, status)
+  },
+
+  async resolveReports(targetType, targetId, at) {
+    await db
+      .update(reports)
+      .set({ resolvedAt: at })
+      .where(and(eq(reports.targetType, targetType), eq(reports.targetId, targetId), isNull(reports.resolvedAt)))
+  },
+
+  async publishedCount(userId) {
+    const [row] = await db
+      .select({ n: count() })
+      .from(photos)
+      .where(and(eq(photos.userId, userId), eq(photos.status, 'published')))
+    return row?.n ?? 0
+  },
+
+  async writeAudit(entry) {
+    await db.insert(auditLog).values(entry)
+  },
+})

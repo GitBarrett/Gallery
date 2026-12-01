@@ -1,0 +1,50 @@
+import type { ReportTarget } from '../../shared/domain/reports'
+import type { ModerationQueueRepository, QueueItem } from '../../server/modules/moderation'
+
+type Target = { targetType: ReportTarget; targetId: string; authorId: string; status: string; photoId: string | null }
+
+/** In-memory moderation queue: the targets, their open reports (`resolvedAt` null) and the audit rows. */
+export function inMemoryModerationQueue() {
+  const targets: Target[] = []
+  const reports: { targetType: ReportTarget; targetId: string; resolvedAt: Date | null }[] = []
+  const audit: Parameters<ModerationQueueRepository['writeAudit']>[0][] = []
+  const find = (type: ReportTarget, id: string) => targets.find((t) => t.targetType === type && t.targetId === id)
+
+  const repo: ModerationQueueRepository = {
+    async listQueue(limit) {
+      const open = (t: Target) =>
+        reports.some((r) => r.targetType === t.targetType && r.targetId === t.targetId && !r.resolvedAt)
+      return targets
+        .filter((t) => t.status === 'pending_review' || open(t))
+        .slice(0, limit)
+        .map((t): QueueItem => ({
+          ...t,
+          authorUsername: t.authorId,
+          text: null,
+          since: new Date(0),
+          scores: null,
+          reports: [],
+        }))
+    },
+    async findTarget(type, id) {
+      const t = find(type, id)
+      return t ? { authorId: t.authorId, status: t.status, photoId: t.photoId } : null
+    },
+    async setPhotoStatus(photoId, status) {
+      find('photo', photoId)!.status = status
+    },
+    async setCommentStatus(commentId, status) {
+      find('comment', commentId)!.status = status
+    },
+    async resolveReports(type, id, at) {
+      for (const r of reports) if (r.targetType === type && r.targetId === id && !r.resolvedAt) r.resolvedAt = at
+    },
+    async publishedCount(userId) {
+      return targets.filter((t) => t.targetType === 'photo' && t.authorId === userId && t.status === 'published').length
+    },
+    async writeAudit(entry) {
+      audit.push(entry)
+    },
+  }
+  return { repo, targets, reports, audit }
+}

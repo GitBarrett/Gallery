@@ -1,7 +1,8 @@
-import { and, eq, inArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { Db, Transaction } from '../../../db/client'
 import { comments, photos, reports, users } from '../../../db/schema'
 import type { ReportsRepository } from '../application/ports'
+import { setCommentStatus } from './comment-status'
 
 export const drizzleReportsRepository = (db: Db | Transaction): ReportsRepository => ({
   async findTarget(targetType, targetId) {
@@ -40,7 +41,14 @@ export const drizzleReportsRepository = (db: Db | Transaction): ReportsRepositor
     const [row] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(reports)
-      .where(and(eq(reports.targetType, targetType), eq(reports.targetId, targetId), eq(reports.eligible, true)))
+      .where(
+        and(
+          eq(reports.targetType, targetType),
+          eq(reports.targetId, targetId),
+          eq(reports.eligible, true),
+          isNull(reports.resolvedAt), // after a decision, only the new reports count
+        ),
+      )
     return row?.count ?? 0
   },
   async hideTarget(targetType, targetId) {
@@ -49,10 +57,6 @@ export const drizzleReportsRepository = (db: Db | Transaction): ReportsRepositor
         .update(photos)
         .set({ status: 'hidden' })
         .where(and(eq(photos.id, targetId), eq(photos.status, 'published')))
-    else if (targetType === 'comment')
-      await db
-        .update(comments)
-        .set({ status: 'hidden' })
-        .where(and(eq(comments.id, targetId), eq(comments.status, 'visible')))
+    else if (targetType === 'comment') await setCommentStatus(db, targetId, 'hidden')
   },
 })

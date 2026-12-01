@@ -39,6 +39,8 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'POST /api/auth/mfa/setup': { access: 'staff', row: '`POST /api/auth/mfa/*`' },
   'POST /api/auth/mfa/verify': { access: 'staff', row: '`POST /api/auth/mfa/*`' },
   'POST /api/auth/mfa/challenge': { access: 'staff', row: '`POST /api/auth/mfa/*`' },
+  'GET /api/admin/moderation/queue': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
+  'POST /api/admin/moderation/decisions': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
   'GET /api/admin/users': { access: 'staff_mfa', row: '`/api/admin/moderation/*`' },
   'PATCH /api/admin/users/[id]/role': { access: 'admin', row: '`/api/admin/users/{id}/role`, `/settings`, `/legal`' },
   'POST /api/admin/users/[id]/mfa-reset': {

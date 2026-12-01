@@ -29,7 +29,14 @@ export { memoryBucket, r2ObjectStorage, type R2Bucket } from './infrastructure/r
 export { orThrow } from './interface/media-http'
 export { PROCESS_ATTEMPTS, photoProcessConsumer } from './interface/photo-process-consumer'
 export type { CachePurger } from './application/ports'
-export { IMAGE_SIZES, removeImages, serveImage, type ServedImage } from './application/serve-image'
+export {
+  IMAGE_SIZES,
+  removeImages,
+  restoreImages,
+  serveImage,
+  trashCapture,
+  type ServedImage,
+} from './application/serve-image'
 export { cloudflareCachePurger } from './infrastructure/cloudflare-cache-purger'
 export type { OwnCapture } from './application/ports'
 export { getMyCapture, listMyCaptures, MY_CAPTURES_PAGE } from './application/my-captures'
