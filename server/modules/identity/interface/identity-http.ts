@@ -17,5 +17,6 @@ export function orThrow<R extends Result<unknown, IdentityError>>(result: R): Ex
     throw new AppError('UNAUTHENTICATED', 'Sign-in with the provider failed', { reason: 'oauth_failed' })
   if (error.kind === 'not_found') throw new AppError('NOT_FOUND', 'Not found')
   if (error.kind === 'taken') throw new AppError('CONFLICT', `${error.field} already taken`, { field: error.field })
+  if (error.kind === 'conflict') throw new AppError('CONFLICT', error.reason, { reason: error.reason })
   throw new AppError('VALIDATION_FAILED', `Invalid ${error.field}`, { field: error.field, reason: error.reason })
 }

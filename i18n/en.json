@@ -200,6 +200,12 @@
         "setup_required": "Set up your authenticator app first.",
         "rate_limited": "Too many attempts. Wait a moment and try again."
       }
+    },
+    "reauth": {
+      "title": "Confirm it is you",
+      "text": "Enter a code from your authenticator app, or a recovery code. It stays valid for 5 minutes.",
+      "submit": "Confirm",
+      "cancel": "Cancel"
     }
   },
   "settings": {
@@ -681,6 +687,26 @@
       "x": "Horizontal position",
       "y": "Vertical position",
       "centre": "Back to the centre"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "signedInAs": "Signed in as {username} ({role})",
+    "roles": {
+      "user": "Member",
+      "moderator": "Moderator",
+      "admin": "Admin"
+    },
+    "staff": {
+      "title": "Accounts and roles",
+      "search": "Username starts with",
+      "searchSubmit": "Search",
+      "none": "No account found.",
+      "roleOf": "Role of {username}",
+      "roleDone": "{username} is now {role}.",
+      "resetMfa": "Reset two-factor",
+      "resetDone": "Two-factor authentication of {username} reset: all their sessions are closed, to set up again at the next sign-in.",
+      "lastAdmin": "The last admin cannot be demoted: promote another admin first."
     }
   }
 }

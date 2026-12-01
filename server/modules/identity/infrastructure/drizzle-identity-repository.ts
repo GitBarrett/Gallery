@@ -2,6 +2,7 @@ import { and, desc, eq, gt, inArray, isNull, lt, ne, notInArray, or, sql } from 
 import type { Db, Transaction } from '../../../db/client'
 import type { Clock } from '../../../platform/clock'
 import {
+  auditLog,
   betaInvites,
   emailTokens,
   mfaRecoveryCodes,
@@ -18,6 +19,12 @@ import type { Actor, EmailTokenType, IdentityRepository, Locale, SocialLink } fr
 
 const inPlatformOrder = (links: SocialLink[]) =>
   links.sort((a, b) => SOCIAL_PLATFORMS.indexOf(a.platform) - SOCIAL_PLATFORMS.indexOf(b.platform))
+
+const summary = { id: users.id, username: users.username, role: users.role, status: users.status }
+const asSummary = (row: { id: string; username: string; role: string; status: string }) => ({
+  ...row,
+  role: row.role as Actor['role'],
+})
 
 const sameEmail = (email: string) => sql`lower(${users.email}) = lower(${email})`
 const activeOf = (userId: string, at: Date) =>
@@ -102,6 +109,43 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
       .from(users)
       .where(and(eq(users.role, 'admin'), eq(users.status, 'active')))
     return rows.map((r) => r.id)
+  },
+  async countAdmins() {
+    const [row] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(users)
+      .where(and(eq(users.role, 'admin'), eq(users.status, 'active')))
+    return row?.count ?? 0
+  },
+  async searchUsers(prefix, limit) {
+    const rows = await db
+      .select(summary)
+      .from(users)
+      .where(sql`starts_with(lower(${users.username}), lower(${prefix}))`) // no LIKE: `_` is common in usernames
+      .orderBy(sql`lower(${users.username})`)
+      .limit(limit)
+    return rows.map(asSummary)
+  },
+  async findUserSummary(userId) {
+    const [row] = await db.select(summary).from(users).where(eq(users.id, userId))
+    return row ? asSummary(row) : null
+  },
+  async setRole(userId, role) {
+    await db.update(users).set({ role }).where(eq(users.id, userId))
+  },
+  async resetMfa(userId, at) {
+    await db
+      .update(users)
+      .set({ mfaTotpSecretEnc: null, mfaEnabledAt: null, mfaLastStep: null })
+      .where(eq(users.id, userId))
+    await db.delete(mfaRecoveryCodes).where(eq(mfaRecoveryCodes.userId, userId))
+    await db
+      .update(sessions)
+      .set({ revokedAt: at })
+      .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+  },
+  async writeAudit(entry) {
+    await db.insert(auditLog).values(entry)
   },
   async findProfile(username) {
     const [row] = await db

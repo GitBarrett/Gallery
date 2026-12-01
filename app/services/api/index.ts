@@ -49,7 +49,9 @@ import {
   MfaSetupResponse,
   MfaVerifyResponse,
   type MfaCodeBody,
+  type ReauthBody,
 } from '~~/shared/contracts/auth'
+import { AdminUser, AdminUsersResponse } from '~~/shared/contracts/admin'
 
 export class ApiError extends Error {
   constructor(
@@ -209,4 +211,11 @@ export const api = {
   mfaVerify: (body: MfaCodeBody) => call('/api/auth/mfa/verify', MfaVerifyResponse, { method: 'POST', body }),
   // MFA challenge (US-55.2, US-55.5): 204 on success, session becomes verified
   mfaChallenge: (body: MfaCodeBody) => call('/api/auth/mfa/challenge', z.unknown(), { method: 'POST', body }),
+  // Reauthentication before a sensitive action (US-55.4): 204, valid 5 min
+  reauth: (body: ReauthBody) => call('/api/auth/reauth', z.unknown(), { method: 'POST', body }),
+  // Administration (US-55): account search, role (US-55.1), TOTP reset of a staff member (US-55.5)
+  adminUsers: (q: string) => call('/api/admin/users', AdminUsersResponse, { query: { q } }),
+  adminSetRole: (id: string, role: AdminUser['role']) =>
+    call(`/api/admin/users/${id}/role`, AdminUser, { method: 'PATCH', body: { role } }),
+  adminResetMfa: (id: string) => call(`/api/admin/users/${id}/mfa-reset`, z.unknown(), { method: 'POST' }),
 }

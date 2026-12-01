@@ -137,6 +137,26 @@ export interface SessionSummary {
   userAgentSummary: string | null
 }
 
+export type Role = Actor['role']
+
+/** An account as the administration lists it (`/api/admin/users`). */
+export interface UserSummary {
+  id: string
+  username: string
+  role: Role
+  status: string
+}
+
+/** Insert-only row of the audit_log (US-58.1); `before` / `after` hold the changed fields. */
+export interface AuditEntry {
+  actorId: string | null
+  action: string
+  targetType: string
+  targetId: string
+  before: unknown
+  after: unknown
+}
+
 /** Port: accounts, email tokens, sessions, beta invitations and waiting list. Email and username comparisons ignore case. */
 export interface IdentityRepository {
   findUserIdByEmail(email: string): Promise<string | null>
@@ -160,6 +180,14 @@ export interface IdentityRepository {
   findPasswordHash(userId: string): Promise<string | null>
   /** Active admins, alerted when a staff TOTP is blocked (08-securite.md § 8). */
   findAdminIds(): Promise<string[]>
+  countAdmins(): Promise<number>
+  /** Accounts whose username starts with `prefix`, ignoring case, at most `limit`, by username. */
+  searchUsers(prefix: string, limit: number): Promise<UserSummary[]>
+  findUserSummary(userId: string): Promise<UserSummary | null>
+  setRole(userId: string, role: Role): Promise<void>
+  /** Clears the TOTP and the recovery codes, revokes every session (US-55.5). */
+  resetMfa(userId: string, at: Date): Promise<void>
+  writeAudit(entry: AuditEntry): Promise<void>
   findCredentials(email: string): Promise<{ userId: string; passwordHash: string | null; status: string } | null>
   /** Public fields of the account of `username`, ignoring case; `username` in its display case. */
   findProfile(username: string): Promise<{

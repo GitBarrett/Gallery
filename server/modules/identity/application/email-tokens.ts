@@ -9,6 +9,7 @@ export const RESET_TTL_MS = 3600_000
 export type IdentityError =
   | { kind: 'invalid'; field: string; reason: string }
   | { kind: 'taken'; field: string }
+  | { kind: 'conflict'; reason: string }
   | { kind: 'rate_limited'; retryAfterSeconds: number }
   | { kind: 'invite_required' }
   | { kind: 'forbidden'; reason: string }
