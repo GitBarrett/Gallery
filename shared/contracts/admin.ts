@@ -17,3 +17,38 @@ export const AdminUserParams = z.strictObject({ id: z.uuid() })
 /** PATCH /api/admin/users/{id}/role (US-55.1, US-55.3): admin, TOTP and reauthentication < 5 min. */
 export const SetRoleBody = z.strictObject({ role: Role })
 export type SetRoleBody = z.infer<typeof SetRoleBody>
+
+export const AdminSettingsResponse = z.strictObject({
+  settings: z.record(z.string(), z.unknown()),
+})
+export type AdminSettingsResponse = z.infer<typeof AdminSettingsResponse>
+
+export const UpdateSettingBody = z.strictObject({
+  key: z.string().min(1).max(80),
+  value: z.unknown(),
+})
+export type UpdateSettingBody = z.infer<typeof UpdateSettingBody>
+
+export const AuditQuery = z.strictObject({
+  actorId: z.uuid().optional(),
+  action: z.string().max(80).optional(),
+  from: z.iso.datetime().optional(),
+  to: z.iso.datetime().optional(),
+})
+export type AuditQuery = z.infer<typeof AuditQuery>
+
+export const AuditResponse = z.strictObject({
+  entries: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      actorId: z.uuid().nullable(),
+      action: z.string(),
+      targetType: z.string(),
+      targetId: z.string(),
+      before: z.unknown().nullable(),
+      after: z.unknown().nullable(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+})
+export type AuditResponse = z.infer<typeof AuditResponse>

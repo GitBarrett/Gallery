@@ -527,7 +527,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Écrans `/admin` des versions du jeu et de la file des zones à valider (fusion).
   Stories : US-54, US-57.1. Tests : I, E.
 
-- [ ] **T-53b Back-office : réglages et audit** (dép. T-18c, T-08)
+- [x] **T-53b Back-office : réglages et audit** (dép. T-18c, T-08)
   Réglages du site et flags (réauthentification), consultation du journal d'audit.
   Stories : US-56, US-58.2. Tests : U, I, E.
 
