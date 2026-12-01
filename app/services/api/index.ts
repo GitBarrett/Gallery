@@ -256,7 +256,7 @@ export const api = {
     call('/api/admin/audit', AuditResponse, { query }, fetch),
   // Admin invites & waitlist (US-56.4, US-56.5)
   adminInvite: (body: AdminInviteBody) => call('/api/admin/invites', AdminInviteResponse, { method: 'POST', body }),
-  adminWaitlist: () => call('/api/admin/waitlist', WaitlistListResponse),
+  adminWaitlist: (fetch?: typeof $fetch) => call('/api/admin/waitlist', WaitlistListResponse, {}, fetch),
   adminPromoteWaitlist: (id: string) =>
     call(`/api/admin/waitlist/${id}/promote`, AdminInviteResponse, { method: 'POST' }),
   // Moderation (US-52.1, US-52.2): the queue, then a reasoned decision (204)

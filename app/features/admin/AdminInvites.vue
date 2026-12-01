@@ -8,7 +8,9 @@ const busy = ref(false)
 const sent = ref(false)
 const error = ref<string>()
 
-const { data, refresh } = await useAsyncData('admin-waitlist', () => api.adminWaitlist())
+// The visitor's cookies on the server-side call: without them, a preview answers with Cloudflare Access
+const fetch = useRequestFetch()
+const { data, refresh } = await useAsyncData('admin-waitlist', () => api.adminWaitlist(fetch))
 
 async function sendInvite() {
   error.value = undefined
