@@ -72,8 +72,10 @@ useUnreadPolling(computed(() => Boolean(me.value)))
     max(var(--space-4), env(safe-area-inset-left));
 }
 
+/* Focused by code after a navigation or a form (screen readers), never by the user: no ring */
 .content:focus {
   outline: none;
+  box-shadow: none;
 }
 
 /* Room for the fixed tab bar */
