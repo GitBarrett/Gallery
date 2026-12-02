@@ -34,6 +34,14 @@ describe('useGalleryFeed', () => {
     expect(feed.done.value).toBe(false)
   })
 
+  it('US-20.5 without a version, asks the captures of every version (Explore)', async () => {
+    const feed = await useGalleryFeed(undefined)
+    expect(feed.found.value).toBe(true)
+    expect(asked.at(-1)).toEqual({})
+    await feed.loadMore()
+    expect(asked.at(-1)).toEqual({ cursor: 'next-page' })
+  })
+
   it('US-20.2 appends the next page by its cursor, then ends', async () => {
     const feed = await useGalleryFeed('retail')
     await feed.loadMore()

@@ -1,13 +1,8 @@
 <script setup lang="ts">
-// « Explore » of the header and the tab bar (07-design.md § Header): the PLP of the first game version of the
-// catalogue (Q83), until a page of its own exists.
-import { useGameVersions } from '~/features/gallery/useGameVersions'
-
-const first = (await useGameVersions()).value[0]
-if (!first) throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
-await navigateTo(useLocalePath()(`/v/${first.slug}`), { redirectCode: 302, replace: true })
+// « Explore » of the header and the tab bar: the single gallery, every game version (US-20.5, Q107).
+import GalleryPage from '~/features/gallery/GalleryPage.vue'
 </script>
 
 <template>
-  <div></div>
+  <GalleryPage />
 </template>

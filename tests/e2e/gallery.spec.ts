@@ -90,11 +90,18 @@ test('US-70.5 a version without capture invites to be the first, with the upload
   )
 })
 
-test('US-20.4 an unknown version is the 404 page; Explore opens the first version', async ({ page }) => {
+test('US-20.4 US-20.5 an unknown version is the 404 page; Explore shows every version, a chip filters one', async ({
+  page,
+}) => {
   expect((await page.goto('/v/cataclysm'))?.status()).toBe(404)
   await page.goto('/')
   await hydrated(page)
   await page.getByRole('banner').getByRole('link', { name: 'Explore' }).click()
+  await expect(page).toHaveURL('/explore')
+  await expect(page.getByRole('heading', { level: 1, name: 'All captures' })).toBeVisible()
+  const chips = page.getByRole('main').getByRole('navigation', { name: 'Game versions' })
+  await expect(chips.getByRole('link', { name: 'All versions' })).toHaveAttribute('aria-current', 'page')
+  await chips.getByRole('link', { name: 'WoW Forever' }).click()
   await expect(page).toHaveURL('/v/wow-forever')
   await expect(page.getByRole('heading', { level: 1, name: 'WoW Forever' })).toBeVisible()
 })

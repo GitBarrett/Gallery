@@ -543,9 +543,9 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Consommateur `feedback` : réencodage de la capture, issue GitHub échappée (Markdown neutralisé, mentions désactivées, aucune donnée personnelle), compteur « +1 » des doublons ; écran admin « marquer spam ».
   Stories : US-60 (envoi, admin). Tests : U (échappement), I (fake GitHub), E.
 
-- [ ] **T-30d Galerie unique, la version devient un filtre** (dép. T-30c, T-32b) — décision Q107 du 01/12/2026
+- [x] **T-30d Galerie unique, la version devient un filtre** (dép. T-30c, T-32b) — décision Q107 du 01/12/2026
   Home et Explore sur toutes les versions, filtre de version facultatif ; `/v/{version}` devient la galerie filtrée ; specs réécrites (02 § Catégories, stories de la grille et de la home).
-  Stories : US-20.1, US-20.4, US-24.2, US-70.5. Tests : I, C, E.
+  Stories : US-20.1, US-20.4, US-20.5, US-24.2, US-70.5. Tests : U, C, E.
 
 - [ ] **T-55a Suppression de compte : demande** (dép. T-17b)
   `pending_deletion`, annulation par lien, écran et email de confirmation.

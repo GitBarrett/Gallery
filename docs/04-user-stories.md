@@ -168,10 +168,11 @@ En tant que membre vérifié, je veux publier une capture afin de la partager.
 ## E-DISCOVER — Découverte
 
 ### US-20 [MVP] Parcourir la galerie
-- US-20.1 Given la home ou une PLP `/v/{version}`, When je l'ouvre, Then la grille masonry n'affiche que les captures `published` de cette version, par pages de 30 (pagination par curseur), triées par récence.
+- US-20.1 Given une PLP `/v/{version}`, When je l'ouvre, Then la grille masonry n'affiche que les captures `published` de cette version, par pages de 30 (pagination par curseur), triées par récence.
 - US-20.2 Given le bas de la grille, When j'y arrive, Then la page suivante se charge ; à la fin, un message « You've seen everything » s'affiche.
 - US-20.3 Given les filtres (zone, moment de la journée, qualité minimale, tri récent / populaire / téléchargements), When je les change, Then l'URL reflète les filtres (partageable, retour arrière fonctionnel).
 - US-20.4 Given une version archivée ou inexistante, When j'ouvre son URL, Then une 404 s'affiche (US-69).
+- US-20.5 Given Explore (`/explore`), When je l'ouvre, Then la grille montre les captures `published` de toutes les versions, avec les mêmes filtres, et les puces de version, « All versions » en tête et sélectionnée ; une puce de version ouvre `/v/{version}` (Q107).
 - Tests : U (construction de requête), I (pagination stable sans doublon ni trou), E.
 
 ### US-21 [MVP] Rechercher
@@ -200,7 +201,7 @@ En tant que membre vérifié, je veux publier une capture afin de la partager.
 
 ### US-24 [MVP] Page d'accueil
 - US-24.1 Given la home, When elle s'affiche, Then le hero montre l'image choisie par l'admin (`site_settings.hero`) avec voile de contraste, titre, deux CTA et crédit de l'auteur lié à la PDP.
-- US-24.2 Given la home, When elle s'affiche, Then « Capture of the week », onglets de version et dernières captures suivent les règles de repli de US-70.
+- US-24.2 Given la home, When elle s'affiche, Then « Capture of the week », puces de version (« All versions » vers Explore, puis une par version) et dernières captures de toutes les versions suivent les règles de repli de US-70.
 - US-24.3 Given un concours `open`, When la home s'affiche, Then le bandeau de quête l'annonce ; sinon le bandeau est masqué.
 - Tests : I, E.
 

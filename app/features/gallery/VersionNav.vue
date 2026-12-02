@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// Version tabs (Category and Main mockups): a link per game version not archived, to its PLP; the current one, if
-// any, marked. Shared by the PLP and the home (US-24.2).
+// Version chips (Category and Main mockups): « All versions » to Explore, then a link per game version not archived,
+// to its PLP (Q107). `current`: the slug of the page, `null` on Explore, left out on the home (none marked). Shared by
+// the gallery and the home (US-20.5, US-24.2).
 import type { GameVersionsResponse } from '~~/shared/contracts/catalog'
 
-defineProps<{ versions: GameVersionsResponse['versions']; current?: string }>()
+defineProps<{ versions: GameVersionsResponse['versions']; current?: string | null }>()
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const nameOf = (v: { nameEn: string; nameFr: string }) => (locale.value === 'fr' ? v.nameFr : v.nameEn)
@@ -12,6 +13,11 @@ const nameOf = (v: { nameEn: string; nameFr: string }) => (locale.value === 'fr'
 <template>
   <nav :aria-label="t('gallery.versions')">
     <ul class="versions">
+      <li>
+        <NuxtLink :to="localePath('/explore')" class="version" :aria-current="current === null ? 'page' : undefined">
+          {{ t('gallery.allVersions') }}
+        </NuxtLink>
+      </li>
       <li v-for="v in versions" :key="v.slug">
         <NuxtLink
           :to="localePath(`/v/${v.slug}`)"
