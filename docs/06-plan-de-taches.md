@@ -555,9 +555,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Purge à J+30 (Queue `account-purge`) sur toutes les tables, R2 (captures et avatar), PostHog ; pseudonymisation dans l'audit et la modération ; empreinte `banned_identities` si banni ; test de cascade exhaustif (échoue si une table liée à `users` n'est pas couverte).
   Stories : US-09.2, US-09.5. Tests : U, I (cascade).
 
-- [ ] **T-56 Exploitation** (dép. T-04b)
+- [x] **T-56 Exploitation** (dép. T-04b)
   Runbooks `docs/runbooks/` : restauration (et test réel de restauration Neon + R2 `trash/`), incident (rotation des secrets, mode lecture seule), modération (contenus illicites, PHAROS, traitement des recours reçus par email) ; alertes de `03-architecture.md` § Observabilité ; workflow GitHub Actions planifié `pg_dump` chiffré vers R2.
   Tests : exercice de restauration documenté dans la PR.
+  Fait : répétition sur la base de test locale ; **action humaine** restante (`restore.md` § Setup, `alerts.md` § Setup) : règle `trash/` 30 jours sur `ls-prod`, bucket et secrets de sauvegarde, rôle `ls_backup`, UptimeRobot, alerte Sentry, budgets, puis premier test réel de restauration (journal de `restore.md`).
 
 - [ ] **T-57 Durcissement et revue de sécurité** (dép. T-50 à T-55b)
   Matrice d'autorisation complète verte, OWASP ZAP sans alerte « High », checklist ASVS niveau 2, CSP sans violation, budgets de performance, audit d'accessibilité complet, vérification de la rétention.

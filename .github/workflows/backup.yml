@@ -1,0 +1,60 @@
+# Weekly logical backup of the production database (03-architecture.md § Sauvegarde et reprise, T-56): pg_dump
+# (impossible from a Worker), encrypted with age, uploaded to the backups bucket in R2 (kept 8 weeks by its lifecycle
+# rule). Restore: docs/runbooks/restore.md. Skipped, with a warning, until the secrets exist.
+name: backup
+
+on:
+  schedule:
+    - cron: '30 2 * * 0' # Sundays 02:30 UTC, before the daily purges (03:15)
+  workflow_dispatch:
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pg-dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: legendary-shots-backups
+    steps:
+      - name: Check the backup secrets
+        id: ready
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$AGE_RECIPIENT" ] || [ -z "$AWS_ACCESS_KEY_ID" ]; then
+            echo "::warning::Backup secrets missing (docs/runbooks/restore.md § Setup): nothing dumped"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      # pg_dump must be at least the server's version (Neon runs PostgreSQL 18, as the CI)
+      - name: Install pg_dump 18 and age
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-18
+      - name: Dump, encrypt and upload
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          key="neon/$(date -u +%Y-%m-%dT%H%MZ).dump.age"
+          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --no-privileges "$DATABASE_URL" \
+            | age --encrypt --recipient "$AGE_RECIPIENT" \
+            | aws s3 cp - "s3://$BUCKET/$key" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          size=$(aws s3api head-object --bucket "$BUCKET" --key "$key" --endpoint-url "$R2_ENDPOINT" \
+            --query ContentLength --output text)
+          # An empty or tiny object means the dump failed silently
+          [ "$size" -gt 10000 ] || { echo "::error::Backup $key is only $size bytes"; exit 1; }
+          echo "Uploaded $key ($size bytes)" >> "$GITHUB_STEP_SUMMARY"

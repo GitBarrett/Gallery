@@ -249,7 +249,7 @@ Tous les consommateurs sont **idempotents** (`processed_messages` + opérations 
 | `NUXT_PUBLIC_POSTHOG_KEY`, `NUXT_PUBLIC_SITE_URL` | public | analytics, URLs absolues |
 | `NUXT_FAKE_PROVIDERS` | variable de build | `true` uniquement en local et en preview ; refusée au démarrage en production |
 
-**Secrets de la CI (GitHub Actions, jamais dans le Worker)** : `CLOUDFLARE_API_TOKEN` (déploiement Workers, Queues, R2 de preview), `CLOUDFLARE_ACCOUNT_ID`, `NEON_API_KEY` (branches de preview), `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` (jeton de service pour les E2E), `BACKUP_R2_ACCESS_KEY_ID` / `BACKUP_R2_SECRET_ACCESS_KEY` et `BACKUP_AGE_RECIPIENT` (sauvegardes).
+**Secrets de la CI (GitHub Actions, jamais dans le Worker)** : `CLOUDFLARE_API_TOKEN` (déploiement Workers, Queues, R2 de preview), `CLOUDFLARE_ACCOUNT_ID`, `NEON_API_KEY` (branches de preview), `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` (jeton de service pour les E2E), `BACKUP_R2_ACCESS_KEY_ID` / `BACKUP_R2_SECRET_ACCESS_KEY`, `BACKUP_AGE_RECIPIENT` et `BACKUP_DATABASE_URL` (rôle `ls_backup` en lecture seule, connexion directe) pour les sauvegardes (`docs/runbooks/restore.md`).
 
 Validation au démarrage par un schéma Zod (`server/config.ts`) : variable manquante = échec du déploiement. `.env.example` liste tout, sans valeur réelle.
 
@@ -281,7 +281,7 @@ Deux dernières versions de Chrome, Edge, Firefox et Safari ; Safari iOS ≥ 16.
 ## Sauvegarde et reprise
 - **Neon** : restauration à un instant donné (fenêtre ≥ 7 jours, plan payant dès l'ouverture publique) ; export logique `pg_dump` hebdomadaire exécuté par un **workflow GitHub Actions planifié** (impossible depuis un Worker), chiffré (age) et déposé dans un bucket R2 distinct via l'API S3, conservé 8 semaines.
 - **R2** : pas de versionnement d'objets ; les suppressions passent par le préfixe `trash/` (règle de cycle de vie 30 jours), ce qui permet de restaurer une capture supprimée par erreur.
-- **Objectifs** : RPO 24 h (images) / quelques minutes (base) ; RTO 4 h. Procédure de restauration testée une fois par trimestre (`docs/runbooks/restore.md`, à écrire en tâche dédiée).
+- **Objectifs** : RPO 24 h (images) / quelques minutes (base) ; RTO 4 h. Procédure de restauration testée une fois par trimestre (`docs/runbooks/restore.md`). Alertes et leur mise en place : `docs/runbooks/alerts.md` (files d'attente : workflow GitHub `alerts` horaire).
 
 ## Emails transactionnels
 Domaine d'envoi `mail.legendaryshots.gg` avec SPF, DKIM et DMARC (`p=quarantine`). Modèles bilingues EN/FR : vérification, reset, changement d'email (ancienne et nouvelle adresse), alerte de verrouillage, suppression programmée et annulation, décision de modération, récap hebdo (v1.x). Liens signés à usage unique, jamais de mot de passe ni de jeton en clair dans les logs.
