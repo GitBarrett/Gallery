@@ -68,8 +68,7 @@ describe('migrations (T-05a)', () => {
   })
 
   it('US-09.2 let the application role rewrite audit_log only through pseudonymize_audit', async () => {
-    const [row] =
-      await sql`select has_function_privilege('app_rw', 'pseudonymize_audit(uuid, text)', 'EXECUTE') as app,
+    const [row] = await sql`select has_function_privilege('app_rw', 'pseudonymize_audit(uuid, text)', 'EXECUTE') as app,
         (select prosecdef from pg_proc where proname = 'pseudonymize_audit') as definer,
         exists (select from pg_proc, aclexplode(proacl) where proname = 'pseudonymize_audit' and grantee = 0) as public`
     expect(row).toEqual({ app: true, definer: true, public: false })
