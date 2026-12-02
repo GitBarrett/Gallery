@@ -7,14 +7,15 @@ export type GridCapture = PhotosResponse['items'][number]
 const NOTHING = { items: [], nextCursor: null }
 
 /**
- * Published captures of a game version (US-20.1 to US-20.3): the first page rendered by the server and read again
- * when the filters change, the next ones loaded on demand by their cursor, until the last. `found` is false for an
- * unknown or archived version (404); a zone that is no more in the dictionary matches nothing.
+ * Published captures of a game version, or of all of them without one (US-20.1 to US-20.3, US-20.5): the first page
+ * rendered by the server and read again when the filters change, the next ones loaded on demand by their cursor,
+ * until the last. `found` is false for an unknown or archived version (404); a zone that is no more in the dictionary
+ * matches nothing.
  */
-export async function useGalleryFeed(version: string, filters: Ref<GalleryFilters> = ref({})) {
+export async function useGalleryFeed(version: string | undefined, filters: Ref<GalleryFilters> = ref({})) {
   const fetch = useRequestFetch() // during SSR, forwards the visitor's cookies (Cloudflare Access on previews)
   const { data, error: failed } = await useAsyncData(
-    () => `gallery:${version}:${JSON.stringify(filters.value)}`,
+    () => `gallery:${version ?? '*'}:${JSON.stringify(filters.value)}`,
     () =>
       api.photos({ version, ...filters.value }, fetch).catch((error) => {
         if (error instanceof ApiError && error.code === 'NOT_FOUND') return null

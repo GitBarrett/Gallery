@@ -31,7 +31,7 @@ Les critères d'acceptation font foi dans `04-user-stories.md` ; la sécurité d
 - Quota anti-abus : 20 uploads / utilisateur / 24 h.
 
 ## 3. Découverte
-- [MVP] Catégories par version du jeu, administrables (seed : WoW Forever, Retail, Classic Era, Classic progression, Other).
+- [MVP] Une galerie unique (Explore) : la version du jeu, déclarée par l'auteur et invérifiable, est un filtre facultatif, comme la zone ; `/v/{version}` est la galerie filtrée sur une version (Q107). Versions administrables (seed : WoW Forever, Retail, Classic Era, Classic progression, Other).
 - [MVP] Grille masonry, défilement infini (pagination par curseur), vue détaillée plein écran avec précédent/suivant.
 - [MVP] Dictionnaire des zones : chaque zone a un nom EN, un nom FR et des alias (ex. Stormwind City / Hurlevent / SW). Affichage dans la langue du visiteur ; recherche sur tous les noms et alias. Seed : `docs/seed/zones.csv` (≈ 50 zones, à compléter et faire relire), administrable. À l'upload, la zone se choisit par autocomplétion ; une zone absente peut être saisie librement et part en file « zones à valider » côté admin.
 - [MVP] Recherche texte + tags, tolérante aux fautes, autocomplétion des zones et tags, filtres version, tri récent / populaire (Postgres full-text + pg_trgm, cf. ADR-007).
