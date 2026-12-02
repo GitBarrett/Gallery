@@ -551,8 +551,8 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   `pending_deletion`, annulation par lien, écran et email de confirmation.
   Stories : US-09.1, US-09.3–4. Tests : U, I, E.
 
-- [ ] **T-55b Suppression de compte : purge** (dép. T-55a, T-27, T-28, T-41, T-40, T-52)
-  Purge à J+30 (Queue `account-purge`) sur toutes les tables, R2 (captures et avatar), PostHog ; pseudonymisation dans l'audit et la modération ; empreinte `banned_identities` si banni ; test de cascade exhaustif (échoue si une table liée à `users` n'est pas couverte).
+- [x] **T-55b Suppression de compte : purge** (dép. T-55a, T-27, T-28, T-41, T-40, T-52)
+  Purge à J+30 (Queue `account-purge`) sur toutes les tables, R2 (captures et avatar) ; PostHog hors périmètre (Q109) ; pseudonymisation dans l'audit (ADR-021) ; empreinte `banned_identities` si banni ; test de cascade exhaustif (échoue si une table liée à `users` n'est pas couverte).
   Stories : US-09.2, US-09.5. Tests : U, I (cascade).
 
 - [ ] **T-56 Exploitation** (dép. T-04b)

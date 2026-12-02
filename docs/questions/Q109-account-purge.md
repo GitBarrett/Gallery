@@ -1,6 +1,7 @@
 # Q109 — Purge d'un compte à J+30 : pseudonymes, sanctions et PostHog (T-55b)
 
-- **Statut** : À valider — Adrien
+- **Statut** : Tranché — Adrien, 02/12/2026 : 1 (NULL et `actor_ref` dans l'audit), 2 (ok), 3 A (suppression),
+  4 A (PostHog retiré de US-09.2). Appliqué en T-55b (ADR-021).
 - **Contexte** : US-09.2 demande, dans `audit_log`, `moderation_decisions` et `sanctions`, de remplacer l'identifiant
   du compte purgé par un pseudonyme, et de supprimer la personne PostHog. Le schéma actuel et l'analytics ne le
   permettent pas tel quel. T-55b supprime des données sans retour : rien n'est codé avant ta réponse.

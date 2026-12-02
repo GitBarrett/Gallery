@@ -13,8 +13,12 @@ import {
   type QueueMessage,
 } from '../platform/jobs'
 import {
+  accountPurgeConsumer,
+  drizzleAccountPurge,
   drizzleIdentityRepository,
   emailsConsumer,
+  hmacFingerprint,
+  queueAccountPurges,
   fakeMailer,
   mailboxMailer,
   purgeExpiredBans,
@@ -26,11 +30,13 @@ import {
 } from '../modules/identity'
 import {
   cloudflareCachePurger,
+  drizzleAccountCaptures,
   drizzleDownloadLog,
   drizzleMediaRepository,
   imagesBindingService,
   photoProcessConsumer,
   purgeDownloads,
+  purgeAccountMedia,
   purgeOrphanUploads,
   r2ObjectStorage,
   type R2Bucket,
@@ -46,7 +52,7 @@ import { drizzleGalleryRepository, objectSitemapStore, publishSitemap } from '..
 import { drizzleNotificationsRepository, notificationsConsumer, purgeNotifications } from '../modules/notifications'
 import { fakeGitHubClient, feedbackConsumer, githubAppClient, type FeedbackGitHubClient } from '../modules/feedback'
 import { drizzleSettingsRepository, settingsReader } from '../modules/settings'
-import { EMAIL_FROM, loadConfig } from '../platform/config'
+import { EMAIL_FROM, FAKE_IP_HASH_KEY, loadConfig } from '../platform/config'
 import { uuidV7Generator } from '../platform/ids'
 import { createLogger, type Logger } from '../platform/logger'
 
@@ -125,6 +131,27 @@ function consumers(db: Db, logger: Logger, env: Bindings): Record<string, Messag
           }
         : undefined,
     }),
+  }
+  // Without R2 (local runs), purges wait in the queue. Key checked at purge time, as the mailer's.
+  if (env.R2) {
+    const storage = r2ObjectStorage({ bucket: env.R2, prefix: config.r2Prefix, now: systemClock.now })
+    const purger = cloudflareCachePurger({ token: config.cfApiTokenPurge, zoneId: config.cfZoneId, fetch: fetcher })
+    const hashKey = () =>
+      config.ipHashKey ?? (config.fakeProviders ? FAKE_IP_HASH_KEY : required(undefined, 'IP_HASH_KEY_CURRENT'))
+    handlers['account-purge'] = accountPurgeConsumer({
+      db,
+      media: (tx) => ({
+        purge: purgeAccountMedia({
+          captures: drizzleAccountCaptures(tx),
+          accounts: drizzleIdentityRepository(tx),
+          storage,
+          purger,
+          siteUrl: config.siteUrl,
+        }),
+      }),
+      fingerprint: (value) => hmacFingerprint(hashKey())(value),
+      clock: systemClock,
+    })
   }
   // Without R2 or Images (local runs), captures wait in the queue
   if (env.R2 && env.IMAGES) {
@@ -209,7 +236,7 @@ const purgeOrphans = (db: Db, bucket: R2Bucket) =>
     clock: systemClock,
   })()
 
-const crons = (env: Bindings): Record<string, CronHandler[]> => ({
+const crons = (env: Bindings, logger: Logger): Record<string, CronHandler[]> => ({
   '0 * * * *': [
     ...(env.NOTIFICATIONS_QUEUE ? [heartbeatCron(env.NOTIFICATIONS_QUEUE, systemClock)] : []),
     // Relay of the events a queue refused after the commit (T-05b)
@@ -226,6 +253,12 @@ const crons = (env: Bindings): Record<string, CronHandler[]> => ({
     withDb(env, (db) => purgeExpiredBans(db, systemClock)), // fingerprints of bans past their year (US-53.5)
     withDb(env, (db) => purgeNotifications({ repo: drizzleNotificationsRepository(db), clock: systemClock })()),
     withDb(env, (db) => purgeDownloads({ downloads: drizzleDownloadLog(db), clock: systemClock })()), // US-23.1
+    withDb(env, (db) =>
+      queueAccountPurges({
+        uow: drizzleUnitOfWork(db, drizzleAccountPurge, relayOf(env, db), logger),
+        clock: systemClock,
+      })(),
+    ), // accounts 30 days after their deletion request (US-09.2)
     ...(env.R2 ? [withDb(env, (db) => sitemapOf(db, env.R2!))] : []), // US-25.2
   ],
 })
@@ -247,6 +280,6 @@ export default defineNitroPlugin((nitroApp) => {
   })
   nitroApp.hooks.hook('cloudflare:scheduled', async ({ controller, env }) => {
     const logger = createLogger({ correlationId: `cron:${controller.scheduledTime}`, module: 'jobs' })
-    await dispatchCron(controller.cron, crons(env as Bindings), logger)
+    await dispatchCron(controller.cron, crons(env as Bindings, logger), logger)
   })
 })

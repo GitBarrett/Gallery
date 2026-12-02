@@ -161,7 +161,7 @@ import {
   submitBugReport,
 } from '../modules/feedback'
 import { systemClock, type Clock } from './clock'
-import { EMAIL_FROM, type Config } from './config'
+import { EMAIL_FROM, FAKE_IP_HASH_KEY, type Config } from './config'
 import { uuidV7Generator, type IdGenerator } from './ids'
 import { createLogger, type Logger } from './logger'
 
@@ -290,8 +290,6 @@ export interface Container {
   }
 }
 
-// Rate limiting key of local runs and previews without the secret: their counters are throwaway
-const FAKE_IP_HASH_KEY = 'fake-providers-ip-hash-key-not-secret'
 // TOTP secrets of local runs and previews without the secret: test accounts only
 const FAKE_MFA_KEY = 'fake-providers-mfa-key-not-secret'
 

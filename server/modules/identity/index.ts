@@ -53,6 +53,15 @@ export { emailIdentity, oauthIdentity } from './application/ports'
 export { getSocialLinks, setSocialLinks } from './application/social-links'
 export { confirmEmailChange, getAccount, requestEmailChange } from './application/email-change'
 export { cancelAccountDeletion, requestAccountDeletion } from './application/account-deletion'
+export {
+  purgeAccount,
+  PURGES_PER_DAY,
+  queueAccountPurges,
+  type AccountMedia,
+  type AccountPurgeRepository,
+} from './application/account-purge'
+export { drizzleAccountPurge } from './infrastructure/drizzle-account-purge'
+export { accountPurgeConsumer } from './interface/account-purge-consumer'
 export { unlinkOAuth } from './application/linked-accounts'
 export { getProfile, updateProfile } from './application/profiles'
 export { changeUsername, usernameAvailability } from './application/usernames'
