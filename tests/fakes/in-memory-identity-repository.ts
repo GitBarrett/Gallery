@@ -19,6 +19,7 @@ type StoredUser = Omit<NewUser, 'passwordHash' | 'emailVerifiedAt'> & {
   status: string
   // set by the tests that need them (not written by createUser, so that its rows compare simply)
   usernameChangedAt?: Date | null
+  deletionRequestedAt?: Date | null
   bio?: string | null
   notificationPrefs?: Partial<NotificationPrefs>
   createdAt?: Date
@@ -254,6 +255,16 @@ export function inMemoryIdentityRepository() {
     async touchSession(idHash, lastSeenAt, expiresAt) {
       const session = sessions.find((s) => s.idHash === idHash)
       if (session) Object.assign(session, { lastSeenAt, expiresAt })
+    },
+    async requestDeletion(userId, at) {
+      const user = users.find((u) => u.id === userId)
+      if (user) Object.assign(user, { status: 'pending_deletion', deletionRequestedAt: at })
+      for (const s of sessions) if (s.userId === userId && !s.revokedAt) s.revokedAt = at
+    },
+    async cancelDeletion(userId) {
+      const user = users.find((u) => u.id === userId && u.status === 'pending_deletion')
+      if (user) Object.assign(user, { status: 'active', deletionRequestedAt: null })
+      return Boolean(user)
     },
     async markReauthenticated(idHash, at) {
       const session = sessions.find((s) => s.idHash === idHash)

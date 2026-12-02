@@ -148,6 +148,8 @@ describe('authorization matrix', () => {
     const response = await call(route, 'member')
     if (['staff', 'staff_mfa', 'admin'].includes(access))
       expect((await response.json()).error.details).toMatchObject({ reason: 'role' })
+    else if (access === 'member_reauth')
+      expect((await response.json()).error.details).toMatchObject({ reason: 'reauth_required' })
     else expect([401, 403]).not.toContain(response.status)
   })
 

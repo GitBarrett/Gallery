@@ -157,6 +157,16 @@
       "sent": "Nouveau lien envoyé. Consultez votre boîte mail.",
       "signIn": "Se connecter pour recevoir un nouveau lien"
     },
+    "cancelDeletion": {
+      "title": "Suppression du compte",
+      "checking": "Vérification de votre lien…",
+      "requested": "Votre compte sera supprimé dans 30 jours. D'ici là, il est masqué et vous êtes déconnecté. Nous vous avons envoyé un email avec un lien pour annuler la suppression.",
+      "done": "La suppression est annulée : votre compte et vos captures sont de retour. Reconnectez-vous pour les retrouver.",
+      "expired": "Ce lien a expiré : les 30 jours sont écoulés.",
+      "invalid": "Ce lien n'est pas valide : il a déjà servi, ou il est incomplet.",
+      "signIn": "Se connecter",
+      "home": "Retour à l'accueil"
+    },
     "confirmEmail": {
       "title": "Confirmez votre nouvelle adresse",
       "checking": "Vérification du lien…",
@@ -261,6 +271,17 @@
       "saved": "Mot de passe modifié. Vos autres appareils sont déconnectés.",
       "wrong": "Ce n'est pas votre mot de passe actuel.",
       "none": "Votre compte n'a pas encore de mot de passe : créez-en un avec « Mot de passe oublié ? » sur la page de connexion."
+    },
+    "deletion": {
+      "title": "Supprimer mon compte",
+      "text": "Votre compte, vos captures, commentaires et j'aime seront supprimés définitivement après 30 jours. D'ici là, ils sont masqués, et un lien envoyé par email annule la suppression.",
+      "password": "Votre mot de passe",
+      "submit": "Supprimer mon compte",
+      "oauth": "Confirmez que c'est bien vous avec le compte qui vous sert à vous connecter :",
+      "confirmWith": "Confirmer avec {provider}",
+      "wrongPassword": "Ce n'est pas votre mot de passe.",
+      "expired": "Plus de 5 minutes se sont écoulées : confirmez à nouveau que c'est bien vous.",
+      "reauthFailed": "Nous n'avons pas pu confirmer que c'est vous : utilisez un compte lié à celui-ci."
     },
     "linked": {
       "title": "Comptes liés",

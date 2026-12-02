@@ -158,6 +158,8 @@ export const OAuthProviderParams = z.strictObject({ provider: z.enum(['google', 
 export const OAuthStartQuery = z.strictObject({
   locale: z.enum(['en', 'fr']).default('en'),
   invite: z.string().min(1).max(128).optional(),
+  /** `1`: reauthenticates the current session instead of signing in (account deletion, US-09.1). */
+  reauth: z.literal('1').optional(),
 })
 
 /** GET /auth/{provider}/callback: the provider adds other parameters (scope, authuser…), ignored. */

@@ -4,6 +4,7 @@
 // here (Q49).
 import ChangeEmailForm from '~/features/auth/ChangeEmailForm.vue'
 import ChangePasswordForm from '~/features/auth/ChangePasswordForm.vue'
+import DeleteAccountForm from '~/features/auth/DeleteAccountForm.vue'
 import LinkedAccounts from '~/features/auth/LinkedAccounts.vue'
 import SessionList from '~/features/auth/SessionList.vue'
 import SignoutButton from '~/features/auth/SignoutButton.vue'
@@ -37,6 +38,7 @@ const sessionsVersion = ref(0) // reloads the devices once the other ones are si
     <NotificationPrefsForm v-if="me" />
     <SignoutButton />
     <SessionList :key="sessionsVersion" />
+    <DeleteAccountForm v-if="me" />
   </section>
 </template>
 

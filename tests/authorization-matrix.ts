@@ -5,9 +5,10 @@
 // resources, `notSanctioned`, `requireVerified`, `requireRole`…). `public`: open to visitors. `staff`: a session
 // too, then `requireStaff` (403 for a member, T-18b). `staff_mfa`: `requireRole(moderator)`, 403 before the TOTP; `admin`:
 // `requireRole(admin)` and, for the sensitive actions, a reauthentication < 5 min (T-18c). The owner column
-// joins with the first shared resources (T-21).
+// joins with the first shared resources (T-21). `member_reauth`: a session, then a reauthentication < 5 min
+// (`requireReauth`, 403 `reauth_required` without; T-55a).
 
-export type Access = 'public' | 'member' | 'staff' | 'staff_mfa' | 'admin'
+export type Access = 'public' | 'member' | 'member_reauth' | 'staff' | 'staff_mfa' | 'admin'
 
 export const ROUTES: Record<string, { access: Access; row: string }> = {
   'GET /api/health': { access: 'public', row: 'Lectures publiques' },
@@ -28,6 +29,7 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'POST /api/auth/signout': { access: 'public', row: 'Auth sans session' },
   'POST /api/auth/verify-email': { access: 'public', row: 'Auth sans session' },
   'POST /api/auth/email/confirm': { access: 'public', row: 'Auth sans session' },
+  'POST /api/auth/deletion/cancel': { access: 'public', row: 'Auth sans session' },
   'POST /api/auth/password/forgot': { access: 'public', row: 'Auth sans session' },
   'POST /api/auth/password/reset': { access: 'public', row: 'Auth sans session' },
   'GET /api/auth/oauth/pending': { access: 'public', row: 'Auth sans session' },
@@ -72,6 +74,7 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'GET /api/me/account': { access: 'member', row: 'Compte' },
   'POST /api/me/email': { access: 'member', row: 'Compte' },
   'POST /api/me/password': { access: 'member', row: 'Compte' },
+  'POST /api/me/deletion': { access: 'member_reauth', row: 'Compte' },
   'DELETE /api/me/oauth/[provider]': { access: 'member', row: 'Compte' },
   'GET /api/me/photos': { access: 'member', row: 'Compte' },
   'GET /api/me/photos/[id]': { access: 'member', row: 'Compte' },
