@@ -45,12 +45,9 @@ import {
 import { drizzleGalleryRepository, objectSitemapStore, publishSitemap } from '../modules/gallery'
 import { drizzleNotificationsRepository, notificationsConsumer, purgeNotifications } from '../modules/notifications'
 import { drizzleSettingsRepository, settingsReader } from '../modules/settings'
-import { loadConfig } from '../platform/config'
+import { EMAIL_FROM, loadConfig } from '../platform/config'
 import { uuidV7Generator } from '../platform/ids'
 import { createLogger, type Logger } from '../platform/logger'
-
-// shortcut: sending domain to set up with the site domain (Q24); until then Resend refuses other senders
-const EMAIL_FROM = 'Legendary Shots <noreply@mail.legendaryshots.gg>'
 
 const required = (value: string | undefined, name: string) => {
   if (!value) throw new Error(`${name} is not configured`)

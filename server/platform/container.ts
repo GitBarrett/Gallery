@@ -48,6 +48,12 @@ import {
   reauth,
   listAuditLog,
   drizzleAuditReader,
+  listWaitlist,
+  promoteWaitlistEntry,
+  sendBetaInvite,
+  drizzleAdminInvitesRepository,
+  fakeMailer,
+  resendMailer,
   resetUserMfa,
   searchUsers,
   setUserRole,
@@ -146,7 +152,7 @@ import {
   viewLike,
 } from '../modules/social'
 import { systemClock, type Clock } from './clock'
-import type { Config } from './config'
+import { EMAIL_FROM, type Config } from './config'
 import { uuidV7Generator, type IdGenerator } from './ids'
 import { createLogger, type Logger } from './logger'
 
@@ -244,6 +250,9 @@ export interface Container {
     challengeMfa: UseCase<typeof challengeMfa>
     reauth: UseCase<typeof reauth>
     listAuditLog: UseCase<typeof listAuditLog>
+    sendBetaInvite: UseCase<typeof sendBetaInvite>
+    listWaitlist: UseCase<typeof listWaitlist>
+    promoteWaitlistEntry: UseCase<typeof promoteWaitlistEntry>
     searchUsers: UseCase<typeof searchUsers>
     setUserRole: UseCase<typeof setUserRole>
     resetUserMfa: UseCase<typeof resetUserMfa>
@@ -672,6 +681,37 @@ export function createContainer({
       challengeMfa: (cmd) => challengeMfa(mfaDeps())(cmd),
       reauth: (cmd) => reauth({ ...mfaDeps(), hasher: argon2idHasher() })(cmd),
       listAuditLog: (cmd) => listAuditLog({ reader: drizzleAuditReader(db()) })(cmd),
+      sendBetaInvite: (cmd) =>
+        sendBetaInvite({
+          repo: drizzleAdminInvitesRepository(db()),
+          mailer: config.fakeProviders
+            ? fakeMailer(logger)
+            : resendMailer({
+                apiKey: required(config.resendApiKey, 'RESEND_API_KEY'),
+                from: EMAIL_FROM,
+                fetch: fetcher,
+              }),
+          clock,
+          ids,
+          hmac: hmacFingerprint(ipHashKey()),
+          siteUrl: config.siteUrl,
+        })(cmd),
+      listWaitlist: (cmd) => listWaitlist({ repo: drizzleAdminInvitesRepository(db()) })(cmd),
+      promoteWaitlistEntry: (cmd) =>
+        promoteWaitlistEntry({
+          repo: drizzleAdminInvitesRepository(db()),
+          mailer: config.fakeProviders
+            ? fakeMailer(logger)
+            : resendMailer({
+                apiKey: required(config.resendApiKey, 'RESEND_API_KEY'),
+                from: EMAIL_FROM,
+                fetch: fetcher,
+              }),
+          clock,
+          ids,
+          hmac: hmacFingerprint(ipHashKey()),
+          siteUrl: config.siteUrl,
+        })(cmd),
       searchUsers: (cmd) => searchUsers({ repo: drizzleIdentityRepository(db()) })(cmd),
       setUserRole: (cmd) => setUserRole({ repo: drizzleIdentityRepository(db()), uow: identityUow(), clock })(cmd),
       resetUserMfa: (cmd) => resetUserMfa({ repo: drizzleIdentityRepository(db()), uow: identityUow(), clock })(cmd),
