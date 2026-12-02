@@ -193,3 +193,11 @@
   pour un TGA ou un gros PNG ; jamais dans le bundle des autres pages ni dans le précache. Mémoire : une capture
   8K occupe environ 130 Mo de pixels en RGBA, plus les tampons des encodeurs ; un échec (mémoire, worker tué)
   rend « Convert this file on a computer » sans planter l'onglet (US-10.10).
+
+# ADR-021 — Pseudonymisation de l'audit par une fonction SQL dédiée
+
+- **Statut** : accepté (02/12/2026, Q109)
+- **Contexte** : la purge d'un compte (US-09.2) doit remplacer son identifiant dans `audit_log`, que le rôle de l'application ne peut ni modifier ni supprimer (migration 0001) ; c'est ce qui rend le journal fiable face à un compte staff ou un Worker compromis.
+- **Décision** : une fonction `pseudonymize_audit(user, ref)` en `SECURITY DEFINER` (propriétaire : le rôle des migrations), seule réécriture permise, `EXECUTE` accordé au seul `app_rw` (migration 0030). Elle écrit `actor_ref` sur les entrées où le compte a agi (sa suppression met ensuite `actor_id` à NULL), remplace `target_id` là où il était visé (`user`, `profile`) et retire le pseudo de réseau social enregistré par une modération. Pseudonyme : `deleted:` + 8 premiers caractères hexadécimaux du HMAC (`IP_HASH_KEY`) de l'identifiant.
+- **Alternatives** : `GRANT UPDATE (target_id, actor_ref, before)` au rôle de l'application (plus simple, mais toute entrée devient réécrivable) ; pseudonyme dans la colonne `actor_id` (impossible sans retirer la clé étrangère).
+- **Conséquences** : un Worker compromis peut seulement pseudonymiser un compte, pas falsifier une décision. Les contrôles : `migrations.int.test.ts` (droits) et `drizzle-account-purge.int.test.ts` (effet).

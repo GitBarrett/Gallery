@@ -13,7 +13,7 @@ Controller: Adrien Leygues (Bootleygues), individual publisher — privacy conta
 | Links to your social networks (optional, public on your profile) | Show them on your profile | Contract | Until you remove them or delete your account |
 | Secret quest progress and badges, Hall of Seekers entry (optional, you can leave it) | Run the secret quests | Contract | Until you delete your account |
 | Download log (which capture you downloaded, per day) | Count each download once | Legitimate interest | 30 days |
-| Moderation scores and decisions, reports, sanctions | Keep the community safe, meet legal duties | Legitimate interest; legal obligation (DSA) | 1 year after the decision, longer if a dispute is ongoing; pseudonymised if you delete your account |
+| Moderation scores and decisions, reports, sanctions | Keep the community safe, meet legal duties | Legitimate interest; legal obligation (DSA) | 1 year after the decision, longer if a dispute is ongoing; if you delete your account, sanctions against it and reports about it are deleted, and the rest no longer names you (pseudonymised) |
 | Keyed fingerprint (HMAC) of the email and sign-in IDs of a **banned** account | Prevent banned users from signing up again | Legitimate interest | 1 year |
 | Staff action log (who did what in the back office) | Accountability of moderators and admins | Legitimate interest | 2 years |
 | Terms acceptance (date, version) | Prove consent to the Terms | Contract | Life of the account |
@@ -22,7 +22,7 @@ Controller: Adrien Leygues (Bootleygues), individual publisher — privacy conta
 | Two-factor secrets and recovery codes (staff only, encrypted or hashed) | Secure staff accounts | Legitimate interest | While the staff role lasts |
 | Bug reports (text, optional screenshot, page, browser, user ID) | Fix problems | Legitimate interest | 12 months |
 | IP address (hashed), security logs, rate-limit counters | Prevent abuse and spam | Legitimate interest | 30 days (hash key rotated monthly); counters deleted when their window ends (at most 24 hours) |
-| Product analytics (PostHog, EU) | Understand how the site is used | **Consent** | 12 months |
+| Product analytics (PostHog, EU), tied to a random ID of your browser, never to your account | Understand how the site is used | **Consent** | 12 months; withdrawing consent deletes the ID from your browser (deleting your account cannot reach it, as nothing links it to you) |
 | Advertising identifiers | Personalised ads | **Consent** | See Cookies |
 | Notification preferences, cookie choice | Remember your settings | Contract; legal obligation | Account life; 6 months for cookie choice |
 

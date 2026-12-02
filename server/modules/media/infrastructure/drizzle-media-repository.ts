@@ -1,7 +1,15 @@
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm'
 import type { Db, Transaction } from '../../../db/client'
 import { gameVersions, photoMetadata, photos, photoTags } from '../../../db/schema'
+import type { AccountCaptures } from '../application/account-media'
 import type { MediaRepository } from '../application/ports'
+
+/** Every capture of an account (US-09.2 purge). */
+export const drizzleAccountCaptures = (db: Db | Transaction): AccountCaptures => ({
+  async idsOf(userId) {
+    return (await db.select({ id: photos.id }).from(photos).where(eq(photos.userId, userId))).map((r) => r.id)
+  },
+})
 
 /** photos table: the uploads of T-21 and their processing (T-22b), the other columns arrive with their tasks. */
 export const drizzleMediaRepository = (db: Db | Transaction): MediaRepository => ({

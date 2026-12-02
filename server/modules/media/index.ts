@@ -20,7 +20,8 @@ export {
   UPLOAD_URL_SECONDS,
   UPLOADS_PER_DAY,
 } from './application/uploads'
-export { drizzleMediaRepository } from './infrastructure/drizzle-media-repository'
+export { drizzleAccountCaptures, drizzleMediaRepository } from './infrastructure/drizzle-media-repository'
+export { purgeAccountMedia, type AccountCaptures } from './application/account-media'
 export { DOWNLOAD_URL_SECONDS, DOWNLOADS_PER_HOUR, purgeDownloads, requestDownload } from './application/downloads'
 export type { DownloadLog } from './application/ports'
 export { drizzleDownloadLog } from './infrastructure/drizzle-download-log'

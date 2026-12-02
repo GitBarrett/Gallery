@@ -106,7 +106,7 @@ Pas de bibliothèque de décodage d'image dans le Worker (limite mémoire), à l
 | appeals | (v1.x, T-71) id, decision_id (unique), user_id, message, status (`open`/`accepted`/`rejected`), resolution, handled_by (≠ auteur de la décision), handled_at, created_at |
 | contest_like_signals | (v1.x, T-64c) contest_id, photo_id, user_id, ip_hash (HMAC avec une clé dérivée de `CONTEST_IP_KEY` et de l'id du concours ; préfixe `/64` en IPv6), created_at — rempli seulement pour les likes sur une participation d'un concours ouvert ; purgé 30 jours après `closed` |
 | downloads | user_id, photo_id, day, PK(user_id, photo_id, day) — déduplication du compteur |
-| audit_log | id, actor_id, action, target_type, target_id, before jsonb, after jsonb, ip_hash, created_at — insertion seule (rôle base sans UPDATE/DELETE) |
+| audit_log | id, actor_id, actor_ref (`deleted:<8 hex>` d'un compte staff purgé), action, target_type, target_id, before jsonb, after jsonb, ip_hash, created_at — insertion seule (rôle base sans UPDATE/DELETE) ; seule réécriture permise : la fonction `pseudonymize_audit` de la purge d'un compte (ADR-021) |
 | processed_messages | message_id, consumer, processed_at — idempotence des consommateurs de Queue |
 | outbox | id, topic, payload jsonb, created_at, published_at — événements écrits dans la même transaction que la donnée métier, relayés vers les Queues (cf. `10-clean-architecture.md` § 4) |
 
