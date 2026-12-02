@@ -24,13 +24,14 @@ useUnreadPolling(computed(() => Boolean(me.value)))
 <template>
   <div class="layout">
     <a href="#content" class="skip-link">{{ $t('layout.skipToContent') }}</a>
-    <ConsentPanel />
     <BugReportModal />
     <AppHeader :flags="flags" :username="username" :avatar-url="me?.avatarUrl ?? null" :over-hero="overHero" />
     <OfflineBanner />
     <main id="content" tabindex="-1" class="content"><slot /></main>
     <InstallBanner />
     <AppFooter />
+    <!-- Last: sticks to the bottom of the screen, then rests under the footer, hiding nothing for good (Q110) -->
+    <ConsentPanel />
     <UpdateToast />
     <AppTabBar :flags="flags" :username="username" />
   </div>

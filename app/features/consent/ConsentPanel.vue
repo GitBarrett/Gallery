@@ -45,8 +45,18 @@ watch(panelOpen, (open) => {
 
 <style scoped>
 .banner {
-  border-bottom: var(--border-width) solid var(--color-border-subtle);
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-header);
+  border-top: var(--border-width) solid var(--color-border-subtle);
   background: var(--color-surface);
+}
+
+/* Above the fixed tab bar */
+@media (width < 768px) {
+  .banner {
+    bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+  }
 }
 
 .inner {
