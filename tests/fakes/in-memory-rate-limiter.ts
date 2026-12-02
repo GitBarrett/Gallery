@@ -19,5 +19,9 @@ export function inMemoryRateLimiter(clock: Clock): AttemptCounter {
       const { key, retryAfterSeconds } = keyOf(rule, subject)
       return (counts.get(key) ?? 0) < rule.limit ? { allowed: true } : { allowed: false, retryAfterSeconds }
     },
+    async remaining(rule, subject) {
+      const { key, retryAfterSeconds } = keyOf(rule, subject)
+      return { remaining: Math.max(0, rule.limit - (counts.get(key) ?? 0)), retryAfterSeconds }
+    },
   }
 }

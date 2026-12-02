@@ -204,6 +204,13 @@
       "when": 1796147728263,
       "tag": "0028_banned_identities",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796156785542,
+      "tag": "0029_simple_stingray",
+      "breakpoints": true
     }
   ]
 }

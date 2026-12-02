@@ -43,5 +43,15 @@ export function attemptCounterContract(name: string, make: () => Promise<Attempt
       expect(await counter.peek(rule, who)).toEqual(reached)
       expect(await counter.peek(rule, `subject-${crypto.randomUUID()}`)).toEqual({ allowed: true })
     })
+
+    it('reports remaining attempts in the current window without counting', async () => {
+      const counter = await make()
+      const who = `subject-${crypto.randomUUID()}`
+      const initial = await counter.remaining(rule, who)
+      expect(initial.remaining).toBe(rule.limit)
+      expect(initial.retryAfterSeconds).toBeGreaterThan(0)
+      await counter.consume(rule, who)
+      expect((await counter.remaining(rule, who)).remaining).toBe(rule.limit - 1)
+    })
   })
 }
