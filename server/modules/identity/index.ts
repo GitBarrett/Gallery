@@ -78,8 +78,10 @@ export {
 export { argon2idHasher } from './infrastructure/argon2id-hasher'
 export {
   drizzleIdentityRepository,
+  purgeEndedInvites,
   purgeExpiredBans,
   purgeExpiredRedirects,
+  purgeOldAudit,
   liftEndedSuspensions,
   purgeExpiredTokens,
 } from './infrastructure/drizzle-identity-repository'

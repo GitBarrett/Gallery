@@ -67,6 +67,13 @@ describe('migrations (T-05a)', () => {
     expect(await can('outbox', 'UPDATE')).toBe(true)
   })
 
+  it('let the application role delete audit_log entries only through purge_audit_log (2 years)', async () => {
+    const [row] = await sql`select has_function_privilege('app_rw', 'purge_audit_log()', 'EXECUTE') as app,
+        (select prosecdef from pg_proc where proname = 'purge_audit_log') as definer,
+        exists (select from pg_proc, aclexplode(proacl) where proname = 'purge_audit_log' and grantee = 0) as public`
+    expect(row).toEqual({ app: true, definer: true, public: false })
+  })
+
   it('US-09.2 let the application role rewrite audit_log only through pseudonymize_audit', async () => {
     const [row] = await sql`select has_function_privilege('app_rw', 'pseudonymize_audit(uuid, text)', 'EXECUTE') as app,
         (select prosecdef from pg_proc where proname = 'pseudonymize_audit') as definer,
