@@ -47,6 +47,11 @@ const schema = z
     R2_SECRET_ACCESS_KEY: z.string().trim().min(1).optional(),
     // Consent page of the fake OAuth providers: a test route, only on previews and in tests (ADR-013)
     NUXT_FAKE_OAUTH_CONSENT_URL: z.url().optional(),
+    // GitHub App for bug reports (US-60, T-54b): optional at startup
+    GITHUB_APP_ID: z.string().trim().min(1).optional(),
+    GITHUB_APP_INSTALLATION_ID: z.string().trim().min(1).optional(),
+    GITHUB_APP_PRIVATE_KEY: z.string().trim().min(1).optional(),
+    GITHUB_FEEDBACK_REPO: z.string().trim().min(1).optional(),
   })
   .refine((env) => !(env.NUXT_DEPLOY_ENV === 'production' && env.NUXT_FAKE_PROVIDERS === 'true'), {
     path: ['NUXT_FAKE_PROVIDERS'],
@@ -78,6 +83,10 @@ export interface Config {
   r2Bucket?: string
   r2AccessKeyId?: string
   r2SecretAccessKey?: string
+  githubAppId?: string
+  githubAppInstallationId?: string
+  githubAppPrivateKey?: string
+  githubFeedbackRepo?: string
 }
 
 /** Validates the environment; a missing or invalid variable fails the startup, without printing its value. */
@@ -109,5 +118,9 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     r2Bucket: parsed.data.R2_BUCKET,
     r2AccessKeyId: parsed.data.R2_ACCESS_KEY_ID,
     r2SecretAccessKey: parsed.data.R2_SECRET_ACCESS_KEY,
+    githubAppId: parsed.data.GITHUB_APP_ID,
+    githubAppInstallationId: parsed.data.GITHUB_APP_INSTALLATION_ID,
+    githubAppPrivateKey: parsed.data.GITHUB_APP_PRIVATE_KEY,
+    githubFeedbackRepo: parsed.data.GITHUB_FEEDBACK_REPO,
   }
 }

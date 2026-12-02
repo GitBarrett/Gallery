@@ -1,8 +1,8 @@
 import type { BugReportRepository, NewBugReport } from '../../server/modules/feedback'
 
-/** In-memory BugReportRepository for feedback use case tests. */
+/** In-memory BugReportRepository for feedback use case tests (T-54a / T-54b). */
 export function inMemoryBugReportRepository() {
-  const reports: NewBugReport[] = []
+  const reports: Array<NewBugReport & { githubIssueNumber?: number | null }> = []
   const accountsCreated = new Map<string, Date>()
   const admins = new Set<string>()
 
@@ -37,7 +37,30 @@ export function inMemoryBugReportRepository() {
       return [...admins]
     },
     async create(report: NewBugReport) {
-      reports.push(report)
+      reports.push({ ...report, githubIssueNumber: null })
+    },
+    async findById(id) {
+      const found = reports.find((r) => r.id === id)
+      return found ? { ...found, githubIssueNumber: found.githubIssueNumber ?? null } : null
+    },
+    async markSent(id, githubIssueNumber, screenshotKey) {
+      const target = reports.find((r) => r.id === id)
+      if (!target) return
+      target.status = target.duplicateOf ? 'duplicate' : 'sent'
+      target.githubIssueNumber = githubIssueNumber
+      if (screenshotKey !== undefined) target.screenshotKey = screenshotKey
+    },
+    async markSpam(id) {
+      const target = reports.find((r) => r.id === id)
+      if (!target) return false
+      target.status = 'spam'
+      return true
+    },
+    async listRecent(limit = 100) {
+      return [...reports]
+        .reverse()
+        .slice(0, limit)
+        .map((r) => ({ ...r, githubIssueNumber: r.githubIssueNumber ?? null }))
     },
   }
 

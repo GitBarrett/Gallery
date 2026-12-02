@@ -88,6 +88,11 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   // Bug reports (US-60, T-54a): open to visitors (cant_sign_in only) and verified members (including suspended)
   'POST /api/bug-reports': { access: 'public', row: '`GET /api/bug-reports/status`, `POST /api/bug-reports`' },
   'GET /api/bug-reports/status': { access: 'public', row: '`GET /api/bug-reports/status`, `POST /api/bug-reports`' },
+  'GET /api/admin/bug-reports': { access: 'admin', row: '`/api/admin/users/{id}/role`, `/settings`, `/legal`' },
+  'POST /api/admin/bug-reports/[id]/spam': {
+    access: 'admin',
+    row: '`/api/admin/users/{id}/role`, `/settings`, `/legal`',
+  },
   'GET /api/notifications/unread-count': { access: 'member', row: '`/api/notifications*`' },
   'POST /api/notifications/[id]/read': { access: 'member', row: '`/api/notifications*`' },
   'POST /api/notifications/read-all': { access: 'member', row: '`/api/notifications*`' },

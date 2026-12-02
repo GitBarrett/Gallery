@@ -21,6 +21,9 @@ else if (me.value.role === 'user') await navigateTo(localePath('/'))
     <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/settings')">{{ t('admin.settingsLink') }}</NuxtLink>
     <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/audit')">{{ t('admin.auditLink') }}</NuxtLink>
     <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/invites')">{{ t('admin.invitesLink') }}</NuxtLink>
+    <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/bug-reports')">{{
+      t('admin.bugReportsLink')
+    }}</NuxtLink>
     <StaffAccounts :my-id="me.id" :admin="me.role === 'admin'" />
   </section>
 </template>

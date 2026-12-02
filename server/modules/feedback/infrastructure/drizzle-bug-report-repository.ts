@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, inArray, isNull, sql } from 'drizzle-orm'
 import type { Db, Transaction } from '../../../db/client'
-import { bugReports, users } from '../../../db/schema'
+import { auditLog, bugReports, users } from '../../../db/schema'
 import type { BugReportRepository } from '../application/ports'
 
 export const drizzleBugReportRepository = (db: Db | Transaction): BugReportRepository => ({
@@ -67,5 +67,42 @@ export const drizzleBugReportRepository = (db: Db | Transaction): BugReportRepos
 
   async create(report) {
     await db.insert(bugReports).values(report)
+  },
+
+  async findById(id) {
+    const [row] = await db.select().from(bugReports).where(eq(bugReports.id, id))
+    return (row as ReturnType<typeof Object> & typeof row) ?? null
+  },
+
+  async markSent(id, githubIssueNumber, screenshotKey) {
+    await db
+      .update(bugReports)
+      .set({
+        status: sql`case when ${bugReports.duplicateOf} is not null then 'duplicate' else 'sent' end`,
+        githubIssueNumber,
+        ...(screenshotKey !== undefined ? { screenshotKey } : {}),
+      })
+      .where(eq(bugReports.id, id))
+  },
+
+  async markSpam(id, actorId) {
+    const [existing] = await db.select({ status: bugReports.status }).from(bugReports).where(eq(bugReports.id, id))
+    if (!existing) return false
+    await db.update(bugReports).set({ status: 'spam' }).where(eq(bugReports.id, id))
+    await db.insert(auditLog).values({
+      id: crypto.randomUUID(),
+      actorId,
+      action: 'bug_report.spam',
+      targetType: 'bug_report',
+      targetId: id,
+      before: { status: existing.status },
+      after: { status: 'spam' },
+    })
+    return true
+  },
+
+  async listRecent(limit = 100) {
+    const rows = await db.select().from(bugReports).orderBy(desc(bugReports.createdAt)).limit(limit)
+    return rows as unknown as Awaited<ReturnType<NonNullable<BugReportRepository['listRecent']>>>
   },
 })

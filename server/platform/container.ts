@@ -151,7 +151,13 @@ import {
   unlikePhoto,
   viewLike,
 } from '../modules/social'
-import { drizzleBugReportRepository, getBugReportStatus, submitBugReport } from '../modules/feedback'
+import {
+  drizzleBugReportRepository,
+  getBugReportStatus,
+  listAdminBugReports,
+  markBugReportSpam,
+  submitBugReport,
+} from '../modules/feedback'
 import { systemClock, type Clock } from './clock'
 import { EMAIL_FROM, type Config } from './config'
 import { uuidV7Generator, type IdGenerator } from './ids'
@@ -229,6 +235,8 @@ export interface Container {
   feedback: {
     submitBugReport: UseCase<typeof submitBugReport>
     getStatus: UseCase<typeof getBugReportStatus>
+    adminList: UseCase<typeof listAdminBugReports>
+    adminMarkSpam: UseCase<typeof markBugReportSpam>
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
@@ -631,6 +639,8 @@ export function createContainer({
           hmac: hmacFingerprint(ipHashKey()),
           clock,
         })(cmd),
+      adminList: (cmd) => listAdminBugReports({ repo: drizzleBugReportRepository(db()) })(cmd),
+      adminMarkSpam: (cmd) => markBugReportSpam({ repo: drizzleBugReportRepository(db()), clock })(cmd),
     },
     identity: {
       signup: (cmd) =>

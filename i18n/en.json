@@ -741,7 +741,14 @@
     "catalogLink": "Catalogue",
     "settingsLink": "Site settings",
     "auditLink": "Audit log",
-    "invitesLink": "Invitations & waiting list"
+    "invitesLink": "Invitations & waiting list",
+    "bugReportsLink": "Bug reports"
+  },
+  "adminBugReports": {
+    "title": "Bug reports",
+    "empty": "No bug reports.",
+    "markSpam": "Mark as spam",
+    "markedSpam": "Bug report marked as spam."
   },
   "adminSettings": {
     "title": "Site settings",
