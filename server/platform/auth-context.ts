@@ -58,6 +58,8 @@ type OAuthFlow = {
   locale?: 'en' | 'fr'
   invite?: string
   pending?: PendingOAuth
+  /** A reauthentication of the current session, started from the account (US-09.1). */
+  reauth?: boolean
 }
 
 /**

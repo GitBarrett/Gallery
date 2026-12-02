@@ -20,6 +20,7 @@ const AccountEmail = z.strictObject({
     'account_banned',
     'email_change',
     'email_change_alert',
+    'deletion_cancel',
   ]),
   userId: z.uuid(),
   newEmail: z.email().max(254).optional(),

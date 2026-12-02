@@ -1,6 +1,6 @@
 import type { Clock } from '../../../platform/clock'
 import type { IdGenerator } from '../../../platform/ids'
-import { hashToken, newToken, RESET_TTL_MS, VERIFY_TTL_MS } from './email-tokens'
+import { DELETION_GRACE_MS, hashToken, newToken, RESET_TTL_MS, VERIFY_TTL_MS } from './email-tokens'
 import type { IdentityRepository, Locale, Mailer } from './ports'
 
 export type AccountEmail = {
@@ -14,6 +14,7 @@ export type AccountEmail = {
     | 'account_banned'
     | 'email_change'
     | 'email_change_alert'
+    | 'deletion_cancel'
   userId: string
   /** `email_change` only: the address to confirm, which receives the link (US-07.2). */
   newEmail?: string
@@ -28,6 +29,7 @@ const LINKS = {
   verify: { type: 'verify', ttlMs: VERIFY_TTL_MS, page: '/verify-email' },
   reset: { type: 'reset', ttlMs: RESET_TTL_MS, page: '/reset' },
   email_change: { type: 'email_change', ttlMs: VERIFY_TTL_MS, page: '/confirm-email' },
+  deletion_cancel: { type: 'deletion_cancel', ttlMs: DELETION_GRACE_MS, page: '/cancel-deletion' },
 } as const
 
 /** The page an email without a single-use link points to; the sign-in for the others. */
@@ -108,6 +110,13 @@ ${link}`,
         `once the new address is confirmed.\n\nIf it was you, there is nothing to do. If it was not, change your ` +
         `password now from the sign-in page:\n${link}`,
     },
+    deletion_cancel: {
+      subject: 'Your account will be deleted in 30 days',
+      text: (name, link) =>
+        `Hello ${name},\n\nYour Legendary Shots account and your captures will be deleted for good in 30 days. ` +
+        `Until then, they are hidden and you are signed out.\n\nChanged your mind? Cancel the deletion here:\n` +
+        `${link}\n\nIf you did not ask for it, cancel it, then change your password.`,
+    },
   },
   fr: {
     verify: {
@@ -178,6 +187,13 @@ ${link}`,
         `Bonjour ${name},\n\nQuelqu'un a demandé à changer l'email de votre compte Legendary Shots. Il ne ` +
         `change qu'une fois la nouvelle adresse confirmée.\n\nSi c'était vous, il n'y a rien à faire. Sinon, ` +
         `changez tout de suite votre mot de passe depuis la page de connexion :\n${link}`,
+    },
+    deletion_cancel: {
+      subject: 'Votre compte sera supprimé dans 30 jours',
+      text: (name, link) =>
+        `Bonjour ${name},\n\nVotre compte Legendary Shots et vos captures seront supprimés définitivement dans ` +
+        `30 jours. D'ici là, ils sont masqués et vous êtes déconnecté.\n\nVous avez changé d'avis ? Annulez la ` +
+        `suppression ici :\n${link}\n\nSi vous ne l'avez pas demandée, annulez-la, puis changez votre mot de passe.`,
     },
   },
 }

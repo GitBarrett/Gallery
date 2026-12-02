@@ -265,6 +265,10 @@ export interface IdentityRepository {
   /** Revokes an active session of `userId`; `false` when none matches (another member's, unknown or ended). */
   revokeUserSession(userId: string, idHash: string, at: Date): Promise<boolean>
   revokeOtherSessions(userId: string, keptIdHash: string, at: Date): Promise<void>
+  /** `pending_deletion` since `at`, every session revoked (US-09.1). */
+  requestDeletion(userId: string, at: Date): Promise<void>
+  /** Active again if it was `pending_deletion`; `false` otherwise (US-09.4). */
+  cancelDeletion(userId: string): Promise<boolean>
   findMfa(userId: string): Promise<MfaState | null>
   /** Stores a new secret waiting for its first code; does nothing once the TOTP is enabled. */
   setPendingMfa(userId: string, secretEnc: string): Promise<void>

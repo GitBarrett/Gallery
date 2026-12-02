@@ -4,6 +4,8 @@ import type { Result } from '../../../../shared/domain/result'
 export const VERIFY_TTL_MS = 24 * 3600_000
 /** Validity of a password reset link (US-04.1). */
 export const RESET_TTL_MS = 3600_000
+/** A deletion can be cancelled for 30 days, then the account is purged (US-09.2). */
+export const DELETION_GRACE_MS = 30 * 24 * 3600_000
 
 /** Error of an identity use case, mapped to HTTP by the interface layer. */
 export type IdentityError =

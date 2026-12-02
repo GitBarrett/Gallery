@@ -52,9 +52,34 @@ export interface OAuthCallbackCommand {
   expected?: { state: string; verifier: string }
   userAgent?: string
   previousSessionId?: string
+  /** A reauthentication started from the account (08-securite.md § 3): the member of the current session. */
+  reauthUserId?: string
 }
 
-type CallbackOutcome = { kind: 'signed_in'; sessionId: string } | { kind: 'pending'; pending: PendingOAuth }
+type CallbackOutcome =
+  { kind: 'signed_in'; sessionId: string } | { kind: 'pending'; pending: PendingOAuth } | { kind: 'reauthenticated' }
+
+type Linked = { userId: string; status: string } | null
+type CallbackDeps = { repo: IdentityRepository; clock: Clock }
+
+/** A linked identity signs in, unless its account is banned or being deleted (US-02.2). */
+async function signInLinked(deps: CallbackDeps, cmd: OAuthCallbackCommand, account: NonNullable<Linked>) {
+  if (isEnded(account.status)) return err({ kind: 'oauth_failed' } as const)
+  const sessionId = await startSession(deps.repo, deps.clock.now(), { ...cmd, userId: account.userId })
+  return ok({ kind: 'signed_in', sessionId } as const)
+}
+
+/** Only an identity linked to the account of the session reauthenticates it, never another account's (US-09.1). */
+async function reauthenticate(
+  deps: CallbackDeps,
+  cmd: OAuthCallbackCommand,
+  account: Linked,
+): Promise<Result<CallbackOutcome, IdentityError>> {
+  const own = account !== null && account.userId === cmd.reauthUserId && !isEnded(account.status)
+  if (!own || !cmd.previousSessionId) return err({ kind: 'oauth_failed' })
+  await deps.repo.markReauthenticated(await hashToken(cmd.previousSessionId), deps.clock.now())
+  return ok({ kind: 'reauthenticated' })
+}
 
 /**
  * Return from the provider (US-02.1–5), open to visitors. The state is checked before anything else; a linked
@@ -73,11 +98,8 @@ export const oauthCallback =
       )
     if (!identity) return err({ kind: 'oauth_failed' })
     const account = await deps.repo.findOAuthAccount(provider, identity.subject)
-    if (account && isEnded(account.status)) return err({ kind: 'oauth_failed' })
-    if (account) {
-      const sessionId = await startSession(deps.repo, deps.clock.now(), { ...cmd, userId: account.userId })
-      return ok({ kind: 'signed_in', sessionId })
-    }
+    if (cmd.reauthUserId !== undefined) return reauthenticate(deps, cmd, account)
+    if (account) return signInLinked(deps, cmd, account)
     const emailTaken = identity.email !== null && (await deps.repo.findUserIdByEmail(identity.email)) !== null
     return ok({ kind: 'pending', pending: { provider, subject: identity.subject, email: identity.email, emailTaken } })
   }

@@ -161,6 +161,9 @@ export const api = {
   unlinkOAuth: (provider: 'google' | 'battlenet') =>
     call(`/api/me/oauth/${provider}`, z.unknown(), { method: 'DELETE' }),
   confirmEmail: (body: VerifyEmailBody) => call('/api/auth/email/confirm', z.unknown(), { method: 'POST', body }),
+  // Account deletion (US-09.1, US-09.4)
+  deleteAccount: () => call('/api/me/deletion', z.unknown(), { method: 'POST' }),
+  cancelDeletion: (body: VerifyEmailBody) => call('/api/auth/deletion/cancel', z.unknown(), { method: 'POST', body }),
   setSocialLinks: (body: SocialLinksBody) => call('/api/me/social-links', z.unknown(), { method: 'PUT', body }),
   // public profile (US-05.3); 404 NOT_FOUND for an unknown, banned or deleted account
   profile: (username: string, fetch?: typeof $fetch) =>

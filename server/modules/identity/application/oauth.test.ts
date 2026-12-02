@@ -99,6 +99,28 @@ describe('oauthCallback', () => {
     expect(sessions[1]).toMatchObject({ userId: 'ash', userAgentSummary: 'Firefox' })
   })
 
+  it('US-09.1 reauthenticates the current session with an identity of its own account, never another one', async () => {
+    const { callback, repo, sessions } = setup()
+    await passwordAccount(repo)
+    await repo.createSession({
+      idHash: await hashToken('mine'),
+      userId: 'ash',
+      lastSeenAt: clock.now(),
+      expiresAt: clock.now(),
+      userAgentSummary: null,
+    })
+    const reauth = { ...back, previousSessionId: 'mine', reauthUserId: 'ash' }
+    expect(await callback(reauth)).toEqual({ ok: false, error: { kind: 'oauth_failed' } }) // not linked
+    await repo.linkOAuthAccount({ id: 'l', userId: 'thrall', provider: 'google', subject: 'g-1' })
+    expect(await callback(reauth)).toEqual({ ok: false, error: { kind: 'oauth_failed' } }) // another account's
+    await repo.unlinkOAuthAccount('thrall', 'google')
+    await repo.linkOAuthAccount({ id: 'l2', userId: 'ash', provider: 'google', subject: 'g-1' })
+    expect(sessions[0]!.reauthAt).toBeUndefined()
+    expect(await callback(reauth)).toEqual({ ok: true, value: { kind: 'reauthenticated' } })
+    expect(sessions).toHaveLength(1) // no new session
+    expect(sessions[0]!.reauthAt).toEqual(clock.now())
+  })
+
   it('US-02.2 refuses a linked identity whose account is banned or being deleted', async () => {
     const { callback, repo, users, sessions } = setup()
     await passwordAccount(repo)

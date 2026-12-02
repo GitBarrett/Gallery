@@ -1,12 +1,14 @@
 import { OAuthCallbackQuery, OAuthProviderParams } from '../../../../shared/contracts/auth'
-import { oauthFlow, oauthFlowOf, sessionIdOf, startCookieSession } from '../../../platform/auth-context'
+import { getContext, oauthFlow, oauthFlowOf, sessionIdOf, startCookieSession } from '../../../platform/auth-context'
 
 // Return from the provider (US-02.1–5). The state is used once: it leaves the cookie whatever the outcome, so a
 // replayed callback gets 400. Refusal or provider error: back to the sign-in with a message (US-02.5).
 export default defineEventHandler(async (event) => {
   const { provider } = await getValidatedRouterParams(event, OAuthProviderParams.parse)
   const query = await getValidatedQuery(event, OAuthCallbackQuery.parse)
-  const { state, verifier, locale, invite } = await oauthFlowOf(event)
+  const { state, verifier, locale, invite, reauth } = await oauthFlowOf(event)
+  // A reauthentication needs the member of the current session; without one, it fails like a refused consent
+  const reauthUserId = reauth ? ((await getContext(event)).actor?.id ?? '') : undefined
   const result = await event.context.container.identity.oauthCallback({
     provider,
     state: query.state,
@@ -14,9 +16,14 @@ export default defineEventHandler(async (event) => {
     expected: state && verifier ? { state, verifier } : undefined,
     userAgent: getHeader(event, 'user-agent'),
     previousSessionId: await sessionIdOf(event),
+    reauthUserId,
   })
   const flow = await oauthFlow(event)
   const home = locale === 'fr' ? '/fr' : ''
+  if (reauth) {
+    await flow.clear()
+    return sendRedirect(event, `${home}/settings?reauth=${result.ok ? 'ok' : 'failed'}#delete-account`)
+  }
   if (!result.ok) {
     await flow.clear()
     if (result.error.kind === 'oauth_failed') return sendRedirect(event, `${home}/signin?oauth=failed`)
@@ -28,6 +35,6 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, `${home}/oauth/complete`)
   }
   await flow.clear()
-  await startCookieSession(event, result.value.sessionId)
+  if (result.value.kind === 'signed_in') await startCookieSession(event, result.value.sessionId)
   return sendRedirect(event, home || '/')
 })

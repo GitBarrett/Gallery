@@ -547,7 +547,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Home et Explore sur toutes les versions, filtre de version facultatif ; `/v/{version}` devient la galerie filtrée ; specs réécrites (02 § Catégories, stories de la grille et de la home).
   Stories : US-20.1, US-20.4, US-20.5, US-24.2, US-70.5. Tests : U, C, E.
 
-- [ ] **T-55a Suppression de compte : demande** (dép. T-17b)
+- [x] **T-55a Suppression de compte : demande** (dép. T-17b)
   `pending_deletion`, annulation par lien, écran et email de confirmation.
   Stories : US-09.1, US-09.3–4. Tests : U, I, E.
 

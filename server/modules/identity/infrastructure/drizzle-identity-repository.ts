@@ -365,6 +365,21 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
       .returning({ idHash: sessions.idHash })
     return revoked.length > 0
   },
+  async requestDeletion(userId, at) {
+    await db.update(users).set({ status: 'pending_deletion', deletionRequestedAt: at }).where(eq(users.id, userId))
+    await db
+      .update(sessions)
+      .set({ revokedAt: at })
+      .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+  },
+  async cancelDeletion(userId) {
+    const rows = await db
+      .update(users)
+      .set({ status: 'active', deletionRequestedAt: null })
+      .where(and(eq(users.id, userId), eq(users.status, 'pending_deletion')))
+      .returning({ id: users.id })
+    return rows.length > 0
+  },
   async revokeOtherSessions(userId, keptIdHash, at) {
     await db
       .update(sessions)

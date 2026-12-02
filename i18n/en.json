@@ -157,6 +157,16 @@
       "sent": "New link sent. Check your inbox.",
       "signIn": "Sign in to get a new link"
     },
+    "cancelDeletion": {
+      "title": "Account deletion",
+      "checking": "Checking your link…",
+      "requested": "Your account will be deleted in 30 days. Until then, it is hidden and you are signed out. We sent you an email with a link to cancel the deletion.",
+      "done": "The deletion is cancelled: your account and your captures are back. Sign in again to use them.",
+      "expired": "This link has expired: the 30 days are over.",
+      "invalid": "This link is not valid: it was already used, or is incomplete.",
+      "signIn": "Sign in",
+      "home": "Back to the home page"
+    },
     "confirmEmail": {
       "title": "Confirm your new email",
       "checking": "Checking your link…",
@@ -261,6 +271,17 @@
       "saved": "Password changed. Your other devices are signed out.",
       "wrong": "This is not your current password.",
       "none": "Your account has no password yet: set one with “Forgot password?” on the sign-in page."
+    },
+    "deletion": {
+      "title": "Delete my account",
+      "text": "Your account, your captures, comments and likes will be deleted for good after 30 days. Until then they are hidden, and a link sent by email cancels the deletion.",
+      "password": "Your password",
+      "submit": "Delete my account",
+      "oauth": "Confirm it is you with the account you sign in with:",
+      "confirmWith": "Confirm with {provider}",
+      "wrongPassword": "This is not your password.",
+      "expired": "More than 5 minutes have passed: confirm it is you again.",
+      "reauthFailed": "We could not confirm it is you: use an account linked to this one."
     },
     "linked": {
       "title": "Linked accounts",
