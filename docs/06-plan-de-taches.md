@@ -589,13 +589,21 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Réauthentification de moins de 5 min pour retirer un lien Google ou Battle.net ; email au titulaire quand un compte
   Google ou Battle.net est relié ou retiré. Stories : US-07.4. Tests : U, I, E.
 
-- [ ] **T-57i Durcissement : JavaScript et LCP** (dép. T-57c) — Q113, Q114
-  Sentry chargé après la page (option 2 de Q113), zod hors du navigateur (option 3), puis budgets JavaScript (250 Ko)
-  et LCP bloquants dans `scripts/lighthouse.mjs`. Stories : US-68.1. Tests : U, Lighthouse.
+- [x] **T-57i Durcissement : JavaScript et LCP** (dép. T-57c) — Q113, Q114
+  Sentry chargé à la première erreur (option 2 de Q113), zod hors du navigateur (option 3), puis budget JavaScript
+  (250 Ko) bloquant dans `scripts/lighthouse.mjs` (219 Ko mesurés) ; le LCP (3,2 s) devient
+  bloquant avec T-57k. Stories : US-68.1. Tests : U, Lighthouse.
 
-- [ ] **T-57j Durcissement : latence des API** (dép. T-57c) — Q114
-  Worker placé près de la base (ADR-022 : placement explicite dans la région de Neon), lectures de l'accueil et de la recherche en parallèle, puis p95
-  bloquant dans la CI. Stories : US-68.4. Tests : U, I, p95.
+- [x] **T-57j Durcissement : latence des API** (dép. T-57c) — Q114
+  Worker placé près de la base (ADR-022 : placement explicite dans la région de Neon) ; p95 mesuré en temps de
+  traitement du Worker (en-tête `Server-Timing`, previews seulement : depuis les runners américains, l'aller-retour vers
+  Francfort coûte à lui seul ≈ 250 ms) et bloquant dans la CI. Lectures en parallèle essayées puis retirées : aucun
+  gain mesuré. Stories : US-68.4. Tests : U, p95.
+
+- [ ] **T-57k Durcissement : LCP mobile** (dép. T-57j)
+  L'image principale de l'accueil et de la page photo fixe le LCP (3,2 s en 4G simulée, contre 1 s sur une page de
+  version) : préchargement de l'image LCP, variante plus légère en premier, puis LCP bloquant dans
+  `scripts/lighthouse.mjs`. Stories : US-68.1. Tests : Lighthouse.
 
 - [ ] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d, T-57f, T-57g, T-57h) — **action humaine** : relecture et validation par Adrien
   Checklist OWASP ASVS niveau 2 (V2, V3, V4, V5, V12, V13) remplie dans `docs/`, écarts corrigés ou listés.
