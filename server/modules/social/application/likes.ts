@@ -56,13 +56,19 @@ export const viewLike =
     return ok(await deps.repo.state(cmd.actor.id, cmd.photoId))
   }
 
-/** Unlike (US-30.1): any member removes their like of a public capture; the tiers told stay (US-71.4). */
+/**
+ * Unlike (US-30.1): a member removes their like of a public capture; the tiers told stay (US-71.4). Not while
+ * suspended (annexe B: the like routes answer 403 to a suspended member).
+ */
 export const unlikePhoto =
   (deps: Pick<Deps, 'uow'>) =>
-  async (cmd: { actor: Actor; photoId: string }): Promise<Result<Liked, SocialError>> =>
-    deps.uow.run(async (repo) => {
+  async (cmd: { actor: Actor; photoId: string }): Promise<Result<Liked, SocialError>> => {
+    const allowed = notSanctioned(cmd.actor)
+    if (!allowed.ok) return allowed
+    return deps.uow.run(async (repo) => {
       const target = await repo.target(cmd.photoId)
       if (!target?.public) return err({ kind: 'not_found' })
       const { likes } = await repo.remove(cmd.actor.id, cmd.photoId)
       return ok({ liked: false, likes })
     })
+  }

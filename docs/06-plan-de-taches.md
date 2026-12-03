@@ -577,7 +577,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   axe, clavier, cibles tactiles et 360 px sur chaque page publique (PDP comprise), aucune violation CSP en console sur home, PLP et PDP ; pièges de focus déjà couverts par les tests des modales.
   Stories : US-75. Tests : E.
 
-- [ ] **T-57f Durcissement : matrice d'autorisation complète** (dép. T-57a)
+- [x] **T-57f Durcissement : matrice d'autorisation complète** (dép. T-57a)
   Colonne « membre suspendu » (403 sur les routes qui publient, likent, commentent ou signalent) ajoutée à la matrice rejouée ; colonnes modérateur après TOTP et admin vérifiées (`admin-roles.test.ts`).
   Tests : I.
 

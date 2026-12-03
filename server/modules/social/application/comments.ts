@@ -98,6 +98,8 @@ export const postComment =
 /** Edit (US-31.3): its author, within 15 minutes, with the same rules as a new comment; marked edited. */
 export const editComment =
   (deps: Pick<Deps, 'repo' | 'clock'>) => async (cmd: { actor: Actor; commentId: string; body: string }) => {
+    const allowed = mayComment(cmd.actor) // annexe B: a suspended member no longer edits either
+    if (!allowed.ok) return allowed
     const body = validateComment(cmd.body)
     const comment = await deps.repo.find(cmd.commentId)
     if (!comment) return err<SocialError>({ kind: 'not_found' })

@@ -22,7 +22,7 @@ const account = (name: string) => ({
   username: `matrix_${name}_${run}`,
   password: `a long passphrase ${run}`,
 })
-const cookies = { member: '', staff: '' }
+const cookies = { member: '', staff: '', suspended: '' }
 
 // A valid body where the validation would answer 400 before the use case declares its policy
 const BODIES: Record<string, unknown> = {
@@ -79,9 +79,23 @@ const ADMIN_ID = crypto.randomUUID()
 // The sign-out ends the member's session: last
 const routes = Object.entries(ROUTES).sort(([a], [b]) => Number(a.endsWith('signout')) - Number(b.endsWith('signout')))
 
-function call(route: string, as: 'visitor' | keyof typeof cookies) {
+// A suspended member is refused by the use case, past the validation: valid bodies and a UUID id (T-57f)
+const UUID = crypto.randomUUID()
+const SUSPENDED_BODIES: Record<string, unknown> = {
+  'POST /api/me/avatar-upload-url': { contentType: 'image/png', bytes: 100_000, width: 512, height: 512 },
+  'POST /api/me/avatar/complete': { version: UUID },
+  'POST /api/photos/upload-url': { contentType: 'image/png', bytes: 1_000_000, width: 1920, height: 1080 },
+  'POST /api/photos/[id]/complete': { title: 'Matrix', gameVersion: 'retail' },
+  'PATCH /api/photos/[id]': { title: 'Matrix' },
+  'POST /api/photos/[id]/comments': { body: 'Nice light.' },
+  'PATCH /api/comments/[id]': { body: 'Nice light.' },
+  'POST /api/reports': { targetType: 'photo', targetId: UUID, reason: 'spam' },
+}
+
+function call(route: string, as: 'visitor' | keyof typeof cookies, override: { id?: string; body?: unknown } = {}) {
   const [method, path] = route.split(' ') as [string, string]
-  const param = (key: string) => (key === 'id' && path.startsWith('/api/admin/') ? ADMIN_ID : PARAMS[key]!)
+  const param = (key: string) =>
+    key === 'id' ? (override.id ?? (path.startsWith('/api/admin/') ? ADMIN_ID : PARAMS.id!)) : PARAMS[key]!
   const url = path.replace(/\[(\w+)\]/g, (_, key: string) => param(key)) + (QUERIES[route] ?? '')
   return fetch(url, {
     method,
@@ -92,7 +106,7 @@ function call(route: string, as: 'visitor' | keyof typeof cookies) {
       ...(method === 'GET' ? {} : { 'content-type': 'application/json' }),
       ...(as === 'visitor' ? {} : { cookie: cookies[as] }),
     },
-    ...(method === 'GET' ? {} : { body: JSON.stringify(BODIES[route] ?? {}) }),
+    ...(method === 'GET' ? {} : { body: JSON.stringify(override.body ?? BODIES[route] ?? {}) }),
   })
 }
 
@@ -107,8 +121,8 @@ beforeAll(async () => {
       },
       body: JSON.stringify(body),
     })
-  for (const as of ['member', 'staff'] as const) {
-    const { email, password, username } = account(as)
+  for (const as of ['member', 'staff', 'suspended'] as const) {
+    const { email, password, username } = account(as === 'suspended' ? 'susp' : as) // usernames: 24 at most
     const token = crypto.randomUUID()
     const tokenHash = createHash('sha256').update(token).digest('hex')
     await db
@@ -128,6 +142,12 @@ beforeAll(async () => {
     const signedIn = await post('/api/auth/signin', { email, password })
     cookies[as] = (signedIn.headers.get('set-cookie') ?? '').split(';')[0]!
     expect(cookies[as]).toMatch(/=/)
+    // Suspended once signed in: the session reads the status at each request (US-53.2)
+    if (as === 'suspended')
+      await db
+        .update(users)
+        .set({ status: 'suspended', suspendedUntil: new Date(Date.now() + 86_400_000) })
+        .where(eq(users.email, email))
   }
 })
 
@@ -151,6 +171,21 @@ describe('authorization matrix', () => {
     else if (access === 'member_reauth')
       expect((await response.json()).error.details).toMatchObject({ reason: 'reauth_required' })
     else expect([401, 403]).not.toContain(response.status)
+  })
+
+  // Column « Suspendu » of annexe B (T-57f): refused where it posts, likes, comments or reports; open elsewhere
+  const sanctioned = routes.filter(([, { sanctioned }]) => sanctioned)
+  it.each(sanctioned)('US-53.2 %s as a suspended member: 403 suspended', async (route) => {
+    const response = await call(route, 'suspended', { id: crypto.randomUUID(), body: SUSPENDED_BODIES[route] })
+    expect((await response.json()).error.details).toMatchObject({ reason: 'suspended' })
+  })
+
+  const openToSuspended = routes.filter(
+    ([, { access, sanctioned }]) => ['member', 'member_reauth'].includes(access) && !sanctioned,
+  )
+  it.each(openToSuspended)('US-53.2 %s as a suspended member: not refused for the suspension', async (route) => {
+    const body = await (await call(route, 'suspended')).json().catch(() => null)
+    expect(body?.error?.details?.reason).not.toBe('suspended')
   })
 
   const staffRoutes = routes.filter(([, { access }]) => access === 'staff')

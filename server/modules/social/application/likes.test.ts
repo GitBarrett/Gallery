@@ -54,6 +54,11 @@ describe('likePhoto', () => {
       ok: false,
       error: { kind: 'forbidden', reason: 'suspended' },
     })
+    // annexe B: nor unlike while suspended
+    expect(await s.unlike({ actor: anActor({ id: 'u-out', status: 'suspended' }), photoId: P })).toEqual({
+      ok: false,
+      error: { kind: 'forbidden', reason: 'suspended' },
+    })
   })
 
   it('does not find a capture that is not public, nor a missing one', async () => {

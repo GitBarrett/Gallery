@@ -142,6 +142,15 @@ describe('editComment', () => {
     })
   })
 
+  it('US-08.1 refuses the edit of a suspended author (annexe B)', async () => {
+    const s = setup()
+    const { id } = await posted(s)
+    expect(await s.edit({ actor: { ...ash, status: 'suspended' }, commentId: id, body: 'Still mine' })).toEqual({
+      ok: false,
+      error: { kind: 'forbidden', reason: 'suspended' },
+    })
+  })
+
   it('US-31.3 refuses the comment of another member, an insult, and a missing comment', async () => {
     const s = setup()
     const { id } = await posted(s)

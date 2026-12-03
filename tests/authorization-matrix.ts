@@ -10,7 +10,9 @@
 
 export type Access = 'public' | 'member' | 'member_reauth' | 'staff' | 'staff_mfa' | 'admin'
 
-export const ROUTES: Record<string, { access: Access; row: string }> = {
+// `sanctioned`: 403 `suspended` for a suspended member (annexe B, column « Suspendu », T-57f): posting, liking,
+// commenting, reporting. Every other member route stays open to them.
+export const ROUTES: Record<string, { access: Access; row: string; sanctioned?: true }> = {
   'GET /api/health': { access: 'public', row: 'Lectures publiques' },
   'GET /api/settings/public': { access: 'public', row: 'Lectures publiques' },
   'GET /api/game-versions': { access: 'public', row: 'Lectures publiques' },
@@ -78,8 +80,16 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'DELETE /api/me/oauth/[provider]': { access: 'member', row: 'Compte' },
   'GET /api/me/photos': { access: 'member', row: 'Compte' },
   'GET /api/me/photos/[id]': { access: 'member', row: 'Compte' },
-  'POST /api/me/avatar-upload-url': { access: 'member', row: '`POST /api/me/avatar-upload-url`, `avatar/complete`' },
-  'POST /api/me/avatar/complete': { access: 'member', row: '`POST /api/me/avatar-upload-url`, `avatar/complete`' },
+  'POST /api/me/avatar-upload-url': {
+    access: 'member',
+    row: '`POST /api/me/avatar-upload-url`, `avatar/complete`',
+    sanctioned: true,
+  },
+  'POST /api/me/avatar/complete': {
+    access: 'member',
+    row: '`POST /api/me/avatar-upload-url`, `avatar/complete`',
+    sanctioned: true,
+  },
   'GET /api/me/sessions': { access: 'member', row: 'Compte' },
   'DELETE /api/me/sessions/[id]': { access: 'member', row: 'Compte' },
   'POST /api/me/sessions/revoke-others': { access: 'member', row: 'Compte' },
@@ -87,7 +97,7 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'PUT /api/me/social-links': { access: 'member', row: '`GET/PUT /api/me/social-links`' },
   // The member's own notifications only (another's: 404), verified or not
   'GET /api/notifications': { access: 'member', row: '`/api/notifications*`' },
-  'POST /api/reports': { access: 'member', row: '`POST /api/reports`' },
+  'POST /api/reports': { access: 'member', row: '`POST /api/reports`', sanctioned: true },
   // Bug reports (US-60, T-54a): open to visitors (cant_sign_in only) and verified members (including suspended)
   'POST /api/bug-reports': { access: 'public', row: '`GET /api/bug-reports/status`, `POST /api/bug-reports`' },
   'GET /api/bug-reports/status': { access: 'public', row: '`GET /api/bug-reports/status`, `POST /api/bug-reports`' },
@@ -100,18 +110,38 @@ export const ROUTES: Record<string, { access: Access; row: string }> = {
   'POST /api/notifications/[id]/read': { access: 'member', row: '`/api/notifications*`' },
   'POST /api/notifications/read-all': { access: 'member', row: '`/api/notifications*`' },
   // requireVerified + notSanctioned in the use cases (403 unverified or suspended), the owner's capture only (404)
-  'POST /api/photos/upload-url': { access: 'member', row: '`POST /api/photos/upload-url`, `/complete`' },
-  'POST /api/photos/[id]/complete': { access: 'member', row: '`POST /api/photos/upload-url`, `/complete`' },
-  'PATCH /api/photos/[id]': { access: 'member', row: '`PATCH /api/photos/{id}`' },
+  'POST /api/photos/upload-url': {
+    access: 'member',
+    row: '`POST /api/photos/upload-url`, `/complete`',
+    sanctioned: true,
+  },
+  'POST /api/photos/[id]/complete': {
+    access: 'member',
+    row: '`POST /api/photos/upload-url`, `/complete`',
+    sanctioned: true,
+  },
+  'PATCH /api/photos/[id]': { access: 'member', row: '`PATCH /api/photos/{id}`', sanctioned: true },
   'POST /api/photos/[id]/download': { access: 'member', row: '`POST /api/photos/{id}/download`' },
   'GET /api/photos/[id]/comments': { access: 'public', row: 'Lectures publiques' },
   'GET /api/users/[username]/photos': { access: 'public', row: 'Lectures publiques' },
-  'POST /api/photos/[id]/comments': { access: 'member', row: '`POST /api/photos/{id}/comments`' },
-  'PATCH /api/comments/[id]': { access: 'member', row: '`PATCH /api/comments/{id}`' },
+  'POST /api/photos/[id]/comments': {
+    access: 'member',
+    row: '`POST /api/photos/{id}/comments`',
+    sanctioned: true,
+  },
+  'PATCH /api/comments/[id]': { access: 'member', row: '`PATCH /api/comments/{id}`', sanctioned: true },
   'DELETE /api/comments/[id]': { access: 'member', row: '`DELETE /api/comments/{id}`' },
   'GET /api/photos/[id]/like': { access: 'member', row: '`GET/PUT/DELETE /api/photos/{id}/like`' },
-  'PUT /api/photos/[id]/like': { access: 'member', row: '`GET/PUT/DELETE /api/photos/{id}/like`' },
-  'DELETE /api/photos/[id]/like': { access: 'member', row: '`GET/PUT/DELETE /api/photos/{id}/like`' },
+  'PUT /api/photos/[id]/like': {
+    access: 'member',
+    row: '`GET/PUT/DELETE /api/photos/{id}/like`',
+    sanctioned: true,
+  },
+  'DELETE /api/photos/[id]/like': {
+    access: 'member',
+    row: '`GET/PUT/DELETE /api/photos/{id}/like`',
+    sanctioned: true,
+  },
   'DELETE /api/photos/[id]': { access: 'member', row: '`DELETE /api/photos/{id}`' },
 }
 
