@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { failedBudgets, failedThresholds, median, p95 } from './lighthouse-thresholds.mjs'
+import { appDuration, failedBudgets, failedThresholds, median, p95 } from './lighthouse-thresholds.mjs'
 
 const KIB = 1024
 const page = { script: 249 * KIB, total: 1100 * KIB, lcp: 2400, cls: 0.05 }
@@ -49,5 +49,12 @@ describe('API latency (US-68.4)', () => {
     const durations = Array.from({ length: 20 }, (_, i) => (i + 1) * 10) // 10 … 200 ms
     expect(p95(durations)).toBe(190)
     expect(p95([300, 5, 7])).toBe(300)
+  })
+
+  it('US-68.4 reads the time spent in the Worker from Server-Timing, among other entries', () => {
+    expect(appDuration('app;dur=42')).toBe(42)
+    expect(appDuration('cfExtPri;desc="x", app;dur=7.5')).toBe(7.5)
+    expect(appDuration('cache;dur=3')).toBeUndefined()
+    expect(appDuration(null)).toBeUndefined()
   })
 })

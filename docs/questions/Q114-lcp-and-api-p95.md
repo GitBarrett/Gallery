@@ -3,6 +3,11 @@
 - **Statut** : Tranchée par Adrien le 03/12/2026 : T-57c fusionnée avec JavaScript, LCP et p95 affichés sans bloquer ;
   T-57i applique les options 2 et 3 de Q113 puis rend JavaScript (250 Ko) et LCP bloquants ; T-57j active le Smart
   Placement, parallélise les lectures de l'accueil et de la recherche, puis rend le p95 bloquant.
+- **Appliquée** : T-57i, JavaScript à 219 Ko, bloquant. T-57j, Worker placé à Francfort (ADR-022, placement
+  explicite plutôt que Smart Placement), p95 vu des runners divisé par 3 à 6 (accueil 1,9 s → 0,33 s) ; les lectures
+  en parallèle n'ont rien apporté (retirées) ; depuis les runners américains, l'aller-retour vers Francfort coûte
+  ≈ 250 ms, le budget de 300 ms bloque donc sur le temps passé dans le Worker (Server-Timing, previews seulement).
+  Le LCP (3,2 s) ne dépend ni du JavaScript ni du serveur mais de l'image principale : T-57k.
 - **Contexte** : T-57c mesure sur la preview de chaque PR (PR #175, 03/12/2026).
   - **LCP** (US-68.1, < 2,5 s, mobile 4G simulée) : accueil 2,95 s, page photo 2,50 s, page de version 1,05 s. Q113
     reportait les options 2 et 3 (Sentry chargé après la page, zod hors du navigateur) « si le LCP mobile reste
