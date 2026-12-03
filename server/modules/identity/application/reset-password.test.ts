@@ -30,7 +30,7 @@ async function setup({ expiresAt = '2026-11-22T12:30:00Z', type = 'reset' as con
   const reset = resetPassword({
     uow,
     hasher: { hash: async (p) => `hashed:${p}`, verify: async () => ({ valid: false, needsRehash: false }) },
-    breaches: { isBreached: async (p) => p === 'password123' },
+    breaches: { isBreached: async (p) => p === 'password1234' },
     clock: fixedClock(now),
   })
   const passwordHash = () => fake.users[0]!.passwordHash
@@ -102,7 +102,7 @@ describe('resetPassword', () => {
       ok: false,
       error: { kind: 'invalid', field: 'password', reason: 'too_short' },
     })
-    expect(await reset({ ...cmd, password: 'password123' })).toEqual({
+    expect(await reset({ ...cmd, password: 'password1234' })).toEqual({
       ok: false,
       error: { kind: 'invalid', field: 'password', reason: 'breached' },
     })

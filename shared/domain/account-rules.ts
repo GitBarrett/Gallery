@@ -43,7 +43,7 @@ export function validateBio(bio: string): Result<string | null, BioProblem> {
 
 export function validatePassword(password: string): Result<string, PasswordProblem> {
   const length = [...password].length // code points: an emoji counts as one character
-  if (length < 10) return err('too_short')
+  if (length < 12) return err('too_short') // ASVS 2.1.1 (E1)
   if (length > 128) return err('too_long')
   return ok(password)
 }

@@ -47,6 +47,29 @@ describe('UiInput', () => {
     expect(described.map((id) => wrapper.get(`#${id}`).text())).toEqual(['12 characters minimum', 'Too short'])
   })
 
+  it('US-01.8 shows the password in clear and hides it again', async () => {
+    const reveal = { show: 'Show', hide: 'Hide' }
+    const wrapper = await mountSuspended(Input, { props: { label: 'Password', type: 'password', reveal } })
+    const input = wrapper.get('input')
+    const button = wrapper.get('button')
+    expect(button.attributes('type')).toBe('button')
+    expect(button.attributes('aria-controls')).toBe(input.attributes('id'))
+    expect(button.text()).toBe('Show password')
+    await button.trigger('click')
+    expect(input.attributes('type')).toBe('text')
+    expect(button.text()).toBe('Hide password')
+    await button.trigger('click')
+    expect(input.attributes('type')).toBe('password')
+    expect(await axeViolations(wrapper.element)).toEqual([])
+  })
+
+  it('offers no reveal button on a field that is not a password', async () => {
+    const wrapper = await mountSuspended(Input, {
+      props: { label: 'Email', type: 'email', reveal: { show: 'Show', hide: 'Hide' } },
+    })
+    expect(wrapper.find('button').exists()).toBe(false)
+  })
+
   it('has no serious accessibility violation, with or without an error', async () => {
     for (const error of [undefined, 'Too short']) {
       const wrapper = await mountSuspended(Input, { props: { label: 'Username', error } })

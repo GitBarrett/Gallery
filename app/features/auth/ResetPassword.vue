@@ -101,6 +101,7 @@ const resetPassword = () =>
         v-model="password"
         :label="t('auth.reset.password')"
         type="password"
+        :reveal="{ show: t('auth.reveal.show'), hide: t('auth.reveal.hide') }"
         required
         autocomplete="new-password"
         maxlength="512"

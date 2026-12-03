@@ -581,6 +581,14 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Colonne « membre suspendu » (403 sur les routes qui publient, likent, commentent ou signalent) ajoutée à la matrice rejouée ; colonnes modérateur après TOTP et admin vérifiées (`admin-roles.test.ts`).
   Tests : I.
 
+- [x] **T-57g Durcissement : mots de passe (ASVS E1, E2)** (dép. T-57f)
+  12 caractères minimum pour tout nouveau mot de passe, bouton « Show » / « Hide » sur chaque champ mot de passe.
+  Stories : US-01.1, US-01.8. Tests : U, C.
+
+- [ ] **T-57h Durcissement : comptes liés (ASVS E4, E5)** (dép. T-57g)
+  Réauthentification de moins de 5 min pour retirer un lien Google ou Battle.net ; email au titulaire quand un compte
+  Google ou Battle.net est relié ou retiré. Stories : US-07.4. Tests : U, I, E.
+
 - [x] **T-57i Durcissement : JavaScript et LCP** (dép. T-57c) — Q113, Q114
   Sentry chargé à la première erreur (option 2 de Q113), zod hors du navigateur (option 3), puis budget JavaScript
   (250 Ko) bloquant dans `scripts/lighthouse.mjs` (219 Ko mesurés) ; le LCP (3,2 s, en attente du serveur) devient
@@ -590,7 +598,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Smart Placement du Worker près de la base (ADR), lectures de l'accueil et de la recherche en parallèle, puis p95
   et LCP bloquants dans la CI. Stories : US-68.1, US-68.4. Tests : U, I, p95, Lighthouse.
 
-- [ ] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d, T-57f) — **action humaine** : relecture et validation par Adrien
+- [ ] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d, T-57f, T-57g, T-57h) — **action humaine** : relecture et validation par Adrien
   Checklist OWASP ASVS niveau 2 (V2, V3, V4, V5, V12, V13) remplie dans `docs/`, écarts corrigés ou listés.
 
 - [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11).
