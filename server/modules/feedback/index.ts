@@ -25,6 +25,7 @@ export {
   BUG_REPORT_SPAM_THRESHOLD,
 } from './domain/rules'
 export { drizzleBugReportRepository } from './infrastructure/drizzle-bug-report-repository'
+export { purgeOldBugReports } from './infrastructure/drizzle-retention'
 export { fakeGitHubClient, githubAppClient } from './infrastructure/github-client'
 export { feedbackConsumer } from './interface/feedback-consumer'
 export {

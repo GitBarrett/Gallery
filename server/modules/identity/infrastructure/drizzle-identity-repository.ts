@@ -468,6 +468,19 @@ export async function liftEndedSuspensions(db: Db, clock: Clock): Promise<void> 
     .where(and(eq(users.status, 'suspended'), lt(users.suspendedUntil, clock.now())))
 }
 
+/** Daily cron (03 § Crons, T-57a): audit entries past 2 years, through the only delete allowed (migration 0031). */
+export async function purgeOldAudit(db: Db | Transaction): Promise<void> {
+  await db.execute(sql`select purge_audit_log()`)
+}
+
+/** Daily cron (03 § Crons, T-57a): invitations 30 days after their use or their expiry. Idempotent. */
+export async function purgeEndedInvites(db: Db | Transaction, clock: Clock): Promise<void> {
+  const cutoff = new Date(clock.now().getTime() - 30 * 24 * 3600_000)
+  await db
+    .delete(betaInvites)
+    .where(or(lt(betaInvites.usedAt, cutoff), and(isNull(betaInvites.usedAt), lt(betaInvites.expiresAt, cutoff))))
+}
+
 /** Daily cron (03 § Crons): the fingerprints of banned accounts past their year (US-53.5). Idempotent. */
 export async function purgeExpiredBans(db: Db, clock: Clock): Promise<void> {
   await db.delete(bannedIdentities).where(lt(bannedIdentities.expiresAt, clock.now()))
