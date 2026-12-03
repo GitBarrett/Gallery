@@ -112,7 +112,7 @@ Pour toute tâche qui expose une route, un formulaire ou un traitement :
 - Unitaires : politiques d'autorisation, validation de fichiers (corpus de fichiers piégés dans `tests/fixtures/malicious/` : polyglotte JPEG/HTML, PNG à dimensions déclarées géantes, SVG renommé en .png, TGA tronqué), échappement GitHub, règles de mot de passe.
 - Intégration : matrice d'autorisation complète générée depuis l'inventaire des routes, rejeu de jetons, `state` OAuth invalide, CSRF (origine étrangère), en-têtes de sécurité présents.
 - E2E : XSS stockée (charge utile dans titre, commentaire, bio, pseudo affichée sans exécution), session révoquée après déconnexion et reset.
-- Scan dynamique **OWASP ZAP baseline** sur l'URL de preview, hebdomadaire et avant chaque mise en production (alertes « High » bloquantes).
+- Scan dynamique **OWASP ZAP baseline** sur l'URL de preview, hebdomadaire et avant chaque mise en production (alertes « High » bloquantes). Appliqué (Q112) : hebdomadaire sur la production, à la demande sur une preview, et après chaque mise en production sur la version déployée, avec retour à la version précédente sur une alerte « High ».
 - Revue manuelle avant ouverture publique : checklist OWASP ASVS niveau 2 (sections V2, V3, V4, V5, V12, V13), tenue dans `docs/securite-asvs-l2.md` (T-57e).
 
 ## 12. Réponse à incident

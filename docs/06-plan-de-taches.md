@@ -619,10 +619,12 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Fait : réglage `waitlist.openedAt` (hors admin) ; seules les inscriptions antérieures à l'ouverture sont purgées,
   celles d'un retour ultérieur au mode invitation restent.
 
-- [ ] **T-57m Durcissement : scan ZAP après chaque mise en production** (dép. T-57b) — Q112
+- [x] **T-57m Durcissement : scan ZAP après chaque mise en production** (dép. T-57b) — Q112
   Scan baseline ajouté à `deploy-production` sur la version qui vient d'être déployée ; une alerte « High » rétablit
   la version précédente (`wrangler rollback`) et fait échouer le déploiement.
   Tests : ZAP.
+  Fait : `zap.yml` réutilisable (`workflow_call`), appelé par `deploy-production` ; premier essai réel au prochain
+  déploiement.
 
 - [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11).
   Exécution de tous les parcours de `11-strategie-de-tests.md` § 5 sur la preview de release, puis **bêta en production** avec `features.inviteOnly` (20 à 30 photographes, ≥ 200 captures ; jamais sur une preview, protégée par Access), correction des retours. **Action humaine avant l'ouverture** : domaine (Q3) branché sur le Worker de production (API Cache de `/img` active), WAF, règle de limitation et Bot Fight Mode de la zone (`08-securite.md` § 2, Q24), domaine d'envoi Resend (SPF, DKIM, DMARC), Resend Pro et Neon Launch actifs (`05-finops.md`), décision sur le plan Cloudflare Pro.
