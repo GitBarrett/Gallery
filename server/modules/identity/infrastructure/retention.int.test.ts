@@ -1,8 +1,8 @@
 import { inArray } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { withRollback } from '../../../../tests/db'
-import { auditLog, betaInvites } from '../../../db/schema'
-import { purgeEndedInvites, purgeOldAudit } from './drizzle-identity-repository'
+import { auditLog, betaInvites, waitlistEntries } from '../../../db/schema'
+import { purgeEndedInvites, purgeOldAudit, purgeWaitlist } from './drizzle-identity-repository'
 
 const DAY = 24 * 3600_000
 const ago = (days: number) => new Date(Date.now() - days * DAY)
@@ -53,6 +53,36 @@ describe('identity retention (T-57a)', () => {
           ),
         )
       expect(left.map((r) => r.id).sort()).toEqual([rows[2]!.id, rows[3]!.id, rows[4]!.id].sort())
+    })
+  })
+
+  it('deletes the waitlist of before the opening 3 months after it, nothing before or without an opening (Q111)', async () => {
+    await withRollback(async (tx) => {
+      const rows = await tx
+        .insert(waitlistEntries)
+        .values([
+          { email: `w1-${crypto.randomUUID()}@example.com`, locale: 'en', createdAt: ago(100) },
+          { email: `w2-${crypto.randomUUID()}@example.com`, locale: 'fr', createdAt: ago(10) }, // after the opening
+        ])
+        .returning({ id: waitlistEntries.id })
+      const left = async () =>
+        (
+          await tx
+            .select({ id: waitlistEntries.id })
+            .from(waitlistEntries)
+            .where(
+              inArray(
+                waitlistEntries.id,
+                rows.map((r) => r.id),
+              ),
+            )
+        ).length
+      const clock = { now: () => new Date() }
+      await purgeWaitlist(tx, clock, null)
+      await purgeWaitlist(tx, clock, ago(80)) // opened under 3 months ago
+      expect(await left()).toBe(2)
+      await purgeWaitlist(tx, clock, ago(95))
+      expect(await left()).toBe(1)
     })
   })
 })

@@ -25,6 +25,7 @@ import {
   purgeExpiredBans,
   purgeExpiredRedirects,
   purgeOldAudit,
+  purgeWaitlist,
   liftEndedSuspensions,
   purgeExpiredTokens,
   resendMailer,
@@ -60,7 +61,7 @@ import {
   purgeOldBugReports,
   type FeedbackGitHubClient,
 } from '../modules/feedback'
-import { drizzleSettingsRepository, settingsReader } from '../modules/settings'
+import { drizzleSettingsRepository, settingsReader, waitlistOpenedAt } from '../modules/settings'
 import { EMAIL_FROM, FAKE_IP_HASH_KEY, loadConfig } from '../platform/config'
 import { uuidV7Generator } from '../platform/ids'
 import { createLogger, type Logger } from '../platform/logger'
@@ -264,6 +265,7 @@ const crons = (env: Bindings, logger: Logger): Record<string, CronHandler[]> => 
     withDb(env, (db) => purgeOldAudit(db)),
     withDb(env, (db) => purgeModerationHistory(db, systemClock)),
     withDb(env, (db) => purgeEndedInvites(db, systemClock)),
+    withDb(env, async (db) => purgeWaitlist(db, systemClock, await waitlistOpenedAt(db))), // Q111
     ...(env.R2
       ? [
           withDb(env, (db) =>

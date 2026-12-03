@@ -16,6 +16,8 @@ export interface AdminSettingsRepository {
     action: string
     now: Date
   }): Promise<void>
+  /** Writes the row only when the key has none. */
+  insertIfAbsent(key: string, value: unknown, now: Date): Promise<void>
 }
 
 export const getAdminSettings =
@@ -47,5 +49,8 @@ export const updateAdminSetting =
       action: 'settings.update',
       now,
     })
+    // Q111: the first switch out of the invitation mode starts the 3 months of the waitlist, never overwritten
+    if (cmd.key === 'features.inviteOnly' && checked.value === false)
+      await deps.repo.insertIfAbsent('waitlist.openedAt', now.toISOString(), now)
     return ok(undefined)
   }

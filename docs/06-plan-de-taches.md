@@ -612,10 +612,12 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Checklist OWASP ASVS niveau 2 (V2, V3, V4, V5, V12, V13) remplie dans `docs/`, écarts corrigés ou listés.
   Fait : `docs/securite-asvs-l2.md`, validée par Adrien le 03/12/2026.
 
-- [ ] **T-57l Durcissement : purge de la liste d'attente** (dép. T-57a) — Q111
+- [x] **T-57l Durcissement : purge de la liste d'attente** (dép. T-57a) — Q111
   Date du premier passage de `features.inviteOnly` à `false` enregistrée automatiquement (jamais écrasée) ; le cron
   quotidien supprime la liste d'attente 3 mois après cette date ; rien n'est supprimé tant qu'elle est vide.
   Tests : U, I.
+  Fait : réglage `waitlist.openedAt` (hors admin) ; seules les inscriptions antérieures à l'ouverture sont purgées,
+  celles d'un retour ultérieur au mode invitation restent.
 
 - [ ] **T-57m Durcissement : scan ZAP après chaque mise en production** (dép. T-57b) — Q112
   Scan baseline ajouté à `deploy-production` sur la version qui vient d'être déployée ; une alerte « High » rétablit
