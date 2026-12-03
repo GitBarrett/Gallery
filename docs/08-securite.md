@@ -113,7 +113,7 @@ Pour toute tâche qui expose une route, un formulaire ou un traitement :
 - Intégration : matrice d'autorisation complète générée depuis l'inventaire des routes, rejeu de jetons, `state` OAuth invalide, CSRF (origine étrangère), en-têtes de sécurité présents.
 - E2E : XSS stockée (charge utile dans titre, commentaire, bio, pseudo affichée sans exécution), session révoquée après déconnexion et reset.
 - Scan dynamique **OWASP ZAP baseline** sur l'URL de preview, hebdomadaire et avant chaque mise en production (alertes « High » bloquantes).
-- Revue manuelle avant ouverture publique : checklist OWASP ASVS niveau 2 (sections V2, V3, V4, V5, V12, V13).
+- Revue manuelle avant ouverture publique : checklist OWASP ASVS niveau 2 (sections V2, V3, V4, V5, V12, V13), tenue dans `docs/securite-asvs-l2.md` (T-57e).
 
 ## 12. Réponse à incident
 Runbook `docs/runbooks/incident.md` (à écrire, tâche dédiée) : qualification, révocation globale des sessions (`revoked_at` posé sur toutes les lignes de `sessions`, ou rotation de `NUXT_APP_SECRET` qui rend tous les cookies illisibles), rotation des clés, mode maintenance (flag `features.readonly`), notification CNIL sous 72 h si fuite de données personnelles, information des membres concernés.
