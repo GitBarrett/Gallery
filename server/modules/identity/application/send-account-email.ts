@@ -1,7 +1,7 @@
 import type { Clock } from '../../../platform/clock'
 import type { IdGenerator } from '../../../platform/ids'
 import { DELETION_GRACE_MS, hashToken, newToken, RESET_TTL_MS, VERIFY_TTL_MS } from './email-tokens'
-import type { IdentityRepository, Locale, Mailer } from './ports'
+import type { IdentityRepository, Locale, Mailer, OAuthProviderName } from './ports'
 
 export type AccountEmail = {
   template:
@@ -15,7 +15,11 @@ export type AccountEmail = {
     | 'email_change'
     | 'email_change_alert'
     | 'deletion_cancel'
+    | 'oauth_linked'
+    | 'oauth_unlinked'
   userId: string
+  /** `oauth_linked` and `oauth_unlinked` only: the provider (ASVS E4). */
+  provider?: OAuthProviderName
   /** `email_change` only: the address to confirm, which receives the link (US-07.2). */
   newEmail?: string
   /** `mfa_locked` only: the staff member whose TOTP is blocked, told to the admins (08-securite.md § 8). */
@@ -37,7 +41,11 @@ const PAGES: Partial<Record<AccountEmail['template'], string>> = {
   password_changed: '/reset',
   mfa_locked: '/admin',
   account_banned: '/terms',
+  oauth_linked: '/settings',
+  oauth_unlinked: '/settings',
 }
+
+const PROVIDER_NAMES: Record<OAuthProviderName, string> = { google: 'Google', battlenet: 'Battle.net' }
 
 type Texts = { subject: string; text: (username: string, link: string, detail?: string) => string }
 
@@ -117,6 +125,20 @@ ${link}`,
         `Until then, they are hidden and you are signed out.\n\nChanged your mind? Cancel the deletion here:\n` +
         `${link}\n\nIf you did not ask for it, cancel it, then change your password.`,
     },
+    oauth_linked: {
+      subject: 'A sign-in method was added to your account',
+      text: (name, link, provider) =>
+        `Hello ${name},\n\nA ${provider} account was just linked to your Legendary Shots account: it can now ` +
+        `sign you in.\n\nIf it was you, there is nothing to do. If it was not, unlink it and change your password ` +
+        `from your settings:\n${link}`,
+    },
+    oauth_unlinked: {
+      subject: 'A sign-in method was removed from your account',
+      text: (name, link, provider) =>
+        `Hello ${name},\n\nThe ${provider} account linked to your Legendary Shots account was just unlinked: it ` +
+        `no longer signs you in.\n\nIf it was you, there is nothing to do. If it was not, change your password ` +
+        `from your settings:\n${link}`,
+    },
   },
   fr: {
     verify: {
@@ -195,8 +217,26 @@ ${link}`,
         `30 jours. D'ici là, ils sont masqués et vous êtes déconnecté.\n\nVous avez changé d'avis ? Annulez la ` +
         `suppression ici :\n${link}\n\nSi vous ne l'avez pas demandée, annulez-la, puis changez votre mot de passe.`,
     },
+    oauth_linked: {
+      subject: 'Un moyen de connexion a été ajouté à votre compte',
+      text: (name, link, provider) =>
+        `Bonjour ${name},\n\nUn compte ${provider} vient d'être relié à votre compte Legendary Shots : il permet ` +
+        `désormais de vous connecter.\n\nSi c'était vous, il n'y a rien à faire. Sinon, retirez-le et changez ` +
+        `votre mot de passe depuis vos réglages :\n${link}`,
+    },
+    oauth_unlinked: {
+      subject: 'Un moyen de connexion a été retiré de votre compte',
+      text: (name, link, provider) =>
+        `Bonjour ${name},\n\nLe compte ${provider} relié à votre compte Legendary Shots vient d'être retiré : il ` +
+        `ne permet plus de vous connecter.\n\nSi c'était vous, il n'y a rien à faire. Sinon, changez votre mot de ` +
+        `passe depuis vos réglages :\n${link}`,
+    },
   },
 }
+
+/** The one detail a template shows: staff member, ban reason or provider. */
+const detailOf = ({ lockedUsername, reason, provider }: AccountEmail) =>
+  lockedUsername ?? reason ?? (provider && PROVIDER_NAMES[provider])
 
 /**
  * Consumer of the identity emails (queue `emails`). The token is created here, at sending time, so that it
@@ -204,7 +244,8 @@ ${link}`,
  */
 export const sendAccountEmail =
   (deps: { repo: IdentityRepository; mailer: Mailer; clock: Clock; ids: IdGenerator; siteUrl: string }) =>
-  async ({ template, userId, newEmail, lockedUsername, reason }: AccountEmail): Promise<void> => {
+  async (email: AccountEmail): Promise<void> => {
+    const { template, userId, newEmail } = email
     const recipient = await deps.repo.findRecipient(userId)
     const to = template === 'email_change' ? newEmail : recipient?.email
     if (!recipient || !to) return // account deleted in the meantime, or without email (Battle.net, Q55)
@@ -227,6 +268,6 @@ export const sendAccountEmail =
     await deps.mailer.send({
       to,
       subject: texts.subject,
-      text: texts.text(recipient.username, link, lockedUsername ?? reason),
+      text: texts.text(recipient.username, link, detailOf(email)),
     })
   }

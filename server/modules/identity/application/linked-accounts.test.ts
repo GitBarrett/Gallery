@@ -6,6 +6,7 @@ import { getAccount } from './email-change'
 import { unlinkOAuth } from './linked-accounts'
 
 const clock = fixedClock('2026-11-23T12:00:00Z')
+const recently = new Date('2026-11-23T11:56:00Z') // 4 min ago
 
 async function setup(passwordHash: string | null, providers: ('google' | 'battlenet')[]) {
   const fake = inMemoryIdentityRepository()
@@ -20,19 +21,37 @@ async function setup(passwordHash: string | null, providers: ('google' | 'battle
   })
   for (const provider of providers)
     await fake.repo.linkOAuthAccount({ id: provider, userId: 'ash', provider, subject: `${provider}-ash` })
-  const { uow } = inMemoryUnitOfWork(fake.repo)
-  const unlink = (provider: 'google' | 'battlenet') => unlinkOAuth({ uow })({ userId: 'ash', provider })
+  const { uow, sent } = inMemoryUnitOfWork(fake.repo)
+  const unlink = (provider: 'google' | 'battlenet', reauthAt: Date | null = recently) =>
+    unlinkOAuth({ uow, clock })({ actor: { id: 'ash', reauthAt }, provider })
   const providersLeft = () => fake.repo.listOAuthProviders('ash')
-  return { fake, unlink, providersLeft }
+  return { fake, unlink, providersLeft, sent }
 }
 
 const lastMethod = { ok: false, error: { kind: 'forbidden', reason: 'last_sign_in_method' } }
 
 describe('unlinkOAuth', () => {
-  it('US-07.4 unlinks a provider when the account keeps its password', async () => {
-    const { unlink, providersLeft } = await setup('hashed:pass', ['google'])
+  it('US-07.4 US-07.8 unlinks a provider when the account keeps its password, and tells its owner', async () => {
+    const { unlink, providersLeft, sent } = await setup('hashed:pass', ['google'])
     expect(await unlink('google')).toEqual({ ok: true, value: undefined })
     expect(await providersLeft()).toEqual([])
+    expect(sent()).toEqual([
+      { topic: 'emails', payload: { template: 'oauth_unlinked', userId: 'ash', provider: 'google' } },
+    ])
+  })
+
+  it('US-07.7 asks for a reauthentication of less than 5 min first', async () => {
+    const { unlink, providersLeft, sent } = await setup('hashed:pass', ['google'])
+    const reauthRequired = { ok: false, error: { kind: 'forbidden', reason: 'reauth_required' } }
+    expect(await unlink('google', null)).toEqual(reauthRequired)
+    expect(await unlink('google', new Date('2026-11-23T11:55:00Z'))).toEqual(reauthRequired)
+    expect(await providersLeft()).toEqual(['google'])
+    expect(sent()).toEqual([])
+  })
+
+  it('US-07.7 tells the last sign-in method apart before asking for a reauthentication', async () => {
+    const { unlink } = await setup(null, ['google'])
+    expect(await unlink('google', null)).toEqual(lastMethod)
   })
 
   it('US-07.4 unlinks a provider when another one stays linked', async () => {

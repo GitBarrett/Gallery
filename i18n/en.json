@@ -293,7 +293,9 @@
       "unlink": "Unlink",
       "unlinkLabel": "Unlink {provider}",
       "done": "{provider} is no longer linked to your account.",
-      "last": "This is your only way to sign in: add a password with “Forgot password?” on the sign-in page, or link another account first."
+      "last": "This is your only way to sign in: add a password with “Forgot password?” on the sign-in page, or link another account first.",
+      "submit": "Unlink {provider}",
+      "reauthed": "It is you: you can unlink an account within the next 5 minutes."
     },
     "email": {
       "title": "Email",

@@ -21,11 +21,14 @@ const AccountEmail = z.strictObject({
     'email_change',
     'email_change_alert',
     'deletion_cancel',
+    'oauth_linked',
+    'oauth_unlinked',
   ]),
   userId: z.uuid(),
   newEmail: z.email().max(254).optional(),
   lockedUsername: z.string().max(64).optional(),
   reason: z.string().max(500).optional(),
+  provider: z.enum(['google', 'battlenet']).optional(),
 })
 
 /** Consumer of the `emails` queue: one email per event, even when Queues delivers it twice. */

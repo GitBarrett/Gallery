@@ -779,7 +779,7 @@ export function createContainer({
       confirmEmailChange: (cmd) => confirmEmailChange({ uow: identityUow(), clock })(cmd),
       requestDeletion: (cmd) => requestAccountDeletion({ uow: identityUow(), clock })(cmd),
       cancelDeletion: (cmd) => cancelAccountDeletion({ uow: identityUow(), clock })(cmd),
-      unlinkOAuth: (cmd) => unlinkOAuth({ uow: identityUow() })(cmd),
+      unlinkOAuth: (cmd) => unlinkOAuth({ uow: identityUow(), clock })(cmd),
       startOAuth: (provider) => startOAuth(oauthProvider(provider), redirectUri(provider)),
       oauthCallback: (cmd) =>
         oauthCallback({

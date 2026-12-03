@@ -293,7 +293,9 @@
       "unlink": "Délier",
       "unlinkLabel": "Délier {provider}",
       "done": "{provider} n'est plus lié à votre compte.",
-      "last": "C'est votre seul moyen de connexion : ajoutez d'abord un mot de passe avec « Mot de passe oublié ? » sur la page de connexion, ou liez un autre compte."
+      "last": "C'est votre seul moyen de connexion : ajoutez d'abord un mot de passe avec « Mot de passe oublié ? » sur la page de connexion, ou liez un autre compte.",
+      "submit": "Délier {provider}",
+      "reauthed": "C'est bien vous : vous pouvez délier un compte dans les 5 prochaines minutes."
     },
     "email": {
       "title": "Email",

@@ -458,7 +458,7 @@ describe('sessions', () => {
     expect((await signin(credentials)).status).toBe(401)
   })
 
-  it('US-07.4 lists and unlinks a provider, refused when it is the last way to sign in', async () => {
+  it('US-07.4 US-07.7 lists and unlinks a provider after a reauthentication, refused when it is the last way to sign in', async () => {
     const credentials = await account()
     const cookie = sessionCookie(await signin(credentials)).value
     const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, credentials.email))
@@ -477,6 +477,16 @@ describe('sessions', () => {
       'google',
       'battlenet',
     ])
+    // ASVS E5: a reauthentication of less than 5 min first
+    const unconfirmed = await unlink('google')
+    expect(unconfirmed.status).toBe(403)
+    expect((await errorOf(unconfirmed)).details).toEqual({ reason: 'reauth_required' })
+    const reauth = await fetch('/api/auth/reauth', {
+      method: 'POST',
+      headers: { 'sec-fetch-site': 'same-origin', 'content-type': 'application/json', cookie },
+      body: JSON.stringify({ password: credentials.password }),
+    })
+    expect(reauth.status).toBe(204)
     expect((await unlink('google')).status).toBe(204)
     expect((await unlink('google')).status).toBe(404)
     // Without a password, Battle.net is now the only way to sign in

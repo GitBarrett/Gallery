@@ -91,6 +91,8 @@ En tant que membre, je veux gérer mes informations dans `/settings`.
 - US-07.2 Given un changement d'email, When je le valide, Then mon mot de passe actuel est exigé (si j'en ai un), un lien de confirmation part à la nouvelle adresse et une alerte à l'ancienne ; l'email ne change qu'après confirmation.
 - US-07.3 Given un changement de mot de passe, When je le valide avec l'ancien, Then les autres sessions sont révoquées.
 - US-07.4 Given mes comptes liés (Google, Battle.net), When j'en délie un, Then c'est refusé s'il ne me resterait aucun moyen de connexion.
+- US-07.7 Given un compte lié que je peux délier, When je le délie, Then une réauthentification de moins de 5 min est exigée : mon mot de passe, ou à défaut un nouveau passage par l'un de mes comptes liés (ASVS 4.3.1).
+- US-07.8 Given un compte Google ou Battle.net relié à mon compte (US-02.3) ou délié, When c'est fait, Then un email m'en prévient, avec le lien vers mes réglages (ASVS 2.2.3).
 - US-07.5 Given mes préférences de notification (US-35), When je les modifie, Then elles s'appliquent aux prochaines notifications.
 - Tests : U, I, E.
 

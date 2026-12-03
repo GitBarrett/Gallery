@@ -125,4 +125,17 @@ describe('sendAccountEmail', () => {
     expect(sent[0]!.text).toContain('Motif : Insultes répétées.')
     expect(sent[0]!.text).toContain('https://legendaryshots.gg/fr/terms')
   })
+
+  it('US-07.8 tells the owner that a Google or Battle.net account was linked or unlinked, with the settings', async () => {
+    const { send, sent } = await setup('en')
+    await send({ template: 'oauth_linked', userId: 'ash', provider: 'battlenet' })
+    expect(sent[0]).toMatchObject({ subject: 'A sign-in method was added to your account' })
+    expect(sent[0]!.text).toContain('A Battle.net account was just linked')
+    expect(sent[0]!.text).toContain('https://legendaryshots.gg/settings')
+    const french = await setup('fr')
+    await french.send({ template: 'oauth_unlinked', userId: 'ash', provider: 'google' })
+    expect(french.sent[0]).toMatchObject({ subject: 'Un moyen de connexion a été retiré de votre compte' })
+    expect(french.sent[0]!.text).toContain('Le compte Google relié')
+    expect(french.sent[0]!.text).toContain('https://legendaryshots.gg/fr/settings')
+  })
 })
