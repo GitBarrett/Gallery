@@ -1,7 +1,7 @@
 # Revue OWASP ASVS 4.0.3 niveau 2 (T-57e)
 
 Revue manuelle demandée par `08-securite.md` § 11 avant l'ouverture publique, sections V2, V3, V4, V5, V12 et V13.
-Préparée par Claude le 03/12/2026 à partir du code et des tests ; **à relire et valider par Adrien** (action humaine).
+Préparée par Claude le 03/12/2026 à partir du code et des tests ; **validée par Adrien le 03/12/2026**.
 
 Légende : ✅ conforme (preuve citée) · ⚠️ écart (à décider ou corriger) · ➖ sans objet.
 

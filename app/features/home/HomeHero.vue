@@ -32,16 +32,20 @@ const localePath = useLocalePath()
       :style="{ '&#45;-focal': focal }"
     />
     -->
-    <img
-      src="/hero/home-2560.webp"
-      srcset="/hero/home-1280.webp 1280w, /hero/home-2560.webp 2560w"
-      sizes="100vw"
-      width="2560"
-      height="1440"
-      alt=""
-      fetchpriority="high"
-      class="image"
-    />
+    <!-- Phones: a 4:5 centre crop (30 KB against 84 KB for the 1280w), the hero being taller than wide (T-57k) -->
+    <picture>
+      <source media="(max-width: 720px)" srcset="/hero/home-720.webp" />
+      <img
+        src="/hero/home-2560.webp"
+        srcset="/hero/home-1280.webp 1280w, /hero/home-2560.webp 2560w"
+        sizes="100vw"
+        width="2560"
+        height="1440"
+        alt=""
+        fetchpriority="high"
+        class="image"
+      />
+    </picture>
     <span class="scrim" aria-hidden="true"></span>
     <div class="text">
       <h1 id="home-title" class="title">{{ t('home.hero.title') }}</h1>

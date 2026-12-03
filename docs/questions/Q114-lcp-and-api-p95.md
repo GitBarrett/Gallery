@@ -7,7 +7,8 @@
   explicite plutôt que Smart Placement), p95 vu des runners divisé par 3 à 6 (accueil 1,9 s → 0,33 s) ; les lectures
   en parallèle n'ont rien apporté (retirées) ; depuis les runners américains, l'aller-retour vers Francfort coûte
   ≈ 250 ms, le budget de 300 ms bloque donc sur le temps passé dans le Worker (Server-Timing, previews seulement).
-  Le LCP (3,2 s) ne dépend ni du JavaScript ni du serveur mais de l'image principale : T-57k.
+  Le LCP (3,2 s) ne dépend ni du JavaScript ni du serveur mais de l'image principale : T-57k. Écarts (placement
+  explicite, p95 mesuré dans le Worker) validés par Adrien le 03/12/2026.
 - **Contexte** : T-57c mesure sur la preview de chaque PR (PR #175, 03/12/2026).
   - **LCP** (US-68.1, < 2,5 s, mobile 4G simulée) : accueil 2,95 s, page photo 2,50 s, page de version 1,05 s. Q113
     reportait les options 2 et 3 (Sentry chargé après la page, zod hors du navigateur) « si le LCP mobile reste
