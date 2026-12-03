@@ -24,8 +24,6 @@ async function account(name: string, more: Partial<typeof users.$inferInsert> = 
 }
 
 const auditOf = (userId: string) => db.select().from(auditLog).where(eq(auditLog.targetId, userId))
-const roleOf = async (id: string) =>
-  (await db.select({ role: users.role }).from(users).where(eq(users.id, id)))[0]!.role
 
 afterAll(async () => {
   const ids = (
@@ -40,45 +38,39 @@ afterAll(async () => {
 
 describe('admin commands', () => {
   it('US-55.4 promotes an account to admin and writes the audit_log; refused while an admin exists, unless --force', async () => {
-    // The shared test database may already hold admins: the first-admin case runs with none left
-    const others = await db.select({ id: users.id }).from(users).where(eq(users.role, 'admin'))
-    if (others.length) await db.update(users).set({ role: 'moderator' }).where(eq(users.role, 'admin'))
-    try {
-      const first = await account('first')
-      await promoteAdmin(sql, { email: first.email.toUpperCase() })
-      expect(await roleOf(first.id)).toBe('admin')
-      expect(await auditOf(first.id)).toMatchObject([
-        {
-          actorId: null,
-          action: 'admin.promote',
-          targetType: 'user',
-          before: { role: 'user' },
-          after: { role: 'admin' },
-        },
-      ])
-
-      const second = await account('second')
-      await expect(promoteAdmin(sql, { email: second.email })).rejects.toThrow('An admin already exists')
-      expect(await roleOf(second.id)).toBe('user')
-      await promoteAdmin(sql, { email: second.email, force: true })
-      expect(await roleOf(second.id)).toBe('admin')
-      await expect(promoteAdmin(sql, { email: `nobody.${run}@example.com` })).rejects.toThrow('Account not found')
-    } finally {
-      await db
-        .update(users)
-        .set({ role: 'user' })
-        .where(like(users.email, `admincmd.%.${run}@example.com`))
-      if (others.length)
-        await db
-          .update(users)
-          .set({ role: 'admin' })
-          .where(
-            inArray(
-              users.id,
-              others.map((o) => o.id),
-            ),
-          )
-    }
+    const first = await account('first')
+    const second = await account('second')
+    // The first-admin case needs no admin at all in the shared test database: the other admins are demoted inside a
+    // transaction rolled back at the end, never seen by the test files running meanwhile (their admins kept their role)
+    const rollback = new Error('rollback')
+    await sql
+      .begin(async (tx) => {
+        await tx`update users set role = 'moderator' where role = 'admin'`
+        const txSql = Object.assign(tx, { begin: (work: (s: typeof tx) => Promise<unknown>) => tx.savepoint(work) })
+        const roleIn = async (id: string) => (await tx`select role from users where id = ${id}`)[0]!.role
+        await promoteAdmin(txSql, { email: first.email.toUpperCase() })
+        expect(await roleIn(first.id)).toBe('admin')
+        expect(
+          await tx`select actor_id, action, target_type, before, after from audit_log where target_id = ${first.id}`,
+        ).toMatchObject([
+          {
+            actor_id: null,
+            action: 'admin.promote',
+            target_type: 'user',
+            before: { role: 'user' },
+            after: { role: 'admin' },
+          },
+        ])
+        await expect(promoteAdmin(txSql, { email: second.email })).rejects.toThrow('An admin already exists')
+        expect(await roleIn(second.id)).toBe('user')
+        await promoteAdmin(txSql, { email: second.email, force: true })
+        expect(await roleIn(second.id)).toBe('admin')
+        await expect(promoteAdmin(txSql, { email: `nobody.${run}@example.com` })).rejects.toThrow('Account not found')
+        throw rollback
+      })
+      .catch((error: unknown) => {
+        if (error !== rollback) throw error
+      })
   })
 
   it('US-55.5 resets the TOTP and the recovery codes, revokes every session and writes the audit_log', async () => {
