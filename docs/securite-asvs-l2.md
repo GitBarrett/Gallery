@@ -15,8 +15,11 @@ Légende : ✅ conforme (preuve citée) · ⚠️ écart (à décider ou corrige
 | E4 | 3.3.4 / 2.5.5 avertir des changements sensibles | Changement de mot de passe : email `password_changed` ✅ ; changement d'email : les deux adresses ✅ ; ajout ou retrait d'un fournisseur OAuth : pas d'email | Ajouter l'email au retrait d'un lien OAuth (US-07.4), ou accepter |
 | E5 | 4.1.3 / 4.3.1 réauthentification des actions sensibles | Bannissement, levée, rôles, réglages, suppression de compte : réauth < 5 min ✅ ; changement d'email avec mot de passe ✅ ; retrait d'un lien OAuth sans réauth | Exiger la réauth pour `DELETE /api/me/oauth/{provider}` |
 
-Décisions d'Adrien (03/12/2026) : E1 mot de passe de 12 caractères ; E2 bouton d'affichage du mot de passe ; E5 réauth
-avant le retrait d'un lien OAuth — à livrer dans une tâche dédiée. E3 et E4 : en attente.
+Décisions d'Adrien (03/12/2026) : E1 mot de passe de 12 caractères et E2 bouton d'affichage du mot de passe (T-57g) ;
+E5 réauth avant le retrait d'un lien OAuth et E4 email au titulaire à l'ajout comme au retrait d'un lien (T-57h) ;
+E3 risque accepté, pas d'antivirus : seules des images sont acceptées (octets magiques, taille), elles sont décodées
+et réencodées par le binding Images avant tout affichage, et l'original, servi tel quel au seul téléchargement, n'est
+pas un exécutable.
 
 ## V2 Authentification
 
