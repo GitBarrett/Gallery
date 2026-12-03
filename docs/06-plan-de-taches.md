@@ -564,9 +564,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Purges quotidiennes manquantes de `03-architecture.md` § Crons : audit 2 ans par la fonction `purge_audit_log`, décisions, signalements traités et sanctions échues 1 an, bug reports 12 mois avec leur capture d'écran, invitations 30 jours après usage ou expiration ; liste d'attente : Q111.
   Tests : I.
 
-- [ ] **T-57b Durcissement : scan OWASP ZAP** (dép. T-57a)
+- [x] **T-57b Durcissement : scan OWASP ZAP** (dép. T-57a)
   Workflow ZAP baseline hebdomadaire et avant chaque mise en production, sur une preview (en-têtes du jeton Access), alertes « High » bloquantes.
   Tests : ZAP.
+  Fait : hebdomadaire sur la production, à la demande sur une preview ; blocage avant mise en production : Q112.
 
 - [ ] **T-57c Durcissement : performance** (dép. T-57a)
   Lighthouse CI sur la PLP et la PDP en plus de la home, budgets de poids (JS initial < 170 Ko gzip, home < 1,2 Mo), p95 des API publiques sur la preview.
