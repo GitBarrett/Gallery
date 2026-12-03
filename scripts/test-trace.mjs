@@ -81,7 +81,7 @@ function testFiles(dir) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const read = (path) => readFileSync(path, 'utf8')
   const required = requiredAcs(read('docs/06-plan-de-taches.md'), read('docs/04-user-stories.md'))
-  const files = ['app', 'server', 'shared', 'tests'].flatMap((dir) => {
+  const files = ['app', 'server', 'shared', 'tests', 'scripts'].flatMap((dir) => {
     try {
       return testFiles(dir)
     } catch {

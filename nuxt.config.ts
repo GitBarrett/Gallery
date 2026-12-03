@@ -138,6 +138,9 @@ export default defineNuxtConfig({
   // /__test routes (reset, fake mailbox, queue…): only in preview builds (ADR-013) and `nuxt dev` (T-04e)
   // Browser conversion (T-26b, ADR-020): the worker is an ES module, the encoders keep their wasm next to their glue
   vite: {
+    // Sentry build flags (Q113): no performance tracing nor debug logger in the Vue bundles, about 58 KiB less in the
+    // browser; errors are still reported. The Worker's Sentry is built by Nitro, outside Vite: it keeps its traces.
+    define: { __SENTRY_TRACING__: false, __SENTRY_DEBUG__: false },
     worker: {
       format: 'es',
       // Every file of the worker build is named convert-*: kept out of the precache below

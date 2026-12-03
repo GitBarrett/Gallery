@@ -569,8 +569,8 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Tests : ZAP.
   Fait : hebdomadaire sur la production, à la demande sur une preview ; blocage avant mise en production : Q112.
 
-- [ ] **T-57c Durcissement : performance** (dép. T-57a)
-  Lighthouse CI sur la PLP et la PDP en plus de la home, budgets de poids (JS initial < 170 Ko gzip, home < 1,2 Mo), p95 des API publiques sur la preview.
+- [x] **T-57c Durcissement : performance** (dép. T-57a)
+  Lighthouse CI sur la PLP et la PDP en plus de la home, budgets de poids (JS initial < 250 Ko transférés, Q113 ; home < 1,2 Mo), p95 des API publiques sur la preview.
   Stories : US-68. Tests : Lighthouse, E.
 
 - [x] **T-57d Durcissement : accessibilité et CSP** (dép. T-57a)
@@ -580,6 +580,14 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [x] **T-57f Durcissement : matrice d'autorisation complète** (dép. T-57a)
   Colonne « membre suspendu » (403 sur les routes qui publient, likent, commentent ou signalent) ajoutée à la matrice rejouée ; colonnes modérateur après TOTP et admin vérifiées (`admin-roles.test.ts`).
   Tests : I.
+
+- [ ] **T-57i Durcissement : JavaScript et LCP** (dép. T-57c) — Q113, Q114
+  Sentry chargé après la page (option 2 de Q113), zod hors du navigateur (option 3), puis budgets JavaScript (250 Ko)
+  et LCP bloquants dans `scripts/lighthouse.mjs`. Stories : US-68.1. Tests : U, Lighthouse.
+
+- [ ] **T-57j Durcissement : latence des API** (dép. T-57c) — Q114
+  Smart Placement du Worker près de la base (ADR), lectures de l'accueil et de la recherche en parallèle, puis p95
+  bloquant dans la CI. Stories : US-68.4. Tests : U, I, p95.
 
 - [ ] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d, T-57f) — **action humaine** : relecture et validation par Adrien
   Checklist OWASP ASVS niveau 2 (V2, V3, V4, V5, V12, V13) remplie dans `docs/`, écarts corrigés ou listés.

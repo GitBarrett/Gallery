@@ -1,6 +1,7 @@
 # Q113 — Budget JavaScript de 170 Ko : dépassé (≈ 270 Ko), quelles mesures
 
-- **Statut** : À valider — Adrien
+- **Statut** : Tranchée par Adrien le 03/12/2026 : options 1 et 4 (traces retirées du navigateur, budget JS de
+  250 Ko bloquant dans la CI) ; 2 et 3 plus tard si le LCP mobile reste au-dessus de 2,5 s. Appliquée en T-57c.
 - **Contexte** : `03-architecture.md` fixe « JS initial < 170 Ko gzip ». Mesuré le 03/12/2026 sur la production
   (Lighthouse mobile) : accueil 280 Ko de JavaScript transférés, galerie 272 Ko ; poids total 501 Ko (budget 1,2 Mo :
   respecté) ; scores performance 86 (accueil) et 97 (galerie), LCP de l'accueil 2,9 s (objectif US-68.1 : 2,5 s).
