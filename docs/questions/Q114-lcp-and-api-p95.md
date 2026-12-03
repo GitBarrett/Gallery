@@ -1,6 +1,8 @@
-# Q114 — LCP mobile et p95 des API : dépassés sur la preview, bloquants ou non
+# Q114 — JavaScript, LCP mobile et p95 des API : dépassés sur la preview, bloquants ou non
 
-- **Statut** : À valider — Adrien
+- **Statut** : Tranchée par Adrien le 03/12/2026 : T-57c fusionnée avec JavaScript, LCP et p95 affichés sans bloquer ;
+  T-57i applique les options 2 et 3 de Q113 puis rend JavaScript (250 Ko) et LCP bloquants ; T-57j active le Smart
+  Placement, parallélise les lectures de l'accueil et de la recherche, puis rend le p95 bloquant.
 - **Contexte** : T-57c mesure sur la preview de chaque PR (PR #175, 03/12/2026).
   - **LCP** (US-68.1, < 2,5 s, mobile 4G simulée) : accueil 2,95 s, page photo 2,50 s, page de version 1,05 s. Q113
     reportait les options 2 et 3 (Sentry chargé après la page, zod hors du navigateur) « si le LCP mobile reste
@@ -9,8 +11,13 @@
     `/api/game-versions`, une seule requête, à 660 ms. Les runners GitHub sont aux États-Unis : le Worker s'exécute
     près d'eux et chaque requête traverse l'Atlantique vers la base en Europe (Neon). Mesuré depuis la France sur la
     production : 111 à 355 ms (accueil 321 ms, recherche sans résultat 355 ms).
-- **En attendant** (option la plus simple et réversible) : LCP et p95 sont mesurés et affichés dans la CI, sans la
-  bloquer ; JavaScript, poids, CLS et scores Lighthouse restent bloquants.
+- **JavaScript** (Q113, budget 250 Ko bloquant) : 288 à 292 Ko sur la preview après l'option 1 de Q113, contre
+  291 à 295 Ko avant. L'essai de Q113 surestimait le gain : build local mesuré à 343 Ko gzip pour tout le
+  JavaScript sans les drapeaux Sentry, 323 Ko avec (morceau contenant Sentry : 76 → 54 Ko). L'option 1 seule ne
+  suffit pas ; les options 2 (Sentry chargé après la page) et 3 (zod hors du navigateur) de Q113 sont nécessaires,
+  et la condition posée pour elles (LCP mobile au-dessus de 2,5 s) est remplie.
+- **En attendant** : JavaScript, LCP et p95 sont mesurés et affichés dans la CI, sans la bloquer ; poids, CLS et
+  scores Lighthouse restent bloquants.
 - **Options pour le p95** :
   1. **Placement du Worker près de la base** (Smart Placement de Cloudflare, une ligne dans `wrangler.toml`, ADR) :
      une seule traversée par requête au lieu d'une par requête SQL, pour tous les visiteurs lointains ; puis
