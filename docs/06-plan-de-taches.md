@@ -581,8 +581,8 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Colonne « membre suspendu » (403 sur les routes qui publient, likent, commentent ou signalent) ajoutée à la matrice rejouée ; colonnes modérateur après TOTP et admin vérifiées (`admin-roles.test.ts`).
   Tests : I.
 
-- [ ] **T-57i Durcissement : JavaScript et LCP** (dép. T-57c) — Q113, Q114
-  Sentry chargé après la page (option 2 de Q113), zod hors du navigateur (option 3), puis budgets JavaScript (250 Ko)
+- [x] **T-57i Durcissement : JavaScript et LCP** (dép. T-57c) — Q113, Q114
+  Sentry chargé à la première erreur (option 2 de Q113), zod hors du navigateur (option 3), puis budgets JavaScript (250 Ko)
   et LCP bloquants dans `scripts/lighthouse.mjs`. Stories : US-68.1. Tests : U, Lighthouse.
 
 - [ ] **T-57j Durcissement : latence des API** (dép. T-57c) — Q114

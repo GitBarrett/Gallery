@@ -1,7 +1,6 @@
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { HealthResponse } from '../../../shared/contracts/health'
 import { api, ApiError, call, errorMessageKey } from './index'
 
 // /api/health fails once in the common error format, then answers
@@ -11,7 +10,8 @@ registerEndpoint('/api/health', () => {
   const body = { error: { code: 'RATE_LIMITED', message: 'technical', correlationId: '8f1c-CDG' } }
   return new Response(JSON.stringify(body), { status: 429, headers: { 'content-type': 'application/json' } })
 })
-registerEndpoint('/api/health-broken', () => ({ unexpected: true }))
+// A failure outside the common error format (a proxy page, for instance)
+registerEndpoint('/api/health-broken', () => new Response('<html>Bad gateway</html>', { status: 502 }))
 
 const [en, fr] = ['en', 'fr'].map((locale) => JSON.parse(readFileSync(`i18n/${locale}.json`, 'utf8')))
 const message = (messages: unknown, key: string) =>
@@ -35,10 +35,8 @@ describe('API client', () => {
     await expect(api.health()).resolves.toEqual({ status: 'ok', checks: {} })
   })
 
-  it('treats a response outside the contract and an unknown failure as an internal error', async () => {
-    await expect(call('/api/health-broken', HealthResponse)).rejects.toMatchObject({
-      code: 'INTERNAL',
-    })
+  it('treats a failure outside the common error format and an unknown failure as an internal error', async () => {
+    await expect(call('/api/health-broken', { retry: 0 })).rejects.toMatchObject({ code: 'INTERNAL', status: 502 })
     expect(errorMessageKey(new Error('network down'))).toBe('errors.INTERNAL')
   })
 })

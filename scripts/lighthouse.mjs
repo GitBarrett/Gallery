@@ -45,14 +45,8 @@ for (const url of urls) {
     })
   }
   const result = median(runs)
-  const all = [...failedThresholds(result), ...failedBudgets(result, url === `${base}/`)]
-  // shortcut: LCP and JavaScript reported, not blocking, until T-57i (Q114: lazy Sentry, zod out of the browser)
-  const warnings = all.filter((f) => f.startsWith('LCP') || f.startsWith('JavaScript'))
-  const failures = all.filter((f) => !warnings.includes(f))
-  const verdict = failures.length ? ` ✗ ${failures.join(', ')}` : ' ✓'
-  console.log(
-    `${url} → ${JSON.stringify(result)}${verdict}${warnings.length ? ` (warning: ${warnings.join(', ')})` : ''}`,
-  )
+  const failures = [...failedThresholds(result), ...failedBudgets(result, url === `${base}/`)]
+  console.log(`${url} → ${JSON.stringify(result)}${failures.length ? ` ✗ ${failures.join(', ')}` : ' ✓'}`)
   failed ||= failures.length > 0
 }
 await context.close()
