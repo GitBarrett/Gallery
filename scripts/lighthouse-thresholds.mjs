@@ -48,3 +48,9 @@ export function p95(durations) {
   const sorted = [...durations].sort((a, b) => a - b)
   return sorted[Math.ceil(sorted.length * 0.95) - 1]
 }
+
+/** Duration of the `app` entry of a Server-Timing header (server/plugins/server-timing.ts), undefined without it. */
+export function appDuration(header) {
+  const match = header?.match(/(?:^|,)\s*app;dur=([\d.]+)/)
+  return match ? Number(match[1]) : undefined
+}

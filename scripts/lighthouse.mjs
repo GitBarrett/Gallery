@@ -46,8 +46,8 @@ for (const url of urls) {
   }
   const result = median(runs)
   const all = [...failedThresholds(result), ...failedBudgets(result, url === `${base}/`)]
-  // shortcut: LCP reported, not blocking, until T-57j: it waits for the server (Worker near the US runner, queries
-  // across the Atlantic; /api/home at 1.1 s p95), not for the JavaScript (219 KiB on the preview of T-57i)
+  // shortcut: LCP reported, not blocking, until T-57k: the main image of the home and photo pages sets it (3.2 s,
+  // against 1 s on a version page), neither the JavaScript (T-57i) nor the server (T-57j)
   const warnings = all.filter((f) => f.startsWith('LCP'))
   const failures = all.filter((f) => !warnings.includes(f))
   const verdict = failures.length ? ` ✗ ${failures.join(', ')}` : ' ✓'
