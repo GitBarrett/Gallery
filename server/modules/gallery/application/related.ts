@@ -68,9 +68,13 @@ export const relatedPhotos =
     if (!context) return err({ kind: 'not_found' })
     const pick: Pick = (filter, exclude, limit) =>
       deps.repo.grid({ minLikes: 0, sort: 'recent', ...filter, exclude, limit })
-    const capture = toGridCapture(await deps.thresholds())
-    const sections = (await block(pick, context))
-      .filter((s) => s.rows.length > 0)
-      .map((s) => ({ kind: s.kind, items: s.rows.map(capture) }))
-    return ok({ ...(await deps.related.neighbours(context)), sections })
+    // The sections and the neighbours at once, pipelined on the request's connection (US-68.4, T-57j)
+    const [thresholds, blocks, neighbours] = await Promise.all([
+      deps.thresholds(),
+      block(pick, context),
+      deps.related.neighbours(context),
+    ])
+    const capture = toGridCapture(thresholds)
+    const sections = blocks.filter((s) => s.rows.length > 0).map((s) => ({ kind: s.kind, items: s.rows.map(capture) }))
+    return ok({ ...neighbours, sections })
   }

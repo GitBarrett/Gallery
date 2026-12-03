@@ -91,13 +91,14 @@ async function captureOfTheWeek(deps: Deps, s: HomeSettings) {
  */
 export const viewHome = (deps: Deps) => async () => {
   const s = await deps.settings()
-  const hero =
+  const heroOf = async () =>
     (s.heroPhotoId ? await deps.home.hero(s.heroPhotoId, s.maxLuminance) : null) ??
     (await deps.home.hero(null, s.maxLuminance))
-  const latest = await deps.repo.grid({ sort: 'recent', minLikes: 0, limit: HOME_LATEST })
-  return {
-    hero: hero && toHero(hero),
-    week: await captureOfTheWeek(deps, s),
-    latest: latest.map(toGridCapture(s.thresholds)),
-  }
+  // The three blocks at once: their queries share the request's connection, pipelined (US-68.4, T-57j)
+  const [hero, latest, week] = await Promise.all([
+    heroOf(),
+    deps.repo.grid({ sort: 'recent', minLikes: 0, limit: HOME_LATEST }),
+    captureOfTheWeek(deps, s),
+  ])
+  return { hero: hero && toHero(hero), week, latest: latest.map(toGridCapture(s.thresholds)) }
 }

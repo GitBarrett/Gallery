@@ -144,7 +144,8 @@ export const drizzleGalleryRepository = (
   },
 
   async neighbours(c) {
-    return { prev: await neighbour(db, c, false), next: await neighbour(db, c, true) }
+    const [prev, next] = await Promise.all([neighbour(db, c, false), neighbour(db, c, true)])
+    return { prev, next }
   },
 
   async hero(photoId, maxLuminance) {
