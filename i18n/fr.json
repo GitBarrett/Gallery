@@ -39,7 +39,8 @@
     "PAYLOAD_TOO_LARGE": "Ce fichier est trop lourd.",
     "UNPROCESSABLE": "Le fichier reçu ne correspond pas à celui sélectionné. Réessayez.",
     "RATE_LIMITED": "Trop de tentatives. Patientez un instant puis réessayez.",
-    "INTERNAL": "Une erreur est survenue. Réessayez."
+    "INTERNAL": "Une erreur est survenue. Réessayez.",
+    "READ_ONLY": "Le site est en maintenance : vous pouvez naviguer, mais les modifications sont suspendues pour le moment."
   },
   "offline": {
     "title": "Vous êtes hors ligne",

@@ -22,6 +22,7 @@ const STATUS: Record<ErrorCode, number> = {
   UNPROCESSABLE: 422, // business rule, e.g. the uploaded object differs from what was declared
   RATE_LIMITED: 429,
   INTERNAL: 500,
+  READ_ONLY: 503,
 }
 const CODE_BY_STATUS = new Map(Object.entries(STATUS).map(([code, status]) => [status, code as ErrorCode]))
 

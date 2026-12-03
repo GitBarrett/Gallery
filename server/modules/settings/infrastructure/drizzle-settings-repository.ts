@@ -1,4 +1,5 @@
-import { createDb } from '../../../db/client'
+import { eq } from 'drizzle-orm'
+import { createDb, type Db, type Transaction } from '../../../db/client'
 import { siteSettings } from '../../../db/schema'
 import type { SettingsRepository } from '../application/read-settings'
 
@@ -17,3 +18,16 @@ export const drizzleSettingsRepository = (connectionString: string | undefined):
     }
   },
 })
+
+/**
+ * Maintenance flag (US-56.3) on the connection the request already holds: the guard of every mutation must not open
+ * a second one (under load, the extra connections of the previews left requests waiting forever). Not in a
+ * transaction: read before the route runs.
+ */
+export async function readOnlyFlag(db: Db | Transaction): Promise<boolean> {
+  const [row] = await db
+    .select({ value: siteSettings.value })
+    .from(siteSettings)
+    .where(eq(siteSettings.key, 'features.readonly'))
+  return row?.value === true
+}

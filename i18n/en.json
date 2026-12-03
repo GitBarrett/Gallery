@@ -39,7 +39,8 @@
     "PAYLOAD_TOO_LARGE": "This file is too large.",
     "UNPROCESSABLE": "The file received does not match the one selected. Try again.",
     "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
-    "INTERNAL": "Something went wrong. Please try again."
+    "INTERNAL": "Something went wrong. Please try again.",
+    "READ_ONLY": "The site is in maintenance: you can browse, but changes are paused for now."
   },
   "offline": {
     "title": "You're offline",

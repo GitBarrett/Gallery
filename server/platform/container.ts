@@ -139,6 +139,7 @@ import {
   drizzleAdminSettingsRepository,
   getAdminSettings,
   MAX_HERO_LUMINANCE,
+  readOnlyFlag,
   updateAdminSetting,
   type SiteSettings,
 } from '../modules/settings'
@@ -242,6 +243,8 @@ export interface Container {
   }
   /** Site settings, cached 60 s per isolate (settings module). */
   settings: () => Promise<SiteSettings>
+  /** `features.readonly` read through the request's connection (maintenance guard, US-56.3); false without a database. */
+  readOnlyFlag: () => Promise<boolean>
   adminSettings: {
     get: UseCase<typeof getAdminSettings>
     update: UseCase<typeof updateAdminSetting>
@@ -398,6 +401,15 @@ export function createContainer({
     ids,
     logger,
     settings: () => readSettings(logger),
+    readOnlyFlag: async () => {
+      let database: Db
+      try {
+        database = db()
+      } catch {
+        return false // no database (local runs): nothing to protect
+      }
+      return readOnlyFlag(database)
+    },
     adminSettings: {
       get: (cmd) => getAdminSettings({ read: () => readSettings(logger) })(cmd),
       update: (cmd) => updateAdminSetting({ repo: drizzleAdminSettingsRepository(db()), clock })(cmd),

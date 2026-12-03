@@ -11,6 +11,7 @@ export const ERROR_CODES = [
   'UNPROCESSABLE',
   'RATE_LIMITED',
   'INTERNAL',
+  'READ_ONLY', // maintenance (features.readonly, US-56.3)
 ] as const
 export type ErrorCode = (typeof ERROR_CODES)[number]
 
