@@ -17,6 +17,9 @@ username, current-password, new-password): the mobile keyboard and the password 
 
 **Action slot**: \`#action\` puts one short link beside the label, outside it ("Forgot password?" on sign-in).
 
+**Reveal**: on every password field, \`reveal\` adds a "Show" / "Hide" button inside the field (ASVS 2.1.12); its
+accessible name ends with the label ("Show password").
+
 **Avoid**: a field without a visible label; a placeholder instead of the label; an error shown only by the colour of
 the border.
 
@@ -39,4 +42,12 @@ export const WithAction: Story = {
 export const Multiline: Story = { args: { label: 'Bio', multiline: true, hint: '300 characters maximum' } }
 export const WithError: Story = {
   args: { label: 'Password', type: 'password', hint: '12 characters minimum', error: 'Too short' },
+}
+export const Reveal: Story = {
+  args: {
+    label: 'Password',
+    type: 'password',
+    reveal: { show: 'Show', hide: 'Hide' },
+    modelValue: 'a long passphrase',
+  },
 }

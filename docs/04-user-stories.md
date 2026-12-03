@@ -28,13 +28,14 @@
 
 ### US-01 [MVP] Inscription par email
 En tant que visiteur, je veux créer un compte avec email et mot de passe afin de publier des captures.
-- US-01.1 Given un email libre, un pseudo valide, un mot de passe de 10 à 128 caractères et la case « I am at least 15 and accept the Terms and Privacy policy » cochée, When je valide avec Turnstile OK, Then un compte non vérifié est créé (`terms_accepted_at`, `terms_version` enregistrés) et un email de vérification (lien valable 24 h) est envoyé ; le message neutre « Check your inbox » s'affiche (sans session, comme pour un email déjà utilisé) et l'ouverture du lien vérifie l'email et me connecte (Q44).
+- US-01.1 Given un email libre, un pseudo valide, un mot de passe de 12 à 128 caractères (10 jusqu'au 03/12/2026, ASVS 2.1.1 : les mots de passe existants restent valides jusqu'au prochain changement) et la case « I am at least 15 and accept the Terms and Privacy policy » cochée, When je valide avec Turnstile OK, Then un compte non vérifié est créé (`terms_accepted_at`, `terms_version` enregistrés) et un email de vérification (lien valable 24 h) est envoyé ; le message neutre « Check your inbox » s'affiche (sans session, comme pour un email déjà utilisé) et l'ouverture du lien vérifie l'email et me connecte (Q44).
 - US-01.7 Given la case d'acceptation non cochée, When je valide, Then l'inscription est refusée (client et serveur).
 - US-01.2 Given un email déjà utilisé, When je valide, Then le même message neutre « Check your inbox » s'affiche et l'email reçu par le titulaire indique qu'un compte existe déjà (pas d'énumération).
 - US-01.3 Given un mot de passe présent dans une fuite connue (HIBP, k-anonymat), When je valide, Then il est refusé avec un message explicite.
 - US-01.4 Given un lien de vérification valide, When je l'ouvre, Then `email_verified_at` est renseigné, le lien devient inutilisable, et je suis redirigé vers mon profil.
 - US-01.5 Given un lien expiré, When je l'ouvre, Then un bouton « Resend » est proposé (3 envois maximum par heure).
 - US-01.6 Given Turnstile absent ou invalide, When je valide, Then l'inscription est refusée (400).
+- US-01.8 Given un champ mot de passe (inscription, connexion, réinitialisation, réglages du compte), When j'appuie sur « Show », Then le mot de passe s'affiche en clair, et « Hide » le masque de nouveau (ASVS 2.1.12).
 - Tests : U (règles mot de passe, pseudo), I (API, unicité, jeton haché), E (parcours complet avec boîte mail simulée).
 
 ### US-02 [MVP] Connexion Google et Battle.net

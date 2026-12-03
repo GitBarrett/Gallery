@@ -17,7 +17,7 @@ function setup({ inviteOnly = false } = {}) {
     uow,
     hasher,
     human: { verify: async (token) => token === 'human' },
-    breaches: { isBreached: async (p) => p === 'password123' },
+    breaches: { isBreached: async (p) => p === 'password1234' },
     limiter: inMemoryRateLimiter(clock),
     ids: { next: () => `user-${++n}` },
     clock,
@@ -70,7 +70,7 @@ describe('signup', () => {
 
   it('US-01.3 refuses a password found in a known breach, with an explicit reason', async () => {
     const { run, users } = setup()
-    expect(await run({ ...body, password: 'password123' })).toEqual({
+    expect(await run({ ...body, password: 'password1234' })).toEqual({
       ok: false,
       error: { kind: 'invalid', field: 'password', reason: 'breached' },
     })

@@ -80,13 +80,14 @@
   },
   "auth": {
     "turnstileUnavailable": "La vérification anti-robot n'a pas pu se charger. Rechargez la page et réessayez.",
+    "reveal": { "show": "Afficher", "hide": "Masquer" },
     "signup": {
       "title": "Créer un compte",
       "username": "Pseudo",
       "usernameHint": "3 à 24 caractères : lettres, chiffres, _ et -.",
       "email": "Email",
       "password": "Mot de passe",
-      "passwordHint": "Au moins 10 caractères.",
+      "passwordHint": "Au moins 12 caractères.",
       "terms": "J'ai au moins 15 ans et j'accepte les Conditions d'utilisation et la Politique de confidentialité.",
       "termsLink": "Conditions d'utilisation",
       "privacyLink": "Politique de confidentialité",
@@ -112,7 +113,7 @@
         "taken": "Ce pseudo est déjà pris."
       },
       "password": {
-        "too_short": "Votre mot de passe doit compter au moins 10 caractères.",
+        "too_short": "Votre mot de passe doit compter au moins 12 caractères.",
         "too_long": "Votre mot de passe doit compter au plus 128 caractères.",
         "breached": "Ce mot de passe figure dans une fuite de données connue. Choisissez-en un autre."
       },

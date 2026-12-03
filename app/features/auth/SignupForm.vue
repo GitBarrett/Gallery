@@ -83,6 +83,7 @@ async function submit() {
           :hint="t('auth.signup.passwordHint')"
           :error="fieldError('password')"
           type="password"
+          :reveal="{ show: t('auth.reveal.show'), hide: t('auth.reveal.hide') }"
           required
           autocomplete="new-password"
           maxlength="128"

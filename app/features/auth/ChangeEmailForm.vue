@@ -61,6 +61,7 @@ async function submit() {
         v-model="currentPassword"
         :label="t('settings.password.current')"
         type="password"
+        :reveal="{ show: t('auth.reveal.show'), hide: t('auth.reveal.hide') }"
         required
         autocomplete="current-password"
         maxlength="512"

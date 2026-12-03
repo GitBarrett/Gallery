@@ -58,7 +58,7 @@ describe('SignupForm', () => {
       throw new Error('must not be sent')
     }
     const wrapper = await submitted('short')
-    expect(wrapper.text()).toContain('Your password must have at least 10 characters.')
+    expect(wrapper.text()).toContain('Your password must have at least 12 characters.')
   })
 
   it('US-56.4 opens the waiting list with the email when the beta refuses the sign-up', async () => {
