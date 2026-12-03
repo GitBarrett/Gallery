@@ -29,6 +29,9 @@ export default defineNuxtConfig({
   ],
   // Design system (ADR-014): tokens then base, loaded everywhere
   css: ['~/assets/css/tokens.css', '~/assets/css/base.css'],
+  // All CSS of the rendered page inlined in the HTML (≈ 13 KB on the home): no render-blocking stylesheet before the
+  // LCP (T-57k); style-src already allows inline styles
+  features: { inlineStyles: true },
   // Self-hosted fonts (no call to Google from the browser); global: referenced through var(--font-*)
   fonts: {
     families: [

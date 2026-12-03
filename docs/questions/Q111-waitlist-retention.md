@@ -1,6 +1,7 @@
 # Q111 — Liste d'attente : point de départ des 3 mois de conservation
 
-- **Statut** : À valider — Adrien
+- **Statut** : Tranchée par Adrien le 03/12/2026 : **autre option**, date du premier passage de
+  `features.inviteOnly` à `false` enregistrée automatiquement, liste purgée 3 mois après ; à faire en T-57l.
 - **Contexte** : `03-architecture.md` (crons) et `privacy.md` gardent les emails de la liste d'attente « jusqu'à 3 mois
   après l'ouverture publique ». Le code ne connaît pas de date d'ouverture : `features.inviteOnly` peut être coupé puis
   remis. Rien ne dit non plus si les inscrits reçoivent un email à l'ouverture (aujourd'hui : seulement s'ils sont promus

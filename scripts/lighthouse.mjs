@@ -46,9 +46,9 @@ for (const url of urls) {
   }
   const result = median(runs)
   const all = [...failedThresholds(result), ...failedBudgets(result, url === `${base}/`)]
-  // shortcut: LCP reported, not blocking, until T-57k: the main image of the home and photo pages sets it (3.2 s,
-  // against 1 s on a version page), neither the JavaScript (T-57i) nor the server (T-57j)
-  const warnings = all.filter((f) => f.startsWith('LCP'))
+  // shortcut: photo page LCP reported, not blocking (Q115): from the US runners its document crosses the Atlantic
+  // and Access (2.7 s, against 2.0 s from France); blocking once measured from Europe
+  const warnings = url.includes('/p/') ? all.filter((f) => f.startsWith('LCP')) : []
   const failures = all.filter((f) => !warnings.includes(f))
   const verdict = failures.length ? ` ✗ ${failures.join(', ')}` : ' ✓'
   console.log(

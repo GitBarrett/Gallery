@@ -33,6 +33,11 @@ describe('HomeHero', () => {
         alt: '',
       })
       expect(img.attributes('srcset')).toBe('/hero/home-1280.webp 1280w, /hero/home-2560.webp 2560w')
+      // Phones: the lighter 4:5 crop (US-68.1, T-57k)
+      expect(section.get('source').attributes()).toMatchObject({
+        media: '(max-width: 720px)',
+        srcset: '/hero/home-720.webp',
+      })
       expect(section.get('h1').text()).toBe('Azeroth, seen by its players.')
       expect(section.findAll('.actions a').map((a) => [a.text(), a.attributes('href')])).toEqual([
         ['Upload a capture', '/upload'],
