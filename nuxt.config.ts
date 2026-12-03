@@ -150,6 +150,9 @@ export default defineNuxtConfig({
       },
     },
     optimizeDeps: { exclude: ['@jsquash/png', '@jsquash/webp', '@jsquash/jpeg'] },
+    // No performance tracing in the browser (Q113): drops about 58 KiB of Sentry; errors are still reported, and the
+    // server keeps its traces
+    $client: { define: { __SENTRY_TRACING__: false } },
   },
   nitro: {
     ignore:

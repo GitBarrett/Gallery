@@ -47,7 +47,7 @@ export default defineConfig({
         'app/services/**',
       ],
       // Nitro glue (routes, middlewares, plugins, error handler): run in the integration test server.
-      // scripts/cloud.mjs, preview.mjs and lighthouse.mjs: API, wrangler and browser calls, checked
+      // scripts/cloud.mjs, preview.mjs, lighthouse.mjs and api-latency.mjs: API, wrangler and browser calls, checked
       // on real previews (T-03b, T-04b); their pure rules are tested separately.
       exclude: [
         '**/*.test.ts',
@@ -62,6 +62,7 @@ export default defineConfig({
         'scripts/cloud.mjs',
         'scripts/preview.mjs',
         'scripts/lighthouse.mjs',
+        'scripts/api-latency.mjs',
         // Web Worker and its bridge (T-26b): WebAssembly encoders in a real browser, checked by upload-conversion.spec.ts;
         // the chain and the TGA decoder they run are tested separately
         'app/features/upload/convert/convert*.ts',

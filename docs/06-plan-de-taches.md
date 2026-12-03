@@ -569,8 +569,8 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Tests : ZAP.
   Fait : hebdomadaire sur la production, à la demande sur une preview ; blocage avant mise en production : Q112.
 
-- [ ] **T-57c Durcissement : performance** (dép. T-57a)
-  Lighthouse CI sur la PLP et la PDP en plus de la home, budgets de poids (JS initial < 170 Ko gzip, home < 1,2 Mo), p95 des API publiques sur la preview.
+- [x] **T-57c Durcissement : performance** (dép. T-57a)
+  Lighthouse CI sur la PLP et la PDP en plus de la home, budgets de poids (JS initial < 250 Ko transférés, Q113 ; home < 1,2 Mo), p95 des API publiques sur la preview.
   Stories : US-68. Tests : Lighthouse, E.
 
 - [x] **T-57d Durcissement : accessibilité et CSP** (dép. T-57a)

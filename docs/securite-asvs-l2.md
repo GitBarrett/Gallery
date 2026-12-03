@@ -10,10 +10,13 @@ Légende : ✅ conforme (preuve citée) · ⚠️ écart (à décider ou corrige
 | # | Exigence | Constat | Proposition |
 |---|---|---|---|
 | E1 | 2.1.1 mot de passe ≥ 12 caractères | La spec (US-01.1) et le code (`shared/domain/account-rules.ts`) acceptent 10 caractères | Passer à 12 (spec, message, tests) ; les comptes existants gardent leur mot de passe jusqu'au prochain changement |
-| E2 | 2.1.12 afficher le mot de passe saisi | Aucun bouton « Show password » sur les champs | Ajouter un bouton d'affichage aux champs mot de passe (UiInput) |
+| E2 | 2.1.12 afficher le mot de passe saisi | Aucun bouton « Show password » sur les champs | Revue ASVS (UiInput) |
 | E3 | 12.4.2 analyse antivirus des fichiers déposés | Pas d'antivirus ; les images sont vérifiées par octets magiques, décodées et réencodées par le binding Images (ADR-011, ADR-012), les originaux ne sont jamais servis tels quels hors téléchargement présigné | Accepter le risque (réencodage + type et taille contrôlés), l'écrire ici |
 | E4 | 3.3.4 / 2.5.5 avertir des changements sensibles | Changement de mot de passe : email `password_changed` ✅ ; changement d'email : les deux adresses ✅ ; ajout ou retrait d'un fournisseur OAuth : pas d'email | Ajouter l'email au retrait d'un lien OAuth (US-07.4), ou accepter |
 | E5 | 4.1.3 / 4.3.1 réauthentification des actions sensibles | Bannissement, levée, rôles, réglages, suppression de compte : réauth < 5 min ✅ ; changement d'email avec mot de passe ✅ ; retrait d'un lien OAuth sans réauth | Exiger la réauth pour `DELETE /api/me/oauth/{provider}` |
+
+Décisions d'Adrien (03/12/2026) : E1 mot de passe de 12 caractères ; E2 bouton d'affichage du mot de passe ; E5 réauth
+avant le retrait d'un lien OAuth — à livrer dans une tâche dédiée. E3 et E4 : en attente.
 
 ## V2 Authentification
 

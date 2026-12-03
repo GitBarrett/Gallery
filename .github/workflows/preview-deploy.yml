@@ -84,10 +84,17 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
-      # Measured pages: the home page; the category and photo pages join with their tasks (T-30, T-31a)
-      - name: Lighthouse (US-68.2)
+      # Home, category and photo pages (the latest capture, published by the E2E specs above)
+      - name: Lighthouse (US-68.1, US-68.2)
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
-        run: node scripts/lighthouse.mjs "$BASE_URL/"
+        run: node scripts/lighthouse.mjs "$BASE_URL"
+        env:
+          BASE_URL: ${{ steps.preview.outputs.url }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+      - name: Public API p95 (US-68.4)
+        if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
+        run: node scripts/api-latency.mjs "$BASE_URL"
         env:
           BASE_URL: ${{ steps.preview.outputs.url }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
