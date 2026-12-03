@@ -45,7 +45,7 @@ describe('validateUsername', () => {
 })
 
 describe('validatePassword', () => {
-  it.each([10, 128])('US-01.1 accepts %i characters', (length) => {
+  it.each([12, 128])('US-01.1 accepts %i characters', (length) => {
     expect(validatePassword('p'.repeat(length)).ok).toBe(true)
   })
 
@@ -54,7 +54,7 @@ describe('validatePassword', () => {
   })
 
   it.each([
-    [9, 'too_short'],
+    [11, 'too_short'],
     [129, 'too_long'],
   ])('US-01.1 refuses %i characters', (length, problem) => {
     expect(validatePassword('p'.repeat(length))).toEqual({ ok: false, error: problem })

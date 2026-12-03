@@ -6,7 +6,7 @@ Les critères d'acceptation font foi dans `04-user-stories.md` ; la sécurité d
 ## 1. Comptes [MVP]
 - Connexion : Battle.net (OAuth, hôte global `oauth.battle.net`, sans choix de région), Google (OAuth), email + mot de passe.
 - Email : vérification obligatoire avant publication. Mot de passe oublié : lien unique valable 1 h.
-- Mot de passe : 10 caractères minimum, hachage Argon2id (ou scrypt si Argon2 indisponible sur Workers, voir ADR).
+- Mot de passe : 12 caractères minimum (ASVS 2.1.1), bouton d'affichage en clair, hachage Argon2id (ou scrypt si Argon2 indisponible sur Workers, voir ADR).
 - Pseudo : unique, 3–24 caractères `[a-zA-Z0-9_-]`, choisi au premier login.
 - Profil public : avatar, bio (300 car.), photos, collections publiques, stats (photos, likes reçus, abonnés).
 - Liaison de comptes : un email OAuth identique à un compte existant → liaison après connexion au compte existant (jamais de fusion automatique).

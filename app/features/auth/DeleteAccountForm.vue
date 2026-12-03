@@ -55,6 +55,7 @@ async function remove() {
       <UiInput
         v-model="password"
         type="password"
+        :reveal="{ show: t('auth.reveal.show'), hide: t('auth.reveal.hide') }"
         :label="t('settings.deletion.password')"
         autocomplete="current-password"
         required
