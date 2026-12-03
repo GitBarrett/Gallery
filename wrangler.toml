@@ -10,6 +10,11 @@ preview_urls = false
 directory = ".output/public"
 binding = "ASSETS"
 
+# The fetch handler runs next to the database (Neon, AWS Frankfurt), wherever the visitor is: one long trip per
+# request instead of one per query (ADR-022, Q114). Queue consumers and crons are not placed.
+[placement]
+region = "aws:eu-central-1"
+
 [observability]
 enabled = true
 

@@ -594,7 +594,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   et LCP bloquants dans `scripts/lighthouse.mjs`. Stories : US-68.1. Tests : U, Lighthouse.
 
 - [ ] **T-57j Durcissement : latence des API** (dép. T-57c) — Q114
-  Smart Placement du Worker près de la base (ADR), lectures de l'accueil et de la recherche en parallèle, puis p95
+  Worker placé près de la base (ADR-022 : placement explicite dans la région de Neon), lectures de l'accueil et de la recherche en parallèle, puis p95
   bloquant dans la CI. Stories : US-68.4. Tests : U, I, p95.
 
 - [ ] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d, T-57f, T-57g, T-57h) — **action humaine** : relecture et validation par Adrien

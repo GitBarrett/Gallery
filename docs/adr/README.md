@@ -202,3 +202,21 @@
 - **Alternatives** : `GRANT UPDATE (target_id, actor_ref, before)` au rôle de l'application (plus simple, mais toute entrée devient réécrivable) ; pseudonyme dans la colonne `actor_id` (impossible sans retirer la clé étrangère).
 - **Conséquences** : un Worker compromis peut seulement pseudonymiser un compte, pas falsifier une décision. Les contrôles : `migrations.int.test.ts` (droits) et `drizzle-account-purge.int.test.ts` (effet).
 - **Extension (T-57a, 03/12/2026)** : même principe pour la conservation de 2 ans : `purge_audit_log()` (migration 0031), sans paramètre, ne supprime que les entrées de plus de 2 ans.
+
+# ADR-022 — Worker placé près de la base (Francfort)
+
+- **Statut** : accepté (Adrien, 03/12/2026, Q114 : « Smart Placement »), sous la forme d'un placement explicite.
+- **Contexte** : T-57c mesure le p95 des API publiques depuis les runners GitHub (États-Unis) : 380 ms à 2,5 s, une
+  route d'une seule requête à 660 ms. Sans placement, le Worker s'exécute près du visiteur et chaque requête SQL
+  traverse l'Atlantique vers Neon (AWS `eu-central-1`, Francfort) via Hyperdrive. Depuis Paris, la latence d'une
+  requête est de 17 ms (T-00e, ADR-016).
+- **Décision** : `[placement] region = "aws:eu-central-1"` dans `wrangler.toml` (repris par les previews) : le
+  gestionnaire fetch du Worker s'exécute près de Neon, quel que soit le visiteur.
+- **Alternatives** : `mode = "smart"` (choisi par Adrien dans Q114) : Cloudflare place le Worker après analyse du
+  trafic, jusqu'à 15 min après un déploiement et seulement avec un trafic régulier de plusieurs lieux ; une preview
+  neuve resterait non placée, la mesure de la CI ne le refléterait pas. Le placement explicite donne le même effet,
+  dès le déploiement.
+- **Conséquences** : un visiteur lointain paie un seul aller-retour vers Francfort par requête au lieu d'un par
+  requête SQL ; un visiteur européen ne change presque pas. Les fichiers statiques (`[assets]`) restent servis au
+  plus près du visiteur ; `/img` passe par le Worker, donc par Francfort, et son cache (Cache API) est celui de
+  Francfort. Les consommateurs de Queue et les crons ne sont pas concernés (le placement ne vise que fetch).
