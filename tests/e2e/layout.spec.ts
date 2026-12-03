@@ -2,9 +2,21 @@ import { createRequire } from 'node:module'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
-// Shared layout (T-07a). shortcut: extend PAGES as pages are added; the privacy page holds the widest table.
-// networkidle: leave a page once hydrated; WebKit takes its history.replaceState for a navigation otherwise
-const PAGES = ['/', '/privacy', '/terms', '/signup', '/signin', '/verify-email', '/reset', '/v/wow-forever']
+// Shared layout (T-07a), every public page (T-57d). shortcut: extend PAGES as pages are added; the privacy page holds
+// the widest table. networkidle: leave a page once hydrated; WebKit takes its history.replaceState for a navigation
+// otherwise
+const STATIC_PAGES = ['/', '/explore', '/search?q=elwynn', '/privacy', '/terms', '/cookies', '/legal', '/help/quality']
+const PAGES = [...STATIC_PAGES, '/signup', '/signin', '/verify-email', '/reset', '/v/wow-forever', '/feedback']
+
+// Each test below walks every page: longer than the default 30 s
+test.describe.configure({ timeout: 180_000 })
+
+/** The photo page of the latest published capture, when the site holds one (previews after the upload specs). */
+async function photoPage(page: Page): Promise<string[]> {
+  await page.goto('/')
+  const { items } = await page.evaluate(async () => (await fetch('/api/photos')).json())
+  return items?.length ? [`/p/${items[0].id}`] : []
+}
 const INTERACTIVE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
 const axePath = createRequire(import.meta.url).resolve('axe-core')
 
@@ -26,7 +38,7 @@ test('US-67.1 below 768 px, the main navigation is a bottom tab bar with Upload 
 })
 
 test('US-67.5 every interactive element has a touch target of at least 44 × 44 px', async ({ page }) => {
-  for (const path of PAGES) {
+  for (const path of [...PAGES, ...(await photoPage(page))]) {
     await page.goto(path, { waitUntil: 'networkidle' })
     const small = await page.locator(INTERACTIVE).evaluateAll((elements) =>
       elements
@@ -47,7 +59,7 @@ test('US-67.5 every interactive element has a touch target of at least 44 × 44 
 
 test('US-67.6 no horizontal scroll at 360 px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
-  for (const path of PAGES) {
+  for (const path of [...PAGES, ...(await photoPage(page))]) {
     await page.goto(path, { waitUntil: 'networkidle' })
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow, path).toBeLessThanOrEqual(0)
@@ -59,7 +71,7 @@ test('US-75.1 skip link first, every element reachable by keyboard with a visibl
   isMobile,
 }) => {
   test.skip(isMobile, 'keyboard navigation is checked on desktop')
-  for (const path of PAGES) {
+  for (const path of [...PAGES, ...(await photoPage(page))]) {
     await page.goto(path, { waitUntil: 'networkidle' })
     await page.keyboard.press('Tab')
     await expect(page.locator(':focus')).toHaveText('Skip to content')
@@ -78,12 +90,29 @@ test('US-75.1 skip link first, every element reachable by keyboard with a visibl
       const missing = await page.evaluate(() => {
         const e = document.activeElement
         if (!e || e === document.body || e.tagName === 'IFRAME' || e.closest('[data-turnstile]')) return null
-        const shadow = getComputedStyle(e.closest('form[role=search]') ?? e).boxShadow
-        return shadow === 'none' ? e.outerHTML.slice(0, 60) : null
+        const ringed = [e, e.closest('form[role=search]')].some((x) => x && getComputedStyle(x).boxShadow !== 'none')
+        return ringed ? null : e.outerHTML.slice(0, 60)
       })
       if (missing) withoutFocusRing.push(missing)
     }
     expect(withoutFocusRing, path).toEqual([])
+    expect(await seriousAxeViolations(page), path).toEqual([])
+  }
+})
+
+test('US-75.6 no serious axe violation and no CSP violation on the home, the gallery and a photo page', async ({
+  page,
+}) => {
+  // Reported by the browser before any script of the page (08-securite.md § 5)
+  await page.addInitScript(() => {
+    const seen: string[] = ((window as unknown as { cspViolations: string[] }).cspViolations = [])
+    document.addEventListener('securitypolicyviolation', (e) => seen.push(`${e.effectiveDirective} ${e.blockedURI}`))
+  })
+  for (const path of ['/', '/explore', ...(await photoPage(page))]) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    expect(await page.evaluate(() => (window as unknown as { cspViolations: string[] }).cspViolations), path).toEqual(
+      [],
+    )
     expect(await seriousAxeViolations(page), path).toEqual([])
   }
 })

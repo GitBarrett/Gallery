@@ -564,19 +564,24 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Purges quotidiennes manquantes de `03-architecture.md` § Crons : audit 2 ans par la fonction `purge_audit_log`, décisions, signalements traités et sanctions échues 1 an, bug reports 12 mois avec leur capture d'écran, invitations 30 jours après usage ou expiration ; liste d'attente : Q111.
   Tests : I.
 
-- [ ] **T-57b Durcissement : scan OWASP ZAP** (dép. T-57a)
+- [x] **T-57b Durcissement : scan OWASP ZAP** (dép. T-57a)
   Workflow ZAP baseline hebdomadaire et avant chaque mise en production, sur une preview (en-têtes du jeton Access), alertes « High » bloquantes.
   Tests : ZAP.
+  Fait : hebdomadaire sur la production, à la demande sur une preview ; blocage avant mise en production : Q112.
 
 - [ ] **T-57c Durcissement : performance** (dép. T-57a)
   Lighthouse CI sur la PLP et la PDP en plus de la home, budgets de poids (JS initial < 170 Ko gzip, home < 1,2 Mo), p95 des API publiques sur la preview.
   Stories : US-68. Tests : Lighthouse, E.
 
-- [ ] **T-57d Durcissement : accessibilité, CSP et matrice** (dép. T-57a)
-  axe sur chaque page des parcours, clavier et pièges de focus, aucune violation CSP en console sur home, PLP et PDP ; matrice d'autorisation complète (colonnes suspendu, modérateur, admin).
-  Stories : US-75. Tests : E, I.
+- [x] **T-57d Durcissement : accessibilité et CSP** (dép. T-57a)
+  axe, clavier, cibles tactiles et 360 px sur chaque page publique (PDP comprise), aucune violation CSP en console sur home, PLP et PDP ; pièges de focus déjà couverts par les tests des modales.
+  Stories : US-75. Tests : E.
 
-- [ ] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d) — **action humaine** : relecture et validation par Adrien
+- [ ] **T-57f Durcissement : matrice d'autorisation complète** (dép. T-57a)
+  Colonne « membre suspendu » (403 sur les routes qui publient, likent, commentent ou signalent) ajoutée à la matrice rejouée ; colonnes modérateur après TOTP et admin vérifiées (`admin-roles.test.ts`).
+  Tests : I.
+
+- [ ] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d, T-57f) — **action humaine** : relecture et validation par Adrien
   Checklist OWASP ASVS niveau 2 (V2, V3, V4, V5, V12, V13) remplie dans `docs/`, écarts corrigés ou listés.
 
 - [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11).

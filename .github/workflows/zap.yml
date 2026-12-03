@@ -1,0 +1,67 @@
+# OWASP ZAP baseline scan (08-securite.md § 11, T-57b): passive (it only crawls and reads the answers), weekly on
+# production and on demand on a preview (Access service token added to that host only). Any « High » alert fails the
+# run; GitHub emails a failed scheduled run. Report: artifact `zap-report`. Choices: Q112.
+name: zap
+
+on:
+  schedule:
+    - cron: '0 5 * * 1' # Mondays 05:00 UTC
+  pull_request:
+    paths: ['.github/workflows/zap.yml'] # a change of this file scans production once, as its own test
+  workflow_dispatch:
+    inputs:
+      target:
+        description: URL to scan (production by default, or https://ls-pr-<n>.aleygues.workers.dev)
+        default: https://legendary-shots.aleygues.workers.dev
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET: ${{ inputs.target || 'https://legendary-shots.aleygues.workers.dev' }}
+      ACCESS_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+      ACCESS_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+    steps:
+      - name: Scan
+        run: |
+          case "$TARGET" in
+            https://legendary-shots.aleygues.workers.dev | https://ls-pr-*.aleygues.workers.dev) ;;
+            *) echo "::error::Only production and the previews may be scanned"; exit 1 ;;
+          esac
+          mkdir -p zap && chmod 777 zap
+          args=(-t "$TARGET" -J report.json -m 2 -I)
+          if [ "$TARGET" != "https://legendary-shots.aleygues.workers.dev" ]; then
+            header() {
+              printf -- '-config replacer.full_list(%s).description=%s -config replacer.full_list(%s).enabled=true ' "$1" "$2" "$1" "$1"
+              printf -- '-config replacer.full_list(%s).matchtype=REQ_HEADER -config replacer.full_list(%s).matchstr=%s ' "$1" "$1" "$2"
+              printf -- '-config replacer.full_list(%s).regex=false -config replacer.full_list(%s).replacement=%s ' "$1" "$1" "$3"
+            }
+            args+=(-z "$(header 0 cf-access-client-id "$ACCESS_ID")$(header 1 cf-access-client-secret "$ACCESS_SECRET")")
+          fi
+          # Exit codes: 0 clean, 1 or 2 alerts (judged below on their risk), 3 ZAP itself failed
+          code=0
+          docker run --rm -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:2.17.0 zap-baseline.py "${args[@]}" || code=$?
+          [ "$code" -lt 3 ] || { echo "::error::ZAP failed (exit $code)"; exit 1; }
+      - name: Fail on « High » alerts
+        run: |
+          node -e '
+            const alerts = require("./zap/report.json").site.flatMap((s) => s.alerts)
+            const risk = ["Informational", "Low", "Medium", "High"]
+            const lines = alerts.map((a) => `| ${risk[a.riskcode]} | ${a.name} | ${a.instances.length} |`)
+            require("node:fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+              `ZAP baseline on ${process.env.TARGET}\n\n| Risk | Alert | Instances |\n|---|---|---|\n${lines.join("\n")}\n`)
+            const high = alerts.filter((a) => a.riskcode === "3")
+            for (const a of high) console.log(`::error::${a.name} (${a.instances.length} instance(s))`)
+            process.exit(high.length ? 1 : 0)
+          '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-report
+          path: zap/report.json
+          if-no-files-found: ignore
