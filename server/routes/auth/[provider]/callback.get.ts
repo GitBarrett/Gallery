@@ -22,7 +22,9 @@ export default defineEventHandler(async (event) => {
   const home = locale === 'fr' ? '/fr' : ''
   if (reauth) {
     await flow.clear()
-    return sendRedirect(event, `${home}/settings?reauth=${result.ok ? 'ok' : 'failed'}#delete-account`)
+    const outcome = result.ok ? 'ok' : 'failed'
+    if (reauth === 'linked') return sendRedirect(event, `${home}/settings?linked=${outcome}#linked-accounts`)
+    return sendRedirect(event, `${home}/settings?reauth=${outcome}#delete-account`)
   }
   if (!result.ok) {
     await flow.clear()

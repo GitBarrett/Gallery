@@ -118,8 +118,8 @@ describe('signin', () => {
     })
   })
 
-  it('US-02.3 links the pending OAuth identity whose email is the signed-in account', async () => {
-    const { run, oauth } = await setup()
+  it('US-02.3 US-07.8 links the pending OAuth identity whose email is the signed-in account, and tells its owner', async () => {
+    const { run, oauth, sent } = await setup()
     const link = { provider: 'google' as const, subject: 'g-1', email: 'Ash@Example.com', emailTaken: true }
     await run({ ...body, password: 'wrong password', oauthLink: link })
     expect(oauth).toEqual([])
@@ -127,5 +127,9 @@ describe('signin', () => {
     expect(oauth).toEqual([])
     await run({ ...body, oauthLink: link })
     expect(oauth).toEqual([{ id: 'link-1', userId: 'ash', provider: 'google', subject: 'g-1' }])
+    // ASVS E4: one email, only for the link actually made
+    expect(sent().filter(({ payload }) => (payload as { template: string }).template === 'oauth_linked')).toEqual([
+      { topic: 'emails', payload: { template: 'oauth_linked', userId: 'ash', provider: 'google' } },
+    ])
   })
 })

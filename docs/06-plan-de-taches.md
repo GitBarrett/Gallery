@@ -585,9 +585,9 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   12 caractères minimum pour tout nouveau mot de passe, bouton « Show » / « Hide » sur chaque champ mot de passe.
   Stories : US-01.1, US-01.8. Tests : U, C.
 
-- [ ] **T-57h Durcissement : comptes liés (ASVS E4, E5)** (dép. T-57g)
+- [x] **T-57h Durcissement : comptes liés (ASVS E4, E5)** (dép. T-57g)
   Réauthentification de moins de 5 min pour retirer un lien Google ou Battle.net ; email au titulaire quand un compte
-  Google ou Battle.net est relié ou retiré. Stories : US-07.4. Tests : U, I, E.
+  Google ou Battle.net est relié ou retiré. Stories : US-07.7, US-07.8. Tests : U, C, I.
 
 - [x] **T-57i Durcissement : JavaScript et LCP** (dép. T-57c) — Q113, Q114
   Sentry chargé à la première erreur (option 2 de Q113), zod hors du navigateur (option 3), puis budget JavaScript

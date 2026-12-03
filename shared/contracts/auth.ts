@@ -158,8 +158,11 @@ export const OAuthProviderParams = z.strictObject({ provider: z.enum(['google', 
 export const OAuthStartQuery = z.strictObject({
   locale: z.enum(['en', 'fr']).default('en'),
   invite: z.string().min(1).max(128).optional(),
-  /** `1`: reauthenticates the current session instead of signing in (account deletion, US-09.1). */
-  reauth: z.literal('1').optional(),
+  /**
+   * Reauthenticates the current session instead of signing in, then back to the settings section that asked:
+   * `1` account deletion (US-09.1), `linked` unlinking a provider (US-07.4).
+   */
+  reauth: z.enum(['1', 'linked']).optional(),
 })
 
 /** GET /auth/{provider}/callback: the provider adds other parameters (scope, authuser…), ignored. */

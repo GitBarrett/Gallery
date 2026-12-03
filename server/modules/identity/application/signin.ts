@@ -64,10 +64,17 @@ async function countFailure(deps: Deps, cmd: SigninCommand, account: string, use
     )
 }
 
-/** Links the pending OAuth identity whose email is the account's (US-02.3); another one stays pending. */
+/**
+ * Links the pending OAuth identity whose email is the account's (US-02.3), and tells the owner (ASVS E4); another one
+ * stays pending.
+ */
 async function linkPending(deps: Deps, link: PendingOAuth | undefined, accountKey: string, userId: string) {
   if (link?.email?.toLowerCase() !== accountKey) return
-  await deps.repo.linkOAuthAccount({ id: deps.ids.next(), userId, provider: link.provider, subject: link.subject })
+  const { provider, subject } = link
+  await deps.uow.run(async (repo, publish) => {
+    if (await repo.linkOAuthAccount({ id: deps.ids.next(), userId, provider, subject }))
+      publish({ topic: 'emails', payload: { template: 'oauth_linked', userId, provider } })
+  })
 }
 
 /**
