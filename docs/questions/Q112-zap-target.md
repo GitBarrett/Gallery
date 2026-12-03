@@ -1,7 +1,7 @@
 # Q112 — Scan OWASP ZAP : quelle cible, et avant quelle mise en production
 
 - **Statut** : Tranchée par Adrien le 03/12/2026 : scan ajouté au workflow de déploiement, sur la version qui vient
-  d'être déployée, avec retour arrière si une alerte « High » apparaît ; à faire en T-57m.
+  d'être déployée, avec retour arrière si une alerte « High » apparaît ; appliquée en T-57m.
 - **Contexte** : `08-securite.md` § 11 demande un scan ZAP baseline « sur l'URL de preview, hebdomadaire et avant
   chaque mise en production ». Il n'existe pas de preview permanente : chaque preview vit le temps de sa PR, et la
   production est déployée à la demande depuis `main`, sans preview de release.

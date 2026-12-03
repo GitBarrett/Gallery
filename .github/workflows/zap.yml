@@ -1,9 +1,15 @@
 # OWASP ZAP baseline scan (08-securite.md § 11, T-57b): passive (it only crawls and reads the answers), weekly on
 # production and on demand on a preview (Access service token added to that host only). Any « High » alert fails the
-# run; GitHub emails a failed scheduled run. Report: artifact `zap-report`. Choices: Q112.
+# run; GitHub emails a failed scheduled run. Report: artifact `zap-report`. Choices: Q112. Also called by
+# deploy-production after each deployment (T-57m), which rolls back on a « High » alert.
 name: zap
 
 on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        default: https://legendary-shots.aleygues.workers.dev
   schedule:
     - cron: '0 5 * * 1' # Mondays 05:00 UTC
   pull_request:
