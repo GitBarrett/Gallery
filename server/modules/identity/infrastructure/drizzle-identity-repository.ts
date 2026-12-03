@@ -481,6 +481,18 @@ export async function purgeEndedInvites(db: Db | Transaction, clock: Clock): Pro
     .where(or(lt(betaInvites.usedAt, cutoff), and(isNull(betaInvites.usedAt), lt(betaInvites.expiresAt, cutoff))))
 }
 
+/**
+ * Daily cron (03 § Crons, Q111): the waitlist joined before the public opening, 3 months after it (`openedAt`, null
+ * before). Entries of a later return to the invitation mode stay. Idempotent.
+ */
+export async function purgeWaitlist(db: Db | Transaction, clock: Clock, openedAt: Date | null): Promise<void> {
+  if (!openedAt) return
+  const due = new Date(openedAt)
+  due.setUTCMonth(due.getUTCMonth() + 3)
+  if (clock.now() < due) return
+  await db.delete(waitlistEntries).where(lt(waitlistEntries.createdAt, openedAt))
+}
+
 /** Daily cron (03 § Crons): the fingerprints of banned accounts past their year (US-53.5). Idempotent. */
 export async function purgeExpiredBans(db: Db, clock: Clock): Promise<void> {
   await db.delete(bannedIdentities).where(lt(bannedIdentities.expiresAt, clock.now()))

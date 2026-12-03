@@ -26,4 +26,7 @@ export const drizzleAdminSettingsRepository = (db: Db): AdminSettingsRepository 
       after: value,
     })
   },
+  async insertIfAbsent(key, value, now) {
+    await db.insert(siteSettings).values({ key, value, updatedAt: now }).onConflictDoNothing()
+  },
 })

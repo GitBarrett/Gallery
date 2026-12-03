@@ -82,6 +82,7 @@ export {
   purgeExpiredBans,
   purgeExpiredRedirects,
   purgeOldAudit,
+  purgeWaitlist,
   liftEndedSuspensions,
   purgeExpiredTokens,
 } from './infrastructure/drizzle-identity-repository'
