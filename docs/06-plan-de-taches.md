@@ -600,10 +600,13 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Francfort coûte à lui seul ≈ 250 ms) et bloquant dans la CI. Lectures en parallèle essayées puis retirées : aucun
   gain mesuré. Stories : US-68.4. Tests : U, p95.
 
-- [ ] **T-57k Durcissement : LCP mobile** (dép. T-57j)
+- [x] **T-57k Durcissement : LCP mobile** (dép. T-57j)
   L'image principale de l'accueil et de la page photo fixe le LCP (3,2 s en 4G simulée, contre 1 s sur une page de
   version) : préchargement de l'image LCP, variante plus légère en premier, puis LCP bloquant dans
   `scripts/lighthouse.mjs`. Stories : US-68.1. Tests : Lighthouse.
+  Fait : styles de la page intégrés au HTML, image d'en-tête 4:5 de 30 Ko sur mobile ; accueil 2,29 s et page de
+  version 1,00 s, bloquants ; page photo 2,73 s depuis les runners américains (2,0 s depuis la France), en
+  avertissement : Q115. L'image de la page photo est déjà découverte dans le HTML, priorisée et non différée.
 
 - [x] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d, T-57f, T-57g, T-57h) — **action humaine** : relecture et validation par Adrien
   Checklist OWASP ASVS niveau 2 (V2, V3, V4, V5, V12, V13) remplie dans `docs/`, écarts corrigés ou listés.
