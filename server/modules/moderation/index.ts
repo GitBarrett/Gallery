@@ -27,6 +27,7 @@ export { banAccount, liftBan, liftSuspension, sanctionAccount } from './applicat
 export { drizzleModerationDecisions } from './infrastructure/drizzle-moderation-decisions'
 export { drizzleModerationQueue } from './infrastructure/drizzle-moderation-queue'
 export { drizzleReportsRepository } from './infrastructure/drizzle-reports-repository'
+export { purgeModerationHistory } from './infrastructure/drizzle-retention'
 export { fakeModerationProvider } from './infrastructure/fake-moderation-provider'
 export { sightengineProvider } from './infrastructure/sightengine-provider'
 export { orThrow as moderationOrThrow } from './interface/moderation-http'

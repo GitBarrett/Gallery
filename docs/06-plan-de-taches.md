@@ -560,11 +560,26 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Tests : exercice de restauration documenté dans la PR.
   Fait : répétition sur la base de test locale ; **action humaine** restante (`restore.md` § Setup, `alerts.md` § Setup) : règle `trash/` 30 jours sur `ls-prod`, bucket et secrets de sauvegarde, rôle `ls_backup`, UptimeRobot, alerte Sentry, budgets, puis premier test réel de restauration (journal de `restore.md`).
 
-- [ ] **T-57 Durcissement et revue de sécurité** (dép. T-50 à T-55b)
-  Matrice d'autorisation complète verte, OWASP ZAP sans alerte « High », checklist ASVS niveau 2, CSP sans violation, budgets de performance, audit d'accessibilité complet, vérification de la rétention.
-  Stories : US-68, US-75. Tests : I, E, ZAP, Lighthouse.
+- [x] **T-57a Durcissement : rétention** (dép. T-50 à T-55b) — T-57 « Durcissement et revue de sécurité » découpée le 03/12/2026 en T-57a à T-57e
+  Purges quotidiennes manquantes de `03-architecture.md` § Crons : audit 2 ans par la fonction `purge_audit_log`, décisions, signalements traités et sanctions échues 1 an, bug reports 12 mois avec leur capture d'écran, invitations 30 jours après usage ou expiration ; liste d'attente : Q111.
+  Tests : I.
 
-- [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11).
+- [ ] **T-57b Durcissement : scan OWASP ZAP** (dép. T-57a)
+  Workflow ZAP baseline hebdomadaire et avant chaque mise en production, sur une preview (en-têtes du jeton Access), alertes « High » bloquantes.
+  Tests : ZAP.
+
+- [ ] **T-57c Durcissement : performance** (dép. T-57a)
+  Lighthouse CI sur la PLP et la PDP en plus de la home, budgets de poids (JS initial < 170 Ko gzip, home < 1,2 Mo), p95 des API publiques sur la preview.
+  Stories : US-68. Tests : Lighthouse, E.
+
+- [ ] **T-57d Durcissement : accessibilité, CSP et matrice** (dép. T-57a)
+  axe sur chaque page des parcours, clavier et pièges de focus, aucune violation CSP en console sur home, PLP et PDP ; matrice d'autorisation complète (colonnes suspendu, modérateur, admin).
+  Stories : US-75. Tests : E, I.
+
+- [ ] **T-57e Durcissement : revue ASVS niveau 2** (dép. T-57b, T-57c, T-57d) — **action humaine** : relecture et validation par Adrien
+  Checklist OWASP ASVS niveau 2 (V2, V3, V4, V5, V12, V13) remplie dans `docs/`, écarts corrigés ou listés.
+
+- [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11).
   Exécution de tous les parcours de `11-strategie-de-tests.md` § 5 sur la preview de release, puis **bêta en production** avec `features.inviteOnly` (20 à 30 photographes, ≥ 200 captures ; jamais sur une preview, protégée par Access), correction des retours. **Action humaine avant l'ouverture** : domaine (Q3) branché sur le Worker de production (API Cache de `/img` active), WAF, règle de limitation et Bot Fight Mode de la zone (`08-securite.md` § 2, Q24), domaine d'envoi Resend (SPF, DKIM, DMARC), Resend Pro et Neon Launch actifs (`05-finops.md`), décision sur le plan Cloudflare Pro.
 
 **Jalon : ouverture publique (désactivation du mode invitation).**

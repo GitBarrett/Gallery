@@ -21,8 +21,10 @@ import {
   queueAccountPurges,
   fakeMailer,
   mailboxMailer,
+  purgeEndedInvites,
   purgeExpiredBans,
   purgeExpiredRedirects,
+  purgeOldAudit,
   liftEndedSuspensions,
   purgeExpiredTokens,
   resendMailer,
@@ -45,12 +47,19 @@ import {
   drizzleModerationDecisions,
   fakeModerationProvider,
   moderateCapture,
+  purgeModerationHistory,
   sightengineProvider,
   type ModerationProvider,
 } from '../modules/moderation'
 import { drizzleGalleryRepository, objectSitemapStore, publishSitemap } from '../modules/gallery'
 import { drizzleNotificationsRepository, notificationsConsumer, purgeNotifications } from '../modules/notifications'
-import { fakeGitHubClient, feedbackConsumer, githubAppClient, type FeedbackGitHubClient } from '../modules/feedback'
+import {
+  fakeGitHubClient,
+  feedbackConsumer,
+  githubAppClient,
+  purgeOldBugReports,
+  type FeedbackGitHubClient,
+} from '../modules/feedback'
 import { drizzleSettingsRepository, settingsReader } from '../modules/settings'
 import { EMAIL_FROM, FAKE_IP_HASH_KEY, loadConfig } from '../platform/config'
 import { uuidV7Generator } from '../platform/ids'
@@ -251,6 +260,21 @@ const crons = (env: Bindings, logger: Logger): Record<string, CronHandler[]> => 
     withDb(env, (db) => relayOf(env, db).purge()),
     withDb(env, (db) => purgeExpiredRedirects(db, systemClock)), // former usernames (T-16b)
     withDb(env, (db) => purgeExpiredBans(db, systemClock)), // fingerprints of bans past their year (US-53.5)
+    // Retention of privacy.md (T-57a): audit 2 years, moderation 1 year, bug reports 12 months, invitations
+    withDb(env, (db) => purgeOldAudit(db)),
+    withDb(env, (db) => purgeModerationHistory(db, systemClock)),
+    withDb(env, (db) => purgeEndedInvites(db, systemClock)),
+    ...(env.R2
+      ? [
+          withDb(env, (db) =>
+            purgeOldBugReports(
+              db,
+              r2ObjectStorage({ bucket: env.R2!, prefix: loadConfig(process.env).r2Prefix, now: systemClock.now }),
+              systemClock,
+            ),
+          ),
+        ]
+      : []),
     withDb(env, (db) => purgeNotifications({ repo: drizzleNotificationsRepository(db), clock: systemClock })()),
     withDb(env, (db) => purgeDownloads({ downloads: drizzleDownloadLog(db), clock: systemClock })()), // US-23.1
     withDb(env, (db) =>

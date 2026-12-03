@@ -18,7 +18,7 @@ Controller: Adrien Leygues (Bootleygues), individual publisher — privacy conta
 | Staff action log (who did what in the back office) | Accountability of moderators and admins | Legitimate interest | 2 years |
 | Terms acceptance (date, version) | Prove consent to the Terms | Contract | Life of the account |
 | Waiting-list email (invite-only beta) | Invite you when the site opens | Consent | Until 3 months after public opening |
-| Invitation (keyed fingerprint of the invited email) | Let invited people sign up during the beta | Legitimate interest | Until used or 14 days |
+| Invitation (keyed fingerprint of the invited email) | Let invited people sign up during the beta | Legitimate interest | 30 days after it is used or expires (an invitation is valid 14 days) |
 | Two-factor secrets and recovery codes (staff only, encrypted or hashed) | Secure staff accounts | Legitimate interest | While the staff role lasts |
 | Bug reports (text, optional screenshot, page, browser, user ID) | Fix problems | Legitimate interest | 12 months |
 | IP address (hashed), security logs, rate-limit counters | Prevent abuse and spam | Legitimate interest | 30 days (hash key rotated monthly); counters deleted when their window ends (at most 24 hours) |
