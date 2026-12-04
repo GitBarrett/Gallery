@@ -3,6 +3,8 @@
 // emblem, search icon and profile or Sign in (the tab bar takes the navigation), hidden while scrolling down.
 import type { FeatureFlags } from '~/composables/useFeatureFlags'
 import UnreadBadge from '~/features/notifications/UnreadBadge.vue'
+import SearchSuggestions from '~/features/search/SearchSuggestions.vue'
+import { useSuggestions } from '~/features/search/useSuggestions'
 import NavIcon, { type NavIconName } from './NavIcon.vue'
 
 // overHero: the home, where the header lies transparent over the hero (07 § Header) and scrolls away with it
@@ -10,6 +12,10 @@ const props = defineProps<{ flags: FeatureFlags; username?: string; avatarUrl?: 
 const { t } = useI18n()
 const localePath = useLocalePath()
 const online = useOnline()
+// The site's suggestions rather than the browser's history (US-21.3); without JavaScript, the form's GET still works
+const query = ref('')
+const search = useSuggestions(query, (q) => navigateTo({ path: localePath('/search'), query: { q } }))
+const { suggestions, open, active, combobox } = search
 
 const items = computed(() =>
   (
@@ -55,15 +61,27 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
           <span class="label">{{ item.label }}</span>
         </NuxtLink>
       </nav>
-      <form class="search" role="search" :action="localePath('/search')" method="get">
+      <form class="search" role="search" :action="localePath('/search')" method="get" @submit.prevent="search.submit">
         <NavIcon name="search" class="search-glyph" />
         <label for="header-search" class="visually-hidden">{{ t('layout.search') }}</label>
         <input
           id="header-search"
+          v-model="query"
           type="search"
+          v-bind="combobox"
           name="q"
           :placeholder="t('layout.searchPlaceholder')"
           class="search-input"
+          @input="search.typed"
+          @keydown="search.onKey"
+          @blur="search.close"
+        />
+        <SearchSuggestions
+          :id="search.id"
+          :open="open"
+          :suggestions="suggestions"
+          :active="active"
+          @pick="search.pick"
         />
       </form>
       <NuxtLink :to="localePath('/search')" class="icon-link mobile-only" :aria-label="t('layout.search')">
@@ -168,6 +186,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 }
 
 .search {
+  position: relative;
   flex: 1 1 10rem;
   gap: var(--space-2);
   align-items: center;
@@ -192,6 +211,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   flex: 1;
   min-width: 0;
   height: var(--control-md);
+  padding-inline-start: var(--space-2);
   border: 0;
   outline: none;
   background: transparent;

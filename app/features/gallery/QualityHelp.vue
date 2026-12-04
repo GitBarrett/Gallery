@@ -30,7 +30,7 @@ const tiers = computed(() =>
       :aria-label="t('gallery.qualityHelp.open')"
       @click="open = !open"
     >
-      ?
+      <span class="dot" aria-hidden="true">?</span>
     </button>
     <div v-show="open" :id="id" class="panel" role="region" :aria-label="t('gallery.qualityHelp.title')">
       <p class="title">{{ t('gallery.qualityHelp.title') }}</p>
@@ -55,18 +55,43 @@ const tiers = computed(() =>
   display: inline-block;
 }
 
+/* A small gold dot (Category mockup) inside a 44 px touch target that does not grow the label's line */
 .toggle {
+  display: inline-grid;
+  place-items: center;
   width: var(--control-md);
   height: var(--control-md);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font-weight: var(--weight-bold);
+  margin: calc((var(--control-md) - 22px) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 
+.dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: var(--border-width) solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-hover);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.toggle:hover .dot,
+.toggle[aria-expanded='true'] .dot {
+  border-color: var(--color-accent);
+}
+
 .toggle:focus-visible {
+  box-shadow: none;
+}
+
+.toggle:focus-visible .dot {
   box-shadow: var(--focus-ring);
 }
 
