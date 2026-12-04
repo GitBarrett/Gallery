@@ -217,7 +217,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   background: transparent;
 }
 
-
 /* The ring is drawn on the frame (.search:focus-within) */
 .search-input:focus-visible {
   box-shadow: none;
