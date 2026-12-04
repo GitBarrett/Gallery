@@ -22,6 +22,7 @@ export const ROUTES: Record<string, { access: Access; row: string; sanctioned?: 
   'GET /api/photos/[id]': { access: 'public', row: 'Lectures publiques' },
   'GET /api/photos/[id]/related': { access: 'public', row: 'Lectures publiques' },
   'GET /api/tags/suggest': { access: 'public', row: 'Lectures publiques' },
+  'GET /api/zones': { access: 'public', row: 'Lectures publiques' },
   'GET /api/zones/suggest': { access: 'public', row: 'Lectures publiques' },
   'POST /api/waitlist': { access: 'public', row: 'Auth sans session' },
   'GET /api/usernames/[name]/availability': { access: 'public', row: 'Lectures publiques' },

@@ -26,11 +26,18 @@ describe('drizzleCatalogRepository', () => {
     })
   })
 
-  it('US-57.2 the zones and aliases of docs/seed/zones.csv are in the initialised database', async () => {
+  it('US-57.2 T-57o the zones, aliases and continents of docs/seed/zones.csv are in the initialised database', async () => {
     const [, ...lines] = readFileSync('docs/seed/zones.csv', 'utf8').trim().split(/\r?\n/)
     const expected = lines.map((line) => {
-      const [slug, nameEn, nameFr, aliases] = line.split(',')
-      return { slug, nameEn, nameFr, aliases: aliases ? aliases.split('|') : [], status: 'active' }
+      const [slug, nameEn, nameFr, aliases, continent] = line.split(',')
+      return {
+        slug,
+        nameEn,
+        nameFr,
+        aliases: aliases ? aliases.split('|') : [],
+        status: 'active',
+        continent: continent || null,
+      }
     })
     await withRollback(async (tx) => {
       const rows = await tx
@@ -40,10 +47,20 @@ describe('drizzleCatalogRepository', () => {
           nameFr: zones.nameFr,
           aliases: zones.aliases,
           status: zones.status,
+          continent: zones.continent,
         })
         .from(zones)
       expect(rows).toEqual(expect.arrayContaining(expected))
       expect(rows).toHaveLength(expected.length)
+    })
+  })
+
+  it('T-57o lists the active zones of Kalimdor and the Eastern Kingdoms', async () => {
+    await withRollback(async (tx) => {
+      const listed = await drizzleCatalogRepository(tx).continentZones()
+      expect(listed.find((z) => z.slug === 'feralas')).toMatchObject({ continent: 'kalimdor', nameFr: 'Féralas' })
+      expect(listed.find((z) => z.slug === 'wetlands')).toMatchObject({ continent: 'eastern-kingdoms' })
+      expect(listed.some((z) => z.slug === 'nagrand')).toBe(false) // Outland: typed under « Other zone »
     })
   })
 

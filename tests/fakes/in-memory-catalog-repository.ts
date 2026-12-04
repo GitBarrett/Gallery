@@ -1,4 +1,4 @@
-import type { CatalogRepository, GameVersion, Zone } from '../../server/modules/catalog'
+import type { CatalogRepository, Continent, GameVersion, Zone } from '../../server/modules/catalog'
 import { normalizeTag } from '../../shared/domain/tags'
 
 /** The versions seeded by migration 0009, in their order. */
@@ -28,7 +28,7 @@ export function trigramSimilarity(a: string, b: string) {
 }
 
 /** A row of the zones table. */
-export type SeedZone = Zone & { aliases: string[]; status: 'active' | 'pending' }
+export type SeedZone = Zone & { aliases: string[]; status: 'active' | 'pending'; continent?: Continent }
 
 /**
  * In-memory CatalogRepository: the launch versions, `tags` (normalised) sorted by code point like the database, and
@@ -52,6 +52,12 @@ export function inMemoryCatalogRepository(seed: { tags?: string[]; zones?: SeedZ
         .filter((z) => normalizeTag([z.nameEn, z.nameFr, ...z.aliases].join(' ')).includes(text))
         .map(({ slug, nameEn, nameFr }) => ({ slug, nameEn, nameFr }))
         .slice(0, limit)
+    },
+    async continentZones() {
+      return (seed.zones ?? [])
+        .filter((z) => z.status === 'active' && z.continent)
+        .sort((a, b) => a.nameEn.localeCompare(b.nameEn))
+        .map(({ slug, nameEn, nameFr, continent }) => ({ slug, nameEn, nameFr, continent: continent! }))
     },
     async zoneId(slug) {
       const zone = (seed.zones ?? []).find((z) => z.slug === slug && z.status === 'active')

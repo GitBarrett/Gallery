@@ -22,6 +22,19 @@ export const ZoneSuggestResponse = z.strictObject({
 })
 export type ZoneSuggestResponse = z.infer<typeof ZoneSuggestResponse>
 
+/** GET /api/zones: the zones of the Zone field's two lists (T-57o), by English name. */
+export const ZonesResponse = z.strictObject({
+  zones: z.array(
+    z.strictObject({
+      slug: z.string(),
+      nameEn: z.string(),
+      nameFr: z.string(),
+      continent: z.enum(['kalimdor', 'eastern-kingdoms']),
+    }),
+  ),
+})
+export type ZonesResponse = z.infer<typeof ZonesResponse>
+
 export const AdminGameVersionsResponse = z.strictObject({
   versions: z.array(
     z.strictObject({

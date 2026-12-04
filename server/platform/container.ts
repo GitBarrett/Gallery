@@ -91,6 +91,7 @@ import {
   zoneByName,
   closestNames,
   listGameVersions,
+  listZones,
   suggestTags,
   suggestZones,
 } from '../modules/catalog'
@@ -178,6 +179,7 @@ export interface Container {
     listGameVersions: UseCase<typeof listGameVersions>
     suggestTags: UseCase<typeof suggestTags>
     suggestZones: UseCase<typeof suggestZones>
+    listZones: UseCase<typeof listZones>
     adminListVersions: UseCase<typeof listAllGameVersions>
     adminCreateVersion: UseCase<typeof createGameVersion>
     adminUpdateVersion: UseCase<typeof updateGameVersion>
@@ -626,6 +628,7 @@ export function createContainer({
       listGameVersions: () => listGameVersions({ repo: drizzleCatalogRepository(db()) })(),
       suggestTags: (cmd) => suggestTags({ repo: drizzleCatalogRepository(db()) })(cmd),
       suggestZones: (cmd) => suggestZones({ repo: drizzleCatalogRepository(db()) })(cmd),
+      listZones: () => listZones({ repo: drizzleCatalogRepository(db()) })(),
       adminListVersions: (cmd) => listAllGameVersions({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
       adminCreateVersion: (cmd) => createGameVersion({ repo: drizzleAdminCatalogRepository(db()) })(cmd),
       adminUpdateVersion: (cmd) => updateGameVersion({ repo: drizzleAdminCatalogRepository(db()) })(cmd),

@@ -4,7 +4,12 @@ import { like } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createDb } from '../../server/db/client'
 import { tags } from '../../server/db/schema'
-import { GameVersionsResponse, TagSuggestResponse, ZoneSuggestResponse } from '../../shared/contracts/catalog'
+import {
+  GameVersionsResponse,
+  TagSuggestResponse,
+  ZoneSuggestResponse,
+  ZonesResponse,
+} from '../../shared/contracts/catalog'
 import { LAUNCH_GAME_VERSIONS } from '../fakes/in-memory-catalog-repository'
 
 // Catalogue reads over HTTP and Postgres (T-20a): game versions (migration 0009), tag suggestions (US-11.1)
@@ -30,7 +35,19 @@ describe('catalogue (API)', () => {
   it('US-11.1 serves the game versions to a visitor, in order, cached at the edge', async () => {
     const response = await fetch('/api/game-versions')
     expect(response.headers.get('cache-control')).toBe('public, max-age=60, stale-while-revalidate=300')
-    expect(GameVersionsResponse.parse(await response.json())).toEqual({ versions: LAUNCH_GAME_VERSIONS })
+    // The admin catalogue tests may add versions meanwhile (same database): the launch ones, in their order
+    const launch = new Set(LAUNCH_GAME_VERSIONS.map((v) => v.slug))
+    const { versions } = GameVersionsResponse.parse(await response.json())
+    expect(versions.filter((v) => launch.has(v.slug))).toEqual(LAUNCH_GAME_VERSIONS)
+  })
+
+  it('T-57o serves the zones of Kalimdor and the Eastern Kingdoms to a visitor, cached at the edge', async () => {
+    const response = await fetch('/api/zones')
+    expect(response.headers.get('cache-control')).toBe('public, max-age=60, stale-while-revalidate=300')
+    const { zones } = ZonesResponse.parse(await response.json())
+    expect(zones).toContainEqual({ slug: 'feralas', nameEn: 'Feralas', nameFr: 'Féralas', continent: 'kalimdor' })
+    expect(zones.filter((z) => z.continent === 'kalimdor').length).toBeGreaterThanOrEqual(21)
+    expect(zones.filter((z) => z.continent === 'eastern-kingdoms').length).toBeGreaterThanOrEqual(25)
   })
 
   it('US-11.1 suggests the existing tags of what is typed, normalised', async () => {

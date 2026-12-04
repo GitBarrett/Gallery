@@ -12,6 +12,7 @@ import type {
   GameVersionsResponse,
   TagSuggestResponse,
   ZoneSuggestResponse,
+  ZonesResponse,
   CreateGameVersionBody,
   CreateZoneBody,
   MergeZoneBody,
@@ -210,6 +211,7 @@ export const api = {
   gameVersions: (fetch?: typeof $fetch) => call<GameVersionsResponse>('/api/game-versions', {}, fetch),
   suggestTags: (q: string) => call<TagSuggestResponse>('/api/tags/suggest', { query: { q } }),
   suggestZones: (q: string) => call<ZoneSuggestResponse>('/api/zones/suggest', { query: { q } }),
+  zones: () => call<ZonesResponse>('/api/zones'),
   uploadUrl: (body: UploadUrlBody) => call<UploadUrlResponse>('/api/photos/upload-url', { method: 'POST', body }),
   // Idempotent on the server: a retry after a lost answer completes once
   completeUpload: (photoId: string, body: CompleteUploadBody) =>
