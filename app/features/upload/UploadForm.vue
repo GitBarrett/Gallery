@@ -478,6 +478,7 @@ const steps = computed(() => [
 .select {
   height: var(--control-md);
   padding: 0 var(--space-2-5);
+  padding-inline-end: var(--space-4); /* the native arrow as far from the edge as the text */
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
