@@ -25,6 +25,7 @@ onMounted(async () => {
     action: props.action,
     language: locale.value,
     theme: 'dark',
+    appearance: 'interaction-only', // shown only when Cloudflare asks the visitor something (Adrien, 04/12/2026)
     callback: (value: string) => (token.value = value),
     'expired-callback': () => (token.value = ''),
     'error-callback': () => (token.value = ''),
@@ -44,16 +45,12 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="box" class="turnstile" data-turnstile>
+  <div ref="box" data-turnstile>
     <p v-if="failed" class="failed" role="alert">{{ t('auth.turnstileUnavailable') }}</p>
   </div>
 </template>
 
 <style scoped>
-.turnstile {
-  min-height: var(--turnstile-height); /* no layout shift when the widget appears */
-}
-
 .failed {
   margin: 0;
   color: var(--color-danger);
