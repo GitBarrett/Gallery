@@ -1,6 +1,7 @@
 import { validateCaptureFile, type CaptureFileProblem } from '~~/shared/domain/capture-file'
 import type { CompleteUploadBody } from '~~/shared/contracts/photos'
 import { api } from '~/services/api'
+import { SHARED_CAPTURE } from '~/service-worker/rules'
 import { sourceOf, type Encoding } from './convert/chain'
 import { convertFile } from './convert/convert'
 import { tgaSize } from './convert/tga'
@@ -24,6 +25,17 @@ const imageSize = (url: string) =>
     image.onerror = () => resolve({ width: 0, height: 0 }) // not an image the browser reads: refused below
     image.src = url
   })
+
+/** The image the service worker kept from a share (US-66), taken once; undefined when there is none. */
+export async function takeSharedCapture(): Promise<File | undefined> {
+  if (!('caches' in window)) return undefined
+  const cache = await caches.open(SHARED_CAPTURE.cache)
+  const response = await cache.match(SHARED_CAPTURE.key)
+  if (!response) return undefined
+  await cache.delete(SHARED_CAPTURE.key)
+  const name = decodeURIComponent(response.headers.get('x-file-name') ?? '') || 'capture'
+  return new File([await response.blob()], name, { type: response.headers.get('content-type') ?? '' })
+}
 
 /**
  * Dimensions read by the browser, then the rules of shared/domain (US-10.2): the server checks them again. A TGA or

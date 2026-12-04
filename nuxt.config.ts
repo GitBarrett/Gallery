@@ -109,6 +109,13 @@ export default defineNuxtConfig({
         { name: 'Search', url: '/search', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
         { name: 'Notifications', url: '/notifications', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
       ],
+      // Share from the phone's gallery (US-66, Android): handled by the service worker
+      share_target: {
+        action: '/share-target',
+        method: 'POST',
+        enctype: 'multipart/form-data',
+        params: { files: [{ name: 'capture', accept: ['image/jpeg', 'image/png', 'image/webp'] }] },
+      },
     },
     injectManifest: {
       // Shell only (≤ 3 MB): Nuxt bundles, fonts and icons; never Storybook. The offline pages are added below.

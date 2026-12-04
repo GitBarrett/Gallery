@@ -8,7 +8,7 @@ import { api, ApiError, errorMessageKey } from '~/services/api'
 import FocalPicker from './FocalPicker.vue'
 import TagsField from './TagsField.vue'
 import UploadPreview from './UploadPreview.vue'
-import { inspectFile, useUpload, type ChosenFile, type FileProblem } from './useUpload'
+import { inspectFile, takeSharedCapture, useUpload, type ChosenFile, type FileProblem } from './useUpload'
 import { useZoneSuggestions } from './useZoneSuggestions'
 
 const { t, locale } = useI18n()
@@ -41,13 +41,17 @@ const sent = ref(false)
 
 const nameOf = (item: { nameEn: string; nameFr: string }) => (locale.value === 'fr' ? item.nameFr : item.nameEn)
 onMounted(async () => {
+  const shared = useRoute().query.shared
   versions.value = (await api.gameVersions().catch(() => ({ versions: [] }))).versions
+  // Image shared from the phone (US-66): already chosen
+  if (shared) await use(await takeSharedCapture())
 })
 
 const { zones, read: zoneFields } = useZoneSuggestions(toRef(form, 'zone'))
 
-async function choose(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0]
+const choose = (event: Event) => use((event.target as HTMLInputElement).files?.[0])
+
+async function use(file: File | undefined) {
   if (!file) return
   if (chosen.value) URL.revokeObjectURL(chosen.value.preview)
   chosen.value = fileProblem.value = undefined

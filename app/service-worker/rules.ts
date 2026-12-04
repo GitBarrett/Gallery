@@ -26,3 +26,6 @@ export function cacheRule(url: URL, request: { method: string; mode: string; sam
 export const offlinePage = (pathname: string) => (/^\/fr(\/|$)/.test(pathname) ? '/fr/offline' : '/offline')
 
 export const OFFLINE_PAGES = ['/offline', '/fr/offline']
+
+/** Image shared from the phone (US-66): kept by the service worker until the upload form takes it. */
+export const SHARED_CAPTURE = { cache: 'share-target', key: '/share-target/capture' }

@@ -6,7 +6,7 @@ _Dernière mise à jour : 22/11/2026_
 Legendary Shots est une galerie communautaire gratuite de captures World of Warcraft, financée par la publicité. En créant un compte ou en publiant du contenu, vous acceptez ces conditions.
 
 ## 2. Comptes
-- Vous devez avoir au moins 15 ans pour créer un compte. <!-- France : 15 ans pour consentir au traitement des données sans autorisation parentale ; à valider -->
+- Vous devez avoir au moins 15 ans pour créer un compte. <!-- France : 15 ans pour consentir au traitement des données sans autorisation parentale ; confirmé par Adrien le 03/12/2026 -->
 - Connexion avec Battle.net, Google, ou un email et un mot de passe. Une personne, un compte. Protégez vos identifiants.
 - Votre pseudo ne doit usurper l'identité de personne, ni être injurieux.
 - Vous pouvez supprimer votre compte à tout moment depuis vos paramètres (effectif après 30 jours, voir la Politique de confidentialité).
