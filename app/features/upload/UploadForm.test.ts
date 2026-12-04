@@ -166,6 +166,13 @@ describe('UploadForm', () => {
     expect(send.mock.calls[0]![1]).toMatchObject({ graphicsSettings: '7/10' })
   })
 
+  it('preselects the first game version of the catalogue', async () => {
+    const wrapper = await mounted()
+    await vi.waitFor(() =>
+      expect((wrapper.get('#upload-version').element as HTMLSelectElement).value).toBe('wow-forever'),
+    )
+  })
+
   it('links the community rules of the consent to the terms, in a new tab', async () => {
     const wrapper = await mounted()
     const link = wrapper.get('.consent a')
