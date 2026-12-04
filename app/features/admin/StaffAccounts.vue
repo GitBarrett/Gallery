@@ -180,6 +180,7 @@ async function reauthenticated() {
 .select {
   min-height: 44px;
   padding: 0 var(--space-3);
+  padding-inline-end: var(--space-5); /* the native arrow as far from the edge as the text */
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
