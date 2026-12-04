@@ -17,7 +17,11 @@ describe('TurnstileCheck', () => {
     })
     const wrapper = await mountSuspended(TurnstileCheck, { props: { action: 'signup' } })
     await flushPromises()
-    expect(turnstile.render.mock.calls[0]![1]).toMatchObject({ action: 'signup', sitekey: '1x00000000000000000000AA' })
+    expect(turnstile.render.mock.calls[0]![1]).toMatchObject({
+      action: 'signup',
+      sitekey: '1x00000000000000000000AA',
+      appearance: 'interaction-only',
+    })
     expect(wrapper.emitted('update:modelValue')).toEqual([['solved']])
     ;(wrapper.vm as unknown as { reset: () => void }).reset()
     expect(turnstile.reset).toHaveBeenCalledWith('widget-1')
