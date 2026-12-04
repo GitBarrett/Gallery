@@ -120,6 +120,12 @@ describe('updateProfile', () => {
     })
   })
 
+  it('T-57p saves the faction, a suspended member too', async () => {
+    const { fake, run } = await fresh()
+    expect((await run({ actor: { id: 'ash', status: 'suspended' }, faction: 'horde' })).ok).toBe(true)
+    expect((await fake.repo.findRecipient('ash'))?.faction).toBe('horde')
+  })
+
   it('US-07.1 lets a suspended member change their language, not their bio', async () => {
     const { fake, run } = await fresh()
     const suspended = { id: 'ash', status: 'suspended' }

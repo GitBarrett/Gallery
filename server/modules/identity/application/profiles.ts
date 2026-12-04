@@ -1,5 +1,6 @@
 import { avatarPath } from '../../../../shared/domain/avatar-file'
 import { validateBio } from '../../../../shared/domain/account-rules'
+import type { Faction } from '../../../../shared/domain/faction'
 import type { NotificationPrefs } from '../../../../shared/domain/notification-prefs'
 import { err, ok, type Result } from '../../../../shared/domain/result'
 import { socialLink, type SocialPlatform } from '../../../../shared/domain/social-links'
@@ -67,6 +68,7 @@ export const updateProfile =
     bio?: string
     locale?: Locale
     notificationPrefs?: Partial<NotificationPrefs>
+    faction?: Faction
   }): Promise<IdentityResult> => {
     if (cmd.bio !== undefined) {
       const allowed = notSanctioned(cmd.actor)
@@ -75,6 +77,7 @@ export const updateProfile =
     const fields: Parameters<IdentityRepository['updateProfile']>[1] = {}
     if (cmd.locale) fields.locale = cmd.locale
     if (cmd.notificationPrefs) fields.notificationPrefs = cmd.notificationPrefs
+    if (cmd.faction) fields.faction = cmd.faction
     if (cmd.bio !== undefined) {
       const bio = validateBio(cmd.bio)
       if (!bio.ok) return err(invalid('bio', bio.error))

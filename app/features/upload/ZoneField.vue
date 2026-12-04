@@ -2,14 +2,17 @@
 // Zone field of the upload and edit forms (T-57o, US-11.2, US-11.3): the continent, then one of its zones; « Other
 // zone » types a zone of another continent or one not listed, with the dictionary's suggestions (it will be reviewed).
 // The model stays the zone's name: the form reads it with useZoneSuggestions (dictionary zone or free zone).
+// T-57p: the zone list is always shown; `start` (upload form: the continent of the member's faction) preselects a
+// continent and its first zone, in alphabetical order, when no zone is given yet.
 import type { ZoneSuggestResponse, ZonesResponse } from '~~/shared/contracts/catalog'
 import { useListedZones } from './useZoneSuggestions'
 
 type Zone = ZoneSuggestResponse['zones'][number]
-type Choice = '' | ZonesResponse['zones'][number]['continent'] | 'other'
+type Continent = ZonesResponse['zones'][number]['continent']
+type Choice = '' | Continent | 'other'
 
 const zone = defineModel<string>({ required: true })
-defineProps<{ suggestions: Zone[]; error?: string }>()
+const props = defineProps<{ suggestions: Zone[]; error?: string; start?: Continent }>()
 const { t, locale } = useI18n()
 const id = useId()
 const nameOf = (z: Zone) => (locale.value === 'fr' ? z.nameFr : z.nameEn)
@@ -19,12 +22,13 @@ const continent = ref<Choice>('')
 const named = (text: string) =>
   listed.value.find((z) => [z.nameEn, z.nameFr].some((n) => n.toLowerCase() === text.trim().toLowerCase()))
 
-// A capture being edited: its zone's continent, or « Other zone » with the name typed; once the list and the name are in
+// A capture being edited: its zone's continent, or « Other zone » with the name typed; a new one: the starting continent
 watch(
-  [listed, zone],
+  [listed, zone, () => props.start],
   () => {
-    if (!continent.value && zone.value.trim() && listed.value.length)
-      continent.value = named(zone.value)?.continent ?? 'other'
+    if (continent.value || !listed.value.length) return
+    if (zone.value.trim()) continent.value = named(zone.value)?.continent ?? 'other'
+    else if (props.start) pickContinent(props.start)
   },
   { immediate: true },
 )
@@ -43,7 +47,8 @@ const slug = computed({
 })
 function pickContinent(value: Choice) {
   continent.value = value
-  zone.value = ''
+  const first = ofContinent.value[0] // empty for « Other zone » and no continent
+  zone.value = first ? nameOf(first) : ''
 }
 </script>
 
@@ -65,15 +70,21 @@ function pickContinent(value: Choice) {
           <option value="other">{{ t('upload.continents.other') }}</option>
         </select>
       </div>
-      <div v-if="continent === 'kalimdor' || continent === 'eastern-kingdoms'" class="field">
+      <div v-if="continent !== 'other'" class="field">
         <label :for="`${id}-zone`" class="sub">{{ t('upload.fields.zone') }}</label>
-        <select :id="`${id}-zone`" v-model="slug" class="select" :aria-invalid="error ? 'true' : undefined">
+        <select
+          :id="`${id}-zone`"
+          v-model="slug"
+          class="select"
+          :disabled="!continent"
+          :aria-invalid="error ? 'true' : undefined"
+        >
           <option value="">{{ t('upload.fields.zonePick') }}</option>
           <option v-for="z in ofContinent" :key="z.slug" :value="z.slug">{{ nameOf(z) }}</option>
         </select>
       </div>
       <UiInput
-        v-else-if="continent === 'other'"
+        v-else
         v-model="zone"
         :label="t('upload.fields.zoneOther')"
         :hint="t('upload.fields.zoneHint')"

@@ -80,7 +80,10 @@
   },
   "auth": {
     "turnstileUnavailable": "La vérification anti-robot n'a pas pu se charger. Rechargez la page et réessayez.",
-    "reveal": { "show": "Afficher", "hide": "Masquer" },
+    "reveal": {
+      "show": "Afficher",
+      "hide": "Masquer"
+    },
     "signup": {
       "title": "Créer un compte",
       "username": "Pseudo",
@@ -314,6 +317,13 @@
       "insult": "Ce texte contient un mot interdit.",
       "submit": "Enregistrer mes réseaux sociaux",
       "saved": "Réseaux sociaux enregistrés."
+    },
+    "faction": {
+      "title": "Faction",
+      "legend": "Le continent proposé d’abord quand vous publiez une capture",
+      "alliance": "Alliance",
+      "horde": "Horde",
+      "saved": "Enregistré"
     }
   },
   "profile": {

@@ -25,6 +25,15 @@ registerEndpoint('/api/zones', () => ({
   ],
 }))
 
+let faction: string | null = null
+registerEndpoint('/api/me/account', () => ({
+  email: null,
+  hasPassword: false,
+  providers: [],
+  notificationPrefs: {},
+  faction,
+}))
+
 const file = new File([new Uint8Array(10)], 'dusk.jpg', { type: 'image/jpeg' })
 const chosen = { ok: true, value: { file, width: 3840, height: 2160, preview: 'blob:dusk' } }
 
@@ -152,6 +161,20 @@ describe('UploadForm', () => {
     await vi.waitFor(() => expect(send).toHaveBeenCalled())
     expect(send.mock.calls[0]![1]).toMatchObject({ zone: 'stormwind' })
     expect(send.mock.calls[0]![1].zoneCustom).toBeUndefined()
+  })
+
+  it('T-57p starts on the continent of the faction and its first zone, Eastern Kingdoms without one', async () => {
+    const value = (wrapper: Awaited<ReturnType<typeof mounted>>, label: string) =>
+      (field(wrapper, label).element as HTMLSelectElement).value
+    faction = 'horde'
+    const horde = await mounted()
+    await vi.waitFor(() => expect(value(horde, 'Continent')).toBe('kalimdor'))
+    expect(value(horde, 'Zone')).toBe('feralas')
+    faction = null
+    useState('listed-zones').value = []
+    const none = await mounted()
+    await vi.waitFor(() => expect(value(none, 'Continent')).toBe('eastern-kingdoms'))
+    expect(value(none, 'Zone')).toBe('stormwind')
   })
 
   it('T-57o gives the graphics quality with a slider, sent as « n/10 », none by default', async () => {

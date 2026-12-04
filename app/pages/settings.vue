@@ -9,6 +9,7 @@ import LinkedAccounts from '~/features/auth/LinkedAccounts.vue'
 import SessionList from '~/features/auth/SessionList.vue'
 import SignoutButton from '~/features/auth/SignoutButton.vue'
 import AvatarForm from '~/features/profile/AvatarForm.vue'
+import FactionForm from '~/features/profile/FactionForm.vue'
 import ProfileForm from '~/features/profile/ProfileForm.vue'
 import SocialLinksForm from '~/features/profile/SocialLinksForm.vue'
 import UsernameForm from '~/features/profile/UsernameForm.vue'
@@ -31,6 +32,7 @@ const sessionsVersion = ref(0) // reloads the devices once the other ones are si
     <AvatarForm v-if="me" :avatar-url="me.avatarUrl" :username="me.username" />
     <UsernameForm v-if="me" :username="me.username" />
     <ProfileForm v-if="me && profile" :username="me.username" :bio="profile.bio" />
+    <FactionForm v-if="me" />
     <SocialLinksForm v-if="me" :username="me.username" />
     <ChangeEmailForm v-if="me" />
     <ChangePasswordForm v-if="me" @changed="sessionsVersion++" />

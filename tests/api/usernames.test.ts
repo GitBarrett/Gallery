@@ -136,6 +136,14 @@ describe('PATCH /api/me (bio and language)', () => {
     expect(row?.prefs).toEqual({ likes: false, contests: false })
   })
 
+  it('T-57p saves the faction and gives it back with the account', async () => {
+    const { cookie } = await member()
+    expect((await update(cookie, { faction: 'goblin' })).status).toBe(400)
+    expect((await update(cookie, { faction: 'horde' })).status).toBe(200)
+    const account = await fetch('/api/me/account', { headers: { cookie } })
+    expect(await account.json()).toMatchObject({ faction: 'horde' })
+  })
+
   it('US-07.1 answers 403 to the bio of a suspended member, who may still change their language', async () => {
     const { cookie, username } = await member()
     await db.update(users).set({ status: 'suspended' }).where(eq(users.username, username))

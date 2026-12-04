@@ -80,7 +80,10 @@
   },
   "auth": {
     "turnstileUnavailable": "The anti-bot check could not load. Reload the page and try again.",
-    "reveal": { "show": "Show", "hide": "Hide" },
+    "reveal": {
+      "show": "Show",
+      "hide": "Hide"
+    },
     "signup": {
       "title": "Create account",
       "username": "Username",
@@ -314,6 +317,13 @@
       "insult": "This contains a word that is not allowed.",
       "submit": "Save my social networks",
       "saved": "Social networks saved."
+    },
+    "faction": {
+      "title": "Faction",
+      "legend": "The continent offered first when you upload a capture",
+      "alliance": "Alliance",
+      "horde": "Horde",
+      "saved": "Saved"
     }
   },
   "profile": {
