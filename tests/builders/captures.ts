@@ -5,7 +5,6 @@ export const aPhoto = (more: Partial<PhotoResponse> = {}): PhotoResponse => ({
   id: '0193a000-0000-7000-8000-0000000000c1',
   title: 'Dawn on the Plains',
   description: null,
-  altText: null,
   caption: null,
   width: 1920,
   height: 1080,

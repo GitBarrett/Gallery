@@ -28,7 +28,7 @@ describe('checkDetails', () => {
       ok: false,
       error: { field: 'title', reason: 'insult' },
     })
-    for (const field of ['description', 'altText', 'caption', 'zoneCustom', 'graphicsSettings', 'characterName'])
+    for (const field of ['description', 'caption', 'zoneCustom', 'graphicsSettings', 'characterName'])
       expect(checkDetails({ title: 'Dusk', [field]: 'quel connard' })).toEqual({
         ok: false,
         error: { field, reason: 'insult' },

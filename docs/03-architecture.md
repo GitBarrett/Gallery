@@ -78,7 +78,7 @@ Pas de bibliothèque de décodage d'image dans le Worker (limite mémoire), à l
 | username_redirects | old_username, user_id, expires_at |
 | banned_identities | id, email_hmac, oauth_subject_hmacs text[], reason_ref, expires_at (1 an) — bloque la réinscription d'un compte banni |
 | game_versions | id, slug, name_fr, name_en, position, archived |
-| photos | id, user_id, game_version_id, title, description, alt_text, status (`processing`/`failed`/`pending_review`/`published`/`rejected`/`hidden`), r2_key, width, height, bytes, mime, likes_count, comments_count, downloads_count, moderation_score, luma_bl, luma_tr, focal_x, focal_y, quality_tier_notified (0–4, palier déjà notifié, US-71.4), published_at, created_at, search_vector |
+| photos | id, user_id, game_version_id, title, description, alt_text (plus lue, supprimée après T-57q), status (`processing`/`failed`/`pending_review`/`published`/`rejected`/`hidden`), r2_key, width, height, bytes, mime, likes_count, comments_count, downloads_count, moderation_score, luma_bl, luma_tr, focal_x, focal_y, quality_tier_notified (0–4, palier déjà notifié, US-71.4), published_at, created_at, search_vector |
 | zones | id, slug, name_en, name_fr, aliases text[], status (`active`/`pending`), created_at |
 | photo_metadata | photo_id, zone_id (FK zones, nullable), zone_custom (texte libre si zone absente), in_game_time, graphics_settings, character_name, character_class, character_race |
 | tags / photo_tags | tags(id, slug, label) ; photo_tags(photo_id, tag_id) |

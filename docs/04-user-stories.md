@@ -477,7 +477,7 @@ Règles de référence : `02-specs-fonctionnelles.md` §5.
 ### US-75 [MVP] Accessibilité
 - US-75.1 Given le clavier seul, When je parcours home, PLP, PDP, upload, connexion et réglages, Then tous les éléments interactifs sont atteignables dans un ordre logique avec un focus visible (contraste ≥ 3:1) ; un lien « Skip to content » est le premier élément.
 - US-75.2 Given une modale, une bottom sheet ou la visionneuse plein écran, When elle est ouverte, Then le focus y est piégé, `Échap` la ferme et le focus revient à l'élément déclencheur.
-- US-75.3 Given une capture, When un lecteur d'écran la lit, Then son texte alternatif est « {titre} — {zone}, captured by {auteur} » (ou le texte alternatif saisi par l'auteur, 150 caractères max) ; les icônes décoratives sont masquées (`aria-hidden`).
+- US-75.3 Given une capture, When un lecteur d'écran la lit, Then son texte alternatif est « {titre} — {zone}, captured by {auteur} » ; les icônes décoratives sont masquées (`aria-hidden`).
 - US-75.4 Given `prefers-reduced-motion: reduce`, When les animations s'exécutent (halos, transitions, carrousels), Then elles sont désactivées ou réduites à un fondu.
 - US-75.5 Given un badge de qualité, When il est perçu sans couleur, Then son nom (Poor, Rare…) est toujours présent en texte.
 - US-75.6 Given chaque page, When le test axe-core s'exécute, Then aucune violation « serious » ni « critical ».

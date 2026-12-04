@@ -122,7 +122,6 @@ export const completeUpload =
 
 const detailsOf = (cmd: DetailsInput & { inGameTime?: string; focalX?: number; focalY?: number }) => ({
   description: textOrNone(cmd.description),
-  altText: textOrNone(cmd.altText),
   caption: textOrNone(cmd.caption),
   zoneCustom: textOrNone(cmd.zoneCustom),
   inGameTime: cmd.inGameTime,

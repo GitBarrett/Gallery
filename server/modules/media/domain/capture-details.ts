@@ -6,7 +6,6 @@ import { TAGS_PER_PHOTO, validateTag } from '../../../../shared/domain/tags'
 export interface DetailsInput {
   title: string
   description?: string
-  altText?: string
   caption?: string
   zoneCustom?: string
   graphicsSettings?: string
@@ -15,7 +14,7 @@ export interface DetailsInput {
 }
 
 // Every free text shown to others passes the insult filter (US-11.5 for the title)
-const TEXTS = ['title', 'description', 'altText', 'caption', 'zoneCustom', 'graphicsSettings', 'characterName'] as const
+const TEXTS = ['title', 'description', 'caption', 'zoneCustom', 'graphicsSettings', 'characterName'] as const
 
 /**
  * The details as stored: empty texts dropped, tags normalised once each (US-11.1); or the first field refused, with

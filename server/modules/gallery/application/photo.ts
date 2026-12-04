@@ -7,7 +7,6 @@ export interface PhotoRow {
   id: string
   title: string
   description: string | null
-  altText: string | null
   caption: string | null
   width: number
   height: number

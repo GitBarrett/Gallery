@@ -698,12 +698,10 @@
       "time": "Heure en jeu",
       "graphics": "Qualité graphique",
       "graphicsNone": "Non indiquée",
-      "character": "Personnage",
+      "character": "Nom du personnage",
       "caption": "Légende",
       "captionHint": "Affichée en italique jaune, comme le texte d’ambiance d’un objet.",
-      "description": "Description",
-      "alt": "Texte alternatif",
-      "altHint": "Ce que montre la capture, pour les lecteurs d’écran. Par défaut : son titre, sa zone et son auteur."
+      "description": "Description"
     },
     "tags": {
       "label": "Tags",

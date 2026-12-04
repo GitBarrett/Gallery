@@ -155,7 +155,7 @@ describe('drizzleGalleryRepository', () => {
     await withRollback(async (tx) => {
       const w = await world(tx)
       const id = await w.capture(
-        { description: 'Low sun.', altText: 'A harbour at dawn', likesCount: 12 },
+        { description: 'Low sun.', likesCount: 12 },
         { zone: true, time: '06:10' },
       )
       await tx
@@ -178,7 +178,6 @@ describe('drizzleGalleryRepository', () => {
         id,
         title: 'Capture 1',
         description: 'Low sun.',
-        altText: 'A harbour at dawn',
         caption: 'First light.',
         width: 1920,
         height: 1080,

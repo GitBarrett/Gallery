@@ -186,7 +186,6 @@ describe('upload details', () => {
   it('US-11.1 US-11.2 stores the details with the completion, zone and normalised tags resolved', async () => {
     const { s, photoId, result } = await completed({
       description: ' Long story ',
-      altText: 'The canals of Suramar at night',
       caption: 'The canals glow brighter tonight.',
       zone: 'stormwind-city',
       inGameTime: '23:40',
@@ -197,7 +196,6 @@ describe('upload details', () => {
     expect(result.ok).toBe(true)
     expect(s.captureDetails.get(photoId)).toEqual({
       description: 'Long story',
-      altText: 'The canals of Suramar at night',
       caption: 'The canals glow brighter tonight.',
       zoneId: 'zone-1',
       zoneCustom: undefined,

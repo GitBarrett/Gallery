@@ -698,12 +698,10 @@
       "time": "In-game time",
       "graphics": "Graphics quality",
       "graphicsNone": "Not given",
-      "character": "Character",
+      "character": "Character name",
       "caption": "Caption",
       "captionHint": "Shown in yellow italics, like item flavor text.",
-      "description": "Description",
-      "alt": "Alternative text",
-      "altHint": "What the capture shows, for screen readers. By default: its title, zone and author."
+      "description": "Description"
     },
     "tags": {
       "label": "Tags",
