@@ -1,5 +1,6 @@
-import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it } from 'vitest'
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
 import AppFooter from './AppFooter.vue'
 import AppHeader from './AppHeader.vue'
@@ -35,6 +36,21 @@ describe('AppHeader', () => {
     expect(member.get('a[href="/u/jaina"] img').attributes('src')).toBe(`${avatarUrl}/64`)
     const initial = await mountSuspended(AppHeader, { props: { flags: off, username: 'jaina', avatarUrl: null } })
     expect(initial.get('a[href="/u/jaina"]').text()).toBe('J')
+  })
+
+  it('US-21.3 suggests the zones and tags of the site in the header search, not the browser history', async () => {
+    registerEndpoint('/api/zones/suggest', () => ({ zones: [] }))
+    registerEndpoint('/api/tags/suggest', () => ({ tags: ['hurricane'] }))
+    vi.useFakeTimers()
+    const wrapper = await mountSuspended(AppHeader, { props: { flags: off } })
+    const input = wrapper.get('#header-search')
+    expect(input.attributes()).toMatchObject({ role: 'combobox', autocomplete: 'off' })
+    await input.setValue('hur')
+    await vi.advanceTimersByTimeAsync(200)
+    await flushPromises()
+    vi.useRealTimers()
+    expect(input.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.findAll('[role="option"]').map((o) => o.text())).toEqual(['#hurricaneTag'])
   })
 
   it('hides while scrolling down and comes back when scrolling up', async () => {
