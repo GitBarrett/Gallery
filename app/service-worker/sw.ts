@@ -51,7 +51,17 @@ registerRoute(
   (options) => ruleOf(options) === 'api-public',
   new StaleWhileRevalidate({
     cacheName: 'api-public',
-    plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: DAY })],
+    plugins: [
+      new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: DAY }),
+      // A deleted capture (404) or a hidden one (410) leaves the cache: only 200 answers replace an entry
+      {
+        fetchDidSucceed: async ({ request, response }) => {
+          if (response.status === 404 || response.status === 410)
+            await (await caches.open('api-public')).delete(request)
+          return response
+        },
+      },
+    ],
   }),
 )
 // Display images (US-64.1, US-64.6): immutable, so cache first; CacheFirst only stores 200 answers

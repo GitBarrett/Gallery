@@ -192,9 +192,18 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   flex: 1;
   min-width: 0;
   height: var(--control-md);
+  padding-inline-start: var(--space-2);
   border: 0;
   outline: none;
   background: transparent;
+}
+
+/* A term picked from the browser's history: its tint covered the input only, not the whole frame */
+.search-input:autofill {
+  --autofill-cover: inset 0 0 0 100vmax var(--color-surface-raised);
+
+  box-shadow: var(--autofill-cover);
+  -webkit-text-fill-color: var(--color-text);
 }
 
 /* The ring is drawn on the frame (.search:focus-within) */
