@@ -18,13 +18,19 @@ registerEndpoint('/api/zones/suggest', () => ({
   zones: [{ slug: 'stormwind', nameEn: 'Stormwind City', nameFr: 'Hurlevent' }],
 }))
 registerEndpoint('/api/tags/suggest', () => ({ tags: ['night'] }))
+registerEndpoint('/api/zones', () => ({
+  zones: [
+    { slug: 'feralas', nameEn: 'Feralas', nameFr: 'Féralas', continent: 'kalimdor' },
+    { slug: 'stormwind', nameEn: 'Stormwind City', nameFr: 'Hurlevent', continent: 'eastern-kingdoms' },
+  ],
+}))
 
 const file = new File([new Uint8Array(10)], 'dusk.jpg', { type: 'image/jpeg' })
 const chosen = { ok: true, value: { file, width: 3840, height: 2160, preview: 'blob:dusk' } }
 
 async function mounted() {
   const wrapper = await mountSuspended(UploadForm)
-  await vi.waitFor(() => expect(wrapper.findAll('option')).toHaveLength(2))
+  await vi.waitFor(() => expect(wrapper.findAll('#upload-version option')).toHaveLength(2))
   return wrapper
 }
 
@@ -38,15 +44,21 @@ const field = (wrapper: Awaited<ReturnType<typeof mounted>>, label: string) =>
         .attributes('for'),
   )
 
-async function fill(wrapper: Awaited<ReturnType<typeof mounted>>, zone = '') {
+/** `zone`: typed under « Other zone »; `continent` and `slug`: chosen in the two lists. */
+async function fill(wrapper: Awaited<ReturnType<typeof mounted>>, zone = '', chosen?: [string, string]) {
   const input = wrapper.get<HTMLInputElement>('input[type="file"]')
   Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
   await input.trigger('change')
   await vi.waitFor(() => expect(wrapper.text()).toContain('dusk.jpg'))
   await field(wrapper, 'Title').setValue('Dusk over Elwynn')
-  await wrapper.get('select').setValue('wow-forever')
+  await wrapper.get('#upload-version').setValue('wow-forever')
+  if (chosen) {
+    await field(wrapper, 'Continent').setValue(chosen[0])
+    await field(wrapper, 'Zone').setValue(chosen[1])
+  }
   if (zone) {
-    await field(wrapper, 'Zone').setValue(zone)
+    await field(wrapper, 'Continent').setValue('other')
+    await field(wrapper, 'Zone name').setValue(zone)
     await new Promise((resolve) => setTimeout(resolve, 300)) // suggestions after the pause
   }
   await wrapper.get('input[type="checkbox"]').setValue(true)
@@ -123,6 +135,42 @@ describe('UploadForm', () => {
     await vi.waitFor(() => expect(send).toHaveBeenCalled())
     expect(send.mock.calls[0]![1]).toMatchObject({ zone: 'stormwind' })
     expect(send.mock.calls[0]![1].zoneCustom).toBeUndefined()
+  })
+
+  it('T-57o chooses the zone in the lists of its continent, by name in the language of the visitor', async () => {
+    send.mockResolvedValue('0193a000-0000-7000-8000-0000000000aa')
+    const wrapper = await mounted()
+    await vi.waitFor(() => expect(field(wrapper, 'Continent').findAll('option')).toHaveLength(4))
+    await field(wrapper, 'Continent').setValue('kalimdor')
+    expect(
+      field(wrapper, 'Zone')
+        .findAll('option')
+        .map((o) => o.text()),
+    ).toEqual(['Choose a zone', 'Feralas'])
+    await fill(wrapper, '', ['eastern-kingdoms', 'stormwind'])
+    await wrapper.get('form').trigger('submit')
+    await vi.waitFor(() => expect(send).toHaveBeenCalled())
+    expect(send.mock.calls[0]![1]).toMatchObject({ zone: 'stormwind' })
+    expect(send.mock.calls[0]![1].zoneCustom).toBeUndefined()
+  })
+
+  it('T-57o gives the graphics quality with a slider, sent as « n/10 », none by default', async () => {
+    send.mockResolvedValue('0193a000-0000-7000-8000-0000000000aa')
+    const wrapper = await mounted()
+    await fill(wrapper)
+    expect(wrapper.get('output').text()).toBe('Not given')
+    await field(wrapper, 'Graphics quality').setValue('7')
+    expect(wrapper.get('output').text()).toBe('7 / 10')
+    await wrapper.get('form').trigger('submit')
+    await vi.waitFor(() => expect(send).toHaveBeenCalled())
+    expect(send.mock.calls[0]![1]).toMatchObject({ graphicsSettings: '7/10' })
+  })
+
+  it('links the community rules of the consent to the terms, in a new tab', async () => {
+    const wrapper = await mounted()
+    const link = wrapper.get('.consent a')
+    expect(link.text()).toBe('community rules')
+    expect(link.attributes()).toMatchObject({ href: '/terms', target: '_blank' })
   })
 
   it('US-13.1 sends the focal point touched on the image; US-13.2 none by default', async () => {

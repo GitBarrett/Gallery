@@ -1,7 +1,16 @@
-import type { ZoneSuggestResponse } from '~~/shared/contracts/catalog'
+import type { ZoneSuggestResponse, ZonesResponse } from '~~/shared/contracts/catalog'
 import { api } from '~/services/api'
 
 type Zone = ZoneSuggestResponse['zones'][number]
+
+/** The zones of the Zone field's two lists (T-57o), loaded once for the page. */
+export function useListedZones() {
+  const listed = useState<ZonesResponse['zones']>('listed-zones', () => [])
+  onMounted(async () => {
+    if (!listed.value.length) listed.value = (await api.zones().catch(() => ({ zones: [] }))).zones
+  })
+  return listed
+}
 
 /**
  * Zone field of the upload and edit forms (US-11.2, US-11.3): suggestions of the dictionary while the member types
@@ -11,6 +20,7 @@ type Zone = ZoneSuggestResponse['zones'][number]
 export function useZoneSuggestions(text: Ref<string>, known: Ref<Zone[]> = ref([])) {
   const { locale } = useI18n()
   const zones = ref<Zone[]>([])
+  const listed = useListedZones()
   const nameOf = (zone: Zone) => (locale.value === 'fr' ? zone.nameFr : zone.nameEn)
   let timer: ReturnType<typeof setTimeout> | undefined
   watch(text, (typed) => {
@@ -24,7 +34,7 @@ export function useZoneSuggestions(text: Ref<string>, known: Ref<Zone[]> = ref([
   function read(): { zone?: string; zoneCustom?: string } {
     const typed = text.value.trim()
     if (!typed) return {}
-    const match = [...zones.value, ...known.value].find((z) =>
+    const match = [...listed.value, ...zones.value, ...known.value].find((z) =>
       [z.nameEn, z.nameFr].some((n) => n.toLowerCase() === typed.toLowerCase()),
     )
     return match ? { zone: match.slug } : { zoneCustom: typed }

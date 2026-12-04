@@ -277,6 +277,7 @@ export const tags = pgTable(
 /**
  * Zones dictionary (US-57), seeded from docs/seed/zones.csv (migration 0011). Searched on both names and the aliases,
  * accents ignored and typos tolerated (pg_trgm, unaccent: migration 0010). `pending`: typed freely, to review.
+ * `continent`: the two lists of the Zone field (T-57o); null for the zones of other continents, typed instead.
  */
 export const zones = pgTable(
   'zones',
@@ -290,9 +291,11 @@ export const zones = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     status: text('status').notNull().default('active'),
+    continent: text('continent'),
     createdAt: createdAt(),
   },
   (t) => [
+    check('zones_continent_check', sql`${t.continent} in ('kalimdor', 'eastern-kingdoms')`),
     check('zones_status_check', sql`${t.status} in ('active', 'pending')`),
     // Typos of a search (ADR-007): each name as searched (lower case, no accents), for the `%` operator of pg_trgm
     index('zones_name_en_trgm_idx').using('gin', sql`public.f_unaccent(lower(${t.nameEn})) gin_trgm_ops`),

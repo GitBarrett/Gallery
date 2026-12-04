@@ -622,13 +622,21 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [x] **T-57m Durcissement : scan ZAP après chaque mise en production** (dép. T-57b) — Q112
   Scan baseline ajouté à `deploy-production` sur la version qui vient d'être déployée ; une alerte « High » rétablit
   la version précédente (`wrangler rollback`) et fait échouer le déploiement.
+  Tests : ZAP.
+  Fait : `zap.yml` réutilisable (`workflow_call`), appelé par `deploy-production` ; premier essai réel au prochain
+  déploiement.
+
 - [ ] **T-57n Réglages du site lisibles** — mise de côté par Adrien le 04/12/2026 : `/admin/settings` affiche les clés
   et du JSON brut. Proposé : sections (qualité, modération, affichage, accueil, fonctionnalités), champs typés,
   interrupteurs avec confirmation pour `readonly` et `inviteOnly`, capture choisie par son lien pour le hero et
   l'Editor's pick, libellés EN/FR ; même validation serveur (US-56.1, US-56.2). Tests : C, E.
-  Tests : ZAP.
-  Fait : `zap.yml` réutilisable (`workflow_call`), appelé par `deploy-production` ; premier essai réel au prochain
-  déploiement.
+
+- [x] **T-57o Formulaire d'envoi : zone en deux listes, réglette graphique, lien vers les règles** — demandes
+  d'Adrien du 04/12/2026. Zone : continent (Kalimdor, Royaumes de l'Est) puis zone de ce continent ; « Autre zone »
+  garde la saisie libre avec suggestions (US-11.2, US-11.3). Colonne `zones.continent`, 18 zones ajoutées
+  (`docs/seed/zones.csv`, noms FR à faire relire), `GET /api/zones`. Qualité graphique : réglette 1 à 10 comme
+  « Base Game Quality », gardée en texte « n/10 ». « Community rules » : lien vers `/terms`, nouvel onglet.
+  Tests : U, C, I, E.
 
 - [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11). Q6, Q7, Q8, Q13 tranchées (03/12/2026) ; reste Q11.
   Exécution de tous les parcours de `11-strategie-de-tests.md` § 5 sur la preview de release, puis **bêta en production** avec `features.inviteOnly` (20 à 30 photographes, ≥ 200 captures ; jamais sur une preview, protégée par Access), correction des retours. **Action humaine avant l'ouverture** : domaine (Q3) branché sur le Worker de production (API Cache de `/img` active), WAF, règle de limitation et Bot Fight Mode de la zone (`08-securite.md` § 2, Q24), domaine d'envoi Resend (SPF, DKIM, DMARC), Resend Pro et Neon Launch actifs (`05-finops.md`), décision sur le plan Cloudflare Pro.

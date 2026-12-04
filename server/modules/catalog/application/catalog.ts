@@ -14,6 +14,10 @@ export interface Zone {
   nameFr: string
 }
 
+/** The continents of the Zone field's two lists (T-57o). */
+export const CONTINENTS = ['kalimdor', 'eastern-kingdoms'] as const
+export type Continent = (typeof CONTINENTS)[number]
+
 /** Port: game versions, zones and tags of the catalogue. */
 export interface CatalogRepository {
   /** Versions not archived, in their display order. */
@@ -22,6 +26,8 @@ export interface CatalogRepository {
   suggestTags(prefix: string, limit: number): Promise<string[]>
   /** Active zones whose names or aliases hold `text` (normalised), closest first, `limit` at most. */
   suggestZones(text: string, limit: number): Promise<Zone[]>
+  /** Active zones of a continent, by English name. */
+  continentZones(): Promise<(Zone & { continent: Continent })[]>
   /** Id of the active zone of this slug, null otherwise. */
   zoneId(slug: string): Promise<string | null>
   /** Id of the active zone whose EN name, FR name or one alias is `text` (normalised), null otherwise. */
@@ -61,6 +67,9 @@ export const suggestZones =
     const text = normalizeTag(cmd.q)
     return text ? deps.repo.suggestZones(text, SUGGESTIONS) : []
   }
+
+/** Zones of the two lists of the Zone field (T-57o), open to every visitor; the others are typed. */
+export const listZones = (deps: { repo: CatalogRepository }) => () => deps.repo.continentZones()
 
 /** Zone chosen in the upload form (US-11.2): its id, null when it is not an active zone of the dictionary. */
 export const findZone = (deps: { repo: CatalogRepository }) => (slug: string) => deps.repo.zoneId(slug)

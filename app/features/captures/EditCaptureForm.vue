@@ -4,7 +4,9 @@
 import type { MyPhotoResponse, UpdatePhotoBody } from '~~/shared/contracts/photos'
 import { api, ApiError, errorMessageKey } from '~/services/api'
 import FocalPicker from '~/features/upload/FocalPicker.vue'
+import GraphicsField from '~/features/upload/GraphicsField.vue'
 import TagsField from '~/features/upload/TagsField.vue'
+import ZoneField from '~/features/upload/ZoneField.vue'
 import { useZoneSuggestions } from '~/features/upload/useZoneSuggestions'
 
 const props = defineProps<{ photoId: string }>()
@@ -101,25 +103,9 @@ async function save() {
       <FocalPicker v-if="image" v-model="form.focal" :src="image" />
       <UiInput v-model="form.title" :label="t('upload.fields.title')" required maxlength="100" :error="errors.title" />
       <div class="grid">
-        <UiInput
-          v-model="form.zone"
-          :label="t('upload.fields.zone')"
-          :hint="t('upload.fields.zoneHint')"
-          list="edit-zones"
-          autocomplete="off"
-          maxlength="100"
-          :error="errors.zone ?? errors.zoneCustom"
-        />
-        <datalist id="edit-zones">
-          <option v-for="z in zones" :key="z.slug" :value="nameOf(z)"></option>
-        </datalist>
+        <ZoneField v-model="form.zone" :suggestions="zones" :error="errors.zone ?? errors.zoneCustom" />
         <UiInput v-model="form.inGameTime" :label="t('upload.fields.time')" type="time" :error="errors.inGameTime" />
-        <UiInput
-          v-model="form.graphicsSettings"
-          :label="t('upload.fields.graphics')"
-          maxlength="100"
-          :error="errors.graphicsSettings"
-        />
+        <GraphicsField v-model="form.graphicsSettings" :error="errors.graphicsSettings" />
         <UiInput
           v-model="form.characterName"
           :label="t('upload.fields.character')"

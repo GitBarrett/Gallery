@@ -225,6 +225,13 @@
       "when": 1796255339836,
       "tag": "0031_audit_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796417936434,
+      "tag": "0032_zone_continent",
+      "breakpoints": true
     }
   ]
 }

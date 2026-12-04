@@ -1,49 +1,67 @@
-slug,name_en,name_fr,aliases
-stormwind,Stormwind City,Hurlevent,SW|Stormwind
-ironforge,Ironforge,Forgefer,IF
-darnassus,Darnassus,Darnassus,
-orgrimmar,Orgrimmar,Orgrimmar,Org|Orgri
-thunder-bluff,Thunder Bluff,Les Pitons-du-Tonnerre,TB|Pitons
-undercity,Undercity,Fossoyeuse,UC
-silvermoon,Silvermoon City,Lune-d'argent,
-shattrath,Shattrath City,Shattrath,Shatt
-dalaran,Dalaran,Dalaran,Dala
-boralus,Boralus,Boralus,
-elwynn-forest,Elwynn Forest,Forêt d'Elwynn,Elwynn
-westfall,Westfall,Marche de l'Ouest,
-duskwood,Duskwood,Bois de la Pénombre,
-stranglethorn,Stranglethorn Vale,Vallée de Strangleronce,STV|Strangleronce
-dun-morogh,Dun Morogh,Dun Morogh,
-tirisfal,Tirisfal Glades,Clairières de Tirisfal,Tirisfal
-durotar,Durotar,Durotar,
-mulgore,Mulgore,Mulgore,
-the-barrens,The Barrens,Les Tarides,Barrens|Tarides
-ashenvale,Ashenvale,Orneval,
-teldrassil,Teldrassil,Teldrassil,
-felwood,Felwood,Gangrebois,
-moonglade,Moonglade,Reflet-de-Lune,
-winterspring,Winterspring,Berceau-de-l'Hiver,
-feralas,Feralas,Féralas,
-tanaris,Tanaris,Tanaris,
-ungoro,Un'Goro Crater,Cratère d'Un'Goro,Un'Goro|Ungoro
-silithus,Silithus,Silithus,
-badlands,Badlands,Terres ingrates,
-searing-gorge,Searing Gorge,Gorge des Vents brûlants,
-burning-steppes,Burning Steppes,Steppes ardentes,
-eastern-plaguelands,Eastern Plaguelands,Maleterres de l'est,EPL
-hellfire-peninsula,Hellfire Peninsula,Péninsule des Flammes infernales,Hellfire
-zangarmarsh,Zangarmarsh,Marécage de Zangar,Zangar
-nagrand,Nagrand,Nagrand,
-borean-tundra,Borean Tundra,Toundra Boréenne,
-howling-fjord,Howling Fjord,Fjord Hurlant,
-grizzly-hills,Grizzly Hills,Les Grisonnes,
-sholazar,Sholazar Basin,Bassin de Sholazar,Sholazar
-storm-peaks,The Storm Peaks,Les pics Foudroyés,
-icecrown,Icecrown,La Couronne de glace,ICC
-jade-forest,The Jade Forest,La forêt de Jade,
-vale-eternal-blossoms,Vale of Eternal Blossoms,Val de l'Éternel printemps,Vale
-azsuna,Azsuna,Azsuna,
-valsharah,Val'sharah,Val'sharah,
-highmountain,Highmountain,Haut-Roc,
-stormheim,Stormheim,Tornheim,
-suramar,Suramar,Suramar,
+slug,name_en,name_fr,aliases,continent
+stormwind,Stormwind City,Hurlevent,SW|Stormwind,eastern-kingdoms
+ironforge,Ironforge,Forgefer,IF,eastern-kingdoms
+darnassus,Darnassus,Darnassus,,kalimdor
+orgrimmar,Orgrimmar,Orgrimmar,Org|Orgri,kalimdor
+thunder-bluff,Thunder Bluff,Les Pitons-du-Tonnerre,TB|Pitons,kalimdor
+undercity,Undercity,Fossoyeuse,UC,eastern-kingdoms
+silvermoon,Silvermoon City,Lune-d'argent,,
+shattrath,Shattrath City,Shattrath,Shatt,
+dalaran,Dalaran,Dalaran,Dala,
+boralus,Boralus,Boralus,,
+elwynn-forest,Elwynn Forest,Forêt d'Elwynn,Elwynn,eastern-kingdoms
+westfall,Westfall,Marche de l'Ouest,,eastern-kingdoms
+duskwood,Duskwood,Bois de la Pénombre,,eastern-kingdoms
+stranglethorn,Stranglethorn Vale,Vallée de Strangleronce,STV|Strangleronce,eastern-kingdoms
+dun-morogh,Dun Morogh,Dun Morogh,,eastern-kingdoms
+tirisfal,Tirisfal Glades,Clairières de Tirisfal,Tirisfal,eastern-kingdoms
+durotar,Durotar,Durotar,,kalimdor
+mulgore,Mulgore,Mulgore,,kalimdor
+the-barrens,The Barrens,Les Tarides,Barrens|Tarides,kalimdor
+ashenvale,Ashenvale,Orneval,,kalimdor
+teldrassil,Teldrassil,Teldrassil,,kalimdor
+felwood,Felwood,Gangrebois,,kalimdor
+moonglade,Moonglade,Reflet-de-Lune,,kalimdor
+winterspring,Winterspring,Berceau-de-l'Hiver,,kalimdor
+feralas,Feralas,Féralas,,kalimdor
+tanaris,Tanaris,Tanaris,,kalimdor
+ungoro,Un'Goro Crater,Cratère d'Un'Goro,Un'Goro|Ungoro,kalimdor
+silithus,Silithus,Silithus,,kalimdor
+badlands,Badlands,Terres ingrates,,eastern-kingdoms
+searing-gorge,Searing Gorge,Gorge des Vents brûlants,,eastern-kingdoms
+burning-steppes,Burning Steppes,Steppes ardentes,,eastern-kingdoms
+eastern-plaguelands,Eastern Plaguelands,Maleterres de l'est,EPL,eastern-kingdoms
+hellfire-peninsula,Hellfire Peninsula,Péninsule des Flammes infernales,Hellfire,
+zangarmarsh,Zangarmarsh,Marécage de Zangar,Zangar,
+nagrand,Nagrand,Nagrand,,
+borean-tundra,Borean Tundra,Toundra Boréenne,,
+howling-fjord,Howling Fjord,Fjord Hurlant,,
+grizzly-hills,Grizzly Hills,Les Grisonnes,,
+sholazar,Sholazar Basin,Bassin de Sholazar,Sholazar,
+storm-peaks,The Storm Peaks,Les pics Foudroyés,,
+icecrown,Icecrown,La Couronne de glace,ICC,
+jade-forest,The Jade Forest,La forêt de Jade,,
+vale-eternal-blossoms,Vale of Eternal Blossoms,Val de l'Éternel printemps,Vale,
+azsuna,Azsuna,Azsuna,,
+valsharah,Val'sharah,Val'sharah,,
+highmountain,Highmountain,Haut-Roc,,
+stormheim,Stormheim,Tornheim,,
+suramar,Suramar,Suramar,,
+azshara,Azshara,Azshara,,kalimdor
+darkshore,Darkshore,Sombrivage,,kalimdor
+desolace,Desolace,Désolace,,kalimdor
+dustwallow-marsh,Dustwallow Marsh,Marécage d'Âprefange,,kalimdor
+stonetalon-mountains,Stonetalon Mountains,Les Serres-Rocheuses,Stonetalon,kalimdor
+thousand-needles,Thousand Needles,Mille pointes,,kalimdor
+alterac-mountains,Alterac Mountains,Montagnes d'Alterac,Alterac,eastern-kingdoms
+arathi-highlands,Arathi Highlands,Hautes-terres d'Arathi,Arathi,eastern-kingdoms
+blasted-lands,Blasted Lands,Terres foudroyées,,eastern-kingdoms
+deadwind-pass,Deadwind Pass,Défilé de Deuillevent,,eastern-kingdoms
+hillsbrad-foothills,Hillsbrad Foothills,Contreforts de Hautebrande,Hillsbrad,eastern-kingdoms
+loch-modan,Loch Modan,Loch Modan,,eastern-kingdoms
+redridge-mountains,Redridge Mountains,Les Carmines,Redridge,eastern-kingdoms
+silverpine-forest,Silverpine Forest,Forêt des Pins-Argentés,Silverpine,eastern-kingdoms
+swamp-of-sorrows,Swamp of Sorrows,Marais des Chagrins,,eastern-kingdoms
+the-hinterlands,The Hinterlands,Les Hinterlands,Hinterlands,eastern-kingdoms
+western-plaguelands,Western Plaguelands,Maleterres de l'Ouest,WPL,eastern-kingdoms
+wetlands,Wetlands,Les Paluns,,eastern-kingdoms

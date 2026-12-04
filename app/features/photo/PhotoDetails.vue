@@ -14,6 +14,12 @@ const place = computed(() => {
   const time = props.photo.inGameTime && t('photo.details.inGame', { time: props.photo.inGameTime })
   return [zone, time].filter(Boolean).join(' · ')
 })
+// The slider of the forms gives « n/10 »; an older free text is shown as typed
+const graphics = computed(
+  () =>
+    props.photo.graphicsSettings &&
+    t('photo.details.graphics', { value: props.photo.graphicsSettings.replace(/^(\d+)\/10$/, '$1 / 10') }),
+)
 const credit = computed(() => {
   const date = new Intl.DateTimeFormat(locale.value, { dateStyle: 'long', timeZone: 'UTC' })
   const published = t('photo.details.published', { date: date.format(new Date(props.photo.publishedAt)) })
@@ -29,7 +35,7 @@ const credit = computed(() => {
       {{ t('photo.details.tier', { quality: t(`quality.${photo.quality}`), version: named(photo.version) }) }}
     </p>
     <p v-if="place" class="line">{{ place }}</p>
-    <p v-if="photo.graphicsSettings" class="line">{{ photo.graphicsSettings }}</p>
+    <p v-if="graphics" class="line">{{ graphics }}</p>
     <p v-if="photo.characterName" class="line">
       {{ t('photo.details.character', { name: photo.characterName }) }}
     </p>

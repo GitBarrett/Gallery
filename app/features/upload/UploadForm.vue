@@ -6,8 +6,10 @@ import type { GameVersionsResponse } from '~~/shared/contracts/catalog'
 import type { CompleteUploadBody } from '~~/shared/contracts/photos'
 import { api, ApiError, errorMessageKey } from '~/services/api'
 import FocalPicker from './FocalPicker.vue'
+import GraphicsField from './GraphicsField.vue'
 import TagsField from './TagsField.vue'
 import UploadPreview from './UploadPreview.vue'
+import ZoneField from './ZoneField.vue'
 import { inspectFile, takeSharedCapture, useUpload, type ChosenFile, type FileProblem } from './useUpload'
 import { useZoneSuggestions } from './useZoneSuggestions'
 
@@ -204,30 +206,14 @@ const steps = computed(() => [
             </select>
           </div>
           <div class="grid">
-            <UiInput
-              v-model="form.zone"
-              :label="t('upload.fields.zone')"
-              :hint="t('upload.fields.zoneHint')"
-              list="upload-zones"
-              autocomplete="off"
-              maxlength="100"
-              :error="errors.zone ?? errors.zoneCustom"
-            />
-            <datalist id="upload-zones">
-              <option v-for="z in zones" :key="z.slug" :value="nameOf(z)"></option>
-            </datalist>
+            <ZoneField v-model="form.zone" :suggestions="zones" :error="errors.zone ?? errors.zoneCustom" />
             <UiInput
               v-model="form.inGameTime"
               :label="t('upload.fields.time')"
               type="time"
               :error="errors.inGameTime"
             />
-            <UiInput
-              v-model="form.graphicsSettings"
-              :label="t('upload.fields.graphics')"
-              maxlength="100"
-              :error="errors.graphicsSettings"
-            />
+            <GraphicsField v-model="form.graphicsSettings" :error="errors.graphicsSettings" />
             <UiInput
               v-model="form.characterName"
               :label="t('upload.fields.character')"
@@ -262,7 +248,11 @@ const steps = computed(() => [
 
         <label class="consent">
           <input v-model="form.consent" type="checkbox" required class="checkbox" />
-          <span>{{ t('upload.consent') }}</span>
+          <i18n-t keypath="upload.consent" tag="span" scope="global">
+            <template #rules>
+              <NuxtLink :to="localePath('/terms')" target="_blank">{{ t('upload.consentRules') }}</NuxtLink>
+            </template>
+          </i18n-t>
         </label>
 
         <div v-if="sending" class="progress-row">

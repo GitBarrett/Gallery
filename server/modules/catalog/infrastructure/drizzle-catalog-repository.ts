@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, inArray, like, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNotNull, like, or, sql, type SQL } from 'drizzle-orm'
 import type { Db, Transaction } from '../../../db/client'
 import { gameVersions, tags, zones } from '../../../db/schema'
-import type { CatalogRepository } from '../application/catalog'
+import type { CatalogRepository, Continent } from '../application/catalog'
 
 /**
  * game_versions, zones and tags tables. The use case only passes tag prefixes of [a-z0-9 -]: no LIKE wildcard to escape.
@@ -39,6 +39,14 @@ export const drizzleCatalogRepository = (db: Db | Transaction): CatalogRepositor
       )
       .orderBy(desc(sql`word_similarity(${text}, ${names})`), asc(zones.nameEn))
       .limit(limit)
+  },
+  async continentZones() {
+    const rows = await db
+      .select({ slug: zones.slug, nameEn: zones.nameEn, nameFr: zones.nameFr, continent: zones.continent })
+      .from(zones)
+      .where(and(eq(zones.status, 'active'), isNotNull(zones.continent)))
+      .orderBy(asc(zones.nameEn))
+    return rows.map((r) => ({ ...r, continent: r.continent as Continent })) // the check constraint holds the values
   },
   async closestNames(text, limit) {
     // `%`: similarity ≥ pg_trgm.similarity_threshold (0.3 by default, ADR-007), served by the trigram indexes

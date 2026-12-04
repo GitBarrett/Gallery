@@ -26,6 +26,9 @@ const details = {
 const sent: unknown[] = []
 let refuse = false
 registerEndpoint(`/api/me/photos/${ID}`, () => details)
+registerEndpoint('/api/zones', () => ({
+  zones: [{ slug: 'stormwind', nameEn: 'Stormwind City', nameFr: 'Hurlevent', continent: 'eastern-kingdoms' }],
+}))
 registerEndpoint(`/api/photos/${ID}`, {
   method: 'PATCH',
   handler: async (event) => {
@@ -61,7 +64,10 @@ describe('EditCaptureForm', () => {
     sent.length = 0
     const wrapper = await mounted()
     expect((field(wrapper, 'Title').element as HTMLInputElement).value).toBe('Dusk')
-    expect((field(wrapper, 'Zone').element as HTMLInputElement).value).toBe('Stormwind City')
+    // T-57o: the continent of the current zone, then the zone chosen in its list
+    await vi.waitFor(() => expect(wrapper.find('select[id$="-zone"]').exists()).toBe(true))
+    expect((field(wrapper, 'Continent').element as HTMLSelectElement).value).toBe('eastern-kingdoms')
+    expect((field(wrapper, 'Zone').element as HTMLSelectElement).value).toBe('stormwind')
     expect(wrapper.text()).toContain('#aube')
     expect(wrapper.get('.marker').attributes('style')).toContain('left: 25%') // the focal point kept
     await field(wrapper, 'Title').setValue('Dawn')
@@ -84,6 +90,7 @@ describe('EditCaptureForm', () => {
     sent.length = 0
     refuse = true
     const wrapper = await mounted()
+    await vi.waitFor(() => expect(wrapper.find('select[id$="-zone"]').exists()).toBe(true))
     await field(wrapper, 'Zone').setValue('')
     await wrapper.get('form').trigger('submit')
     await vi.waitFor(() => expect(wrapper.text()).toContain('a word that is not allowed'))

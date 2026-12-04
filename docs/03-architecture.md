@@ -197,7 +197,7 @@ Source de la matrice d'autorisation (08, annexe B) : toute route ajoutée ici y 
 | Profils | `GET /api/users/{username}` (réseaux sociaux inclus, liens construits par le serveur à partir des gabarits de `shared/domain/social-links.ts`, règles pures partagées client et serveur et testées ; US-82.4–5), `GET /api/users/{username}/photos` |
 | Captures | `POST /api/photos/upload-url`, `POST /api/photos/{id}/complete`, `GET /api/photos` (filtres, curseur), `GET /api/photos/{id}`, `GET /api/photos/{id}/related` (US-70), `PATCH /api/photos/{id}`, `DELETE /api/photos/{id}`, `POST /api/photos/{id}/download` |
 | Médias | `GET /img/{photoId}/{400,800,1200,2400}`, `GET /img/{photoId}/og.jpg`, `GET /img/{photoId}/{w}?preview=1` (auteur, modérateurs), `GET /avatar/{userId}/{version}/{64,128,256}` |
-| Catalogue | `GET /api/game-versions`, `GET /api/zones/suggest?q=`, `GET /api/tags/suggest?q=`, `GET /api/search?q=` |
+| Catalogue | `GET /api/game-versions`, `GET /api/zones` (listes du champ Zone, T-57o), `GET /api/zones/suggest?q=`, `GET /api/tags/suggest?q=`, `GET /api/search?q=` |
 | Accueil et réglages publics | `GET /api/home` (hero, capture de la semaine, dernières captures, bandeau de quête), `GET /api/settings/public` (seuils de qualité, flags visibles) |
 | Social | `GET/PUT/DELETE /api/photos/{id}/like` (GET : l'état du membre, la page photo étant en cache public), `GET/POST /api/photos/{id}/comments`, `PATCH/DELETE /api/comments/{id}` |
 | Notifications | `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/{id}/read`, `POST /api/notifications/read-all` |
