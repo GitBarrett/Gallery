@@ -38,6 +38,7 @@ export function identityRepositoryContract(name: string, make: () => Promise<Ide
         username: ash.username,
         locale: 'fr',
         notificationPrefs: { likes: true, comments: true, followers: true, contests: true },
+        faction: null,
       })
     })
 
@@ -216,6 +217,15 @@ export function identityRepositoryContract(name: string, make: () => Promise<Ide
         followers: false,
         contests: true,
       })
+    })
+
+    it('T-57p stores the faction of an account, kept by the other changes', async () => {
+      const repo = await make()
+      const ash = user()
+      await repo.createUser(ash)
+      await repo.updateProfile(ash.id, { faction: 'horde' })
+      await repo.updateProfile(ash.id, { bio: 'Still Horde.' })
+      expect((await repo.findRecipient(ash.id))?.faction).toBe('horde')
     })
 
     it('US-82.4 stores the social links of an account, replaced as a whole, read in network order', async () => {
