@@ -1,3 +1,4 @@
+import type { Faction } from '../../../../shared/domain/faction'
 import type { NotificationPrefs } from '../../../../shared/domain/notification-prefs'
 import type { SocialPlatform } from '../../../../shared/domain/social-links'
 
@@ -171,9 +172,13 @@ export interface IdentityRepository {
   /** `email_taken` / `username_taken`: a concurrent sign-up won the unique index. */
   createUser(user: NewUser): Promise<'created' | 'email_taken' | 'username_taken'>
   /** `email` null: account without email (Battle.net, Q55). */
-  findRecipient(
-    userId: string,
-  ): Promise<{ email: string | null; username: string; locale: Locale; notificationPrefs: NotificationPrefs } | null>
+  findRecipient(userId: string): Promise<{
+    email: string | null
+    username: string
+    locale: Locale
+    notificationPrefs: NotificationPrefs
+    faction: Faction | null
+  } | null>
   createEmailToken(token: Omit<EmailToken, 'usedAt' | 'newEmail'> & { newEmail?: string }): Promise<void>
   findEmailToken(tokenHash: string, type: EmailTokenType): Promise<EmailToken | null>
   /** Marks the token used; `false` if it already was (concurrent use). */
@@ -209,12 +214,17 @@ export interface IdentityRepository {
     socialLinks: SocialLink[] // in the order of SOCIAL_PLATFORMS
   } | null>
   /**
-   * Bio, language and notification preferences of the account (US-07.1, US-07.5); a field left out keeps its
+   * Bio, language, notification preferences and faction of the account (US-07.1, US-07.5, T-57p); a field left out keeps its
    * value, the given preferences are merged into the stored ones.
    */
   updateProfile(
     userId: string,
-    fields: { bio?: string | null; locale?: Locale; notificationPrefs?: Partial<NotificationPrefs> },
+    fields: {
+      bio?: string | null
+      locale?: Locale
+      notificationPrefs?: Partial<NotificationPrefs>
+      faction?: Faction
+    },
   ): Promise<void>
   /** Replaces all the social links of the account (US-82). */
   setSocialLinks(userId: string, links: SocialLink[]): Promise<void>

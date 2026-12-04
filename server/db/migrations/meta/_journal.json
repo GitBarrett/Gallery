@@ -232,6 +232,13 @@
       "when": 1796417936434,
       "tag": "0032_zone_continent",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796422892124,
+      "tag": "0033_faction_drop_alt_text",
+      "breakpoints": true
     }
   ]
 }

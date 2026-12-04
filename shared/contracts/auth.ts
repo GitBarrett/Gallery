@@ -1,3 +1,4 @@
+import { FACTIONS } from '../domain/faction'
 import type { NotificationPref } from '../domain/notification-prefs'
 import { SOCIAL_PLATFORMS } from '../domain/social-links'
 import { z } from './zod'
@@ -132,6 +133,7 @@ export const AccountResponse = z.strictObject({
     followers: z.boolean(),
     contests: z.boolean(),
   } satisfies Record<NotificationPref, unknown>),
+  faction: z.enum(FACTIONS).nullable(), // T-57p: the continent offered first at upload
 })
 export type AccountResponse = z.infer<typeof AccountResponse>
 
@@ -198,6 +200,7 @@ export const MeUpdateBody = z
     username: z.string().max(64).optional(),
     bio: z.string().max(2000).optional(),
     locale: z.enum(['en', 'fr']).optional(),
+    faction: z.enum(FACTIONS).optional(), // T-57p
     notificationPrefs: z
       .strictObject({
         likes: z.boolean().optional(),

@@ -81,6 +81,7 @@ describe('getAccount', () => {
       hasPassword: false,
       providers: ['google', 'battlenet'],
       notificationPrefs: { likes: true, comments: true, followers: true, contests: true },
+      faction: null,
     })
   })
 })

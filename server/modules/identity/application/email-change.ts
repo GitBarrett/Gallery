@@ -1,3 +1,4 @@
+import type { Faction } from '../../../../shared/domain/faction'
 import { notificationPrefs, type NotificationPrefs } from '../../../../shared/domain/notification-prefs'
 import { err, ok } from '../../../../shared/domain/result'
 import type { Clock } from '../../../platform/clock'
@@ -9,20 +10,21 @@ import type { IdentityRepository, OAuthProviderName, PasswordHasher } from './po
 // Every request counts, a wrong password included: it also stops guessing the password (same pace as US-01.5)
 export const EMAIL_CHANGE_REQUESTS: RateLimitRule = { name: 'email-change', limit: 3, windowSeconds: 3600 }
 
-/** Email, password hash (both null: Battle.net without email, Q55) and notification preferences of an account. */
+/** Email, password hash (both null: Battle.net without email, Q55), notification preferences and faction of an account. */
 export async function accountOf(repo: IdentityRepository, userId: string) {
-  const recipient = await repo.findRecipient(userId)
-  const passwordHash = recipient?.email ? (await repo.findCredentials(recipient.email))?.passwordHash : null
-  return {
-    email: recipient?.email ?? null,
-    passwordHash: passwordHash ?? null,
-    notificationPrefs: recipient?.notificationPrefs ?? notificationPrefs({}),
+  const recipient = (await repo.findRecipient(userId)) ?? {
+    email: null,
+    notificationPrefs: notificationPrefs({}),
+    faction: null,
   }
+  const passwordHash = recipient.email ? (await repo.findCredentials(recipient.email))?.passwordHash : null
+  const { email, notificationPrefs: prefs, faction } = recipient
+  return { email, passwordHash: passwordHash ?? null, notificationPrefs: prefs, faction }
 }
 
 /**
  * Email of the signed-in member, whether a password guards its change (US-07.2) and its linked providers (US-07.4),
- * own account only, with its notification preferences (US-07.5, Q69).
+ * own account only, with its notification preferences (US-07.5, Q69) and its faction (T-57p).
  */
 export const getAccount =
   (deps: { repo: IdentityRepository }) =>
@@ -33,10 +35,11 @@ export const getAccount =
     hasPassword: boolean
     providers: OAuthProviderName[]
     notificationPrefs: NotificationPrefs
+    faction: Faction | null
   }> => {
-    const { email, passwordHash, notificationPrefs: prefs } = await accountOf(deps.repo, cmd.userId)
+    const { email, passwordHash, notificationPrefs: prefs, faction } = await accountOf(deps.repo, cmd.userId)
     const providers = await deps.repo.listOAuthProviders(cmd.userId)
-    return { email, hasPassword: Boolean(passwordHash), providers, notificationPrefs: prefs }
+    return { email, hasPassword: Boolean(passwordHash), providers, notificationPrefs: prefs, faction }
   }
 
 /**

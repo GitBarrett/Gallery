@@ -2,7 +2,7 @@
 // Upload form (Upload mockup, US-10, US-11): the file checked in the browser by the shared rules (US-10.2), the
 // details, the consent, then the upload with its progress. A TGA or a PNG over 20 MB is converted first (T-26b,
 // US-10.9). Zone and tags are suggested by native lists: a zone typed but not chosen is sent as a free zone (US-11.3).
-import type { GameVersionsResponse } from '~~/shared/contracts/catalog'
+import type { GameVersionsResponse, ZonesResponse } from '~~/shared/contracts/catalog'
 import type { CompleteUploadBody } from '~~/shared/contracts/photos'
 import { api, ApiError, errorMessageKey } from '~/services/api'
 import FocalPicker from './FocalPicker.vue'
@@ -22,6 +22,7 @@ const chosen = ref<ChosenFile>()
 const fileProblem = ref<FileProblem>()
 const converting = ref(false)
 const versions = ref<GameVersionsResponse['versions']>([])
+const startContinent = ref<ZonesResponse['zones'][number]['continent']>() // T-57p
 const form = reactive({
   title: '',
   gameVersion: '',
@@ -45,6 +46,9 @@ onMounted(async () => {
   const shared = useRoute().query.shared
   versions.value = (await api.gameVersions().catch(() => ({ versions: [] }))).versions
   form.gameVersion ||= versions.value[0]?.slug ?? '' // preselected: the first of the catalogue order (Forever)
+  // T-57p: the continent of the member's faction first; Eastern Kingdoms without one
+  const faction = (await api.account().catch(() => null))?.faction
+  startContinent.value = faction === 'horde' ? 'kalimdor' : 'eastern-kingdoms'
   // Image shared from the phone (US-66): already chosen
   if (shared) await use(await takeSharedCapture())
 })
@@ -205,7 +209,12 @@ const steps = computed(() => [
             </select>
           </div>
           <div class="grid">
-            <ZoneField v-model="form.zone" :suggestions="zones" :error="errors.zone ?? errors.zoneCustom" />
+            <ZoneField
+              v-model="form.zone"
+              :suggestions="zones"
+              :start="startContinent"
+              :error="errors.zone ?? errors.zoneCustom"
+            />
             <UiInput
               v-model="form.inGameTime"
               :label="t('upload.fields.time')"

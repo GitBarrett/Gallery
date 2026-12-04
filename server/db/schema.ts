@@ -85,6 +85,7 @@ export const users = pgTable(
     termsVersion: text('terms_version'),
     qualityIntroSentAt: at('quality_intro_sent_at'),
     notificationPrefs: jsonb('notification_prefs').notNull().default({}),
+    faction: text('faction'), // alliance | horde, null until chosen (T-57p)
     mfaTotpSecretEnc: text('mfa_totp_secret_enc'), // AES-GCM, MFA_ENCRYPTION_KEY
     mfaEnabledAt: at('mfa_enabled_at'),
     mfaLastStep: integer('mfa_last_step'), // last accepted 30 s TOTP step: replay refused
@@ -96,6 +97,7 @@ export const users = pgTable(
     uniqueIndex('users_email_unique').on(sql`lower(${t.email})`),
     uniqueIndex('users_username_unique').on(sql`lower(${t.username})`),
     check('users_locale_check', sql`${t.locale} in ('en', 'fr')`),
+    check('users_faction_check', sql`${t.faction} in ('alliance', 'horde')`),
     check('users_role_check', sql`${t.role} in ('user', 'moderator', 'admin')`),
     check('users_status_check', sql`${t.status} in ('active', 'suspended', 'banned', 'pending_deletion')`),
   ],
@@ -319,7 +321,6 @@ export const photos = pgTable(
     gameVersionId: uuid('game_version_id').references(() => gameVersions.id),
     title: text('title'),
     description: text('description'),
-    altText: text('alt_text'),
     status: text('status').notNull().default('processing'),
     mime: text('mime').notNull(),
     bytes: integer('bytes').notNull(),

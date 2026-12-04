@@ -9,6 +9,7 @@ import type {
   NewUser,
   SocialLink,
 } from '../../server/modules/identity'
+import type { Faction } from '../../shared/domain/faction'
 import { notificationPrefs, type NotificationPrefs } from '../../shared/domain/notification-prefs'
 import { SOCIAL_PLATFORMS } from '../../shared/domain/social-links'
 
@@ -22,6 +23,7 @@ type StoredUser = Omit<NewUser, 'passwordHash' | 'emailVerifiedAt'> & {
   deletionRequestedAt?: Date | null
   bio?: string | null
   notificationPrefs?: Partial<NotificationPrefs>
+  faction?: Faction
   createdAt?: Date
   mfa?: MfaState
   avatar?: { current: string | null; pending: string | null }
@@ -71,6 +73,7 @@ export function inMemoryIdentityRepository() {
             username: user.username,
             locale: user.locale,
             notificationPrefs: notificationPrefs(user.notificationPrefs),
+            faction: user.faction ?? null,
           }
         : null
     },

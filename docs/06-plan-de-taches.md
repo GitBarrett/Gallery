@@ -644,6 +644,12 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   elle est supprimée par la migration de la tâche suivante (expand → migrate → contract). Libellé « Character
   name » / « Nom du personnage ». Tests : U, C, I.
 
+- [x] **T-57p Faction du membre, zone préremplie** — demandes d'Adrien du 04/12/2026. Réglages : Alliance ou Horde
+  (colonne `users.faction`, `PATCH /api/me`, lue par `GET /api/me/account`). Formulaire d'envoi : la liste des
+  zones est toujours affichée ; continent par défaut celui de la faction (Horde : Kalimdor ; Alliance ou aucune :
+  Royaumes de l'Est), zones par ordre alphabétique, la première choisie. Migration : suppression de
+  `photos.alt_text` (fin de T-57q). Tests : U, C, I.
+
 - [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11). Q6, Q7, Q8, Q13 tranchées (03/12/2026) ; reste Q11.
   Exécution de tous les parcours de `11-strategie-de-tests.md` § 5 sur la preview de release, puis **bêta en production** avec `features.inviteOnly` (20 à 30 photographes, ≥ 200 captures ; jamais sur une preview, protégée par Access), correction des retours. **Action humaine avant l'ouverture** : domaine (Q3) branché sur le Worker de production (API Cache de `/img` active), WAF, règle de limitation et Bot Fight Mode de la zone (`08-securite.md` § 2, Q24), domaine d'envoi Resend (SPF, DKIM, DMARC), Resend Pro et Neon Launch actifs (`05-finops.md`), décision sur le plan Cloudflare Pro.
 
