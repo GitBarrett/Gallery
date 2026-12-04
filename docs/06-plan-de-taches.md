@@ -622,6 +622,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [x] **T-57m Durcissement : scan ZAP après chaque mise en production** (dép. T-57b) — Q112
   Scan baseline ajouté à `deploy-production` sur la version qui vient d'être déployée ; une alerte « High » rétablit
   la version précédente (`wrangler rollback`) et fait échouer le déploiement.
+- [ ] **T-57n Réglages du site lisibles** — mise de côté par Adrien le 04/12/2026 : `/admin/settings` affiche les clés
+  et du JSON brut. Proposé : sections (qualité, modération, affichage, accueil, fonctionnalités), champs typés,
+  interrupteurs avec confirmation pour `readonly` et `inviteOnly`, capture choisie par son lien pour le hero et
+  l'Editor's pick, libellés EN/FR ; même validation serveur (US-56.1, US-56.2). Tests : C, E.
   Tests : ZAP.
   Fait : `zap.yml` réutilisable (`workflow_call`), appelé par `deploy-production` ; premier essai réel au prochain
   déploiement.
@@ -642,7 +646,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [ ] **T-64c Concours : score et anti-triche** (dép. T-64b) — table `contest_like_signals` alimentée seulement pour les likes sur une participation d'un concours ouvert, `ip_hash` = HMAC par concours (clé dérivée de `CONTEST_IP_KEY` et de l'id du concours), préfixe `/64` en IPv6, alerte seulement au-delà de 10 likes comptés, purge 30 jours après `closed`. US-42, US-43. Tests : U, I.
 - [ ] **T-64d Concours : résultats et archives** (dép. T-64c) — badges, hero, bandeau de quête. US-45, US-47. Tests : U, I, E.
 - [ ] **T-65 Export de données** (dép. T-58) — US-06. Tests : U, I.
-- [ ] **T-66 Partage depuis Android** (dép. T-26a) — US-66. Tests : E.
+- [x] **T-66 Partage depuis Android** (dép. T-26a) — US-66. Tests : E.
 - [ ] **T-67 Publicité** (dép. T-58, Q2) — US-73, CSP conditionnelle. Tests : E.
 - [ ] **T-68 Soutien : dons ponctuels** (dép. T-58, Q20, Q21) — US-76, table `donations` créée en T-05a avec le flag désactivé. Tests : U, I, E.
 - [ ] **T-69 Soutien : badge et historique** (dép. T-68) — US-77, US-78. Tests : U, E.

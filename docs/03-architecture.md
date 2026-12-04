@@ -155,7 +155,7 @@ Balises complémentaires : `apple-touch-icon` 180 px, `mobile-web-app-capable`, 
 
 - Budget de stockage visé : < 50 Mo par appareil.
 - **Déconnexion** : le client envoie `CLEAR_USER_CACHES` au SW, qui vide `pages` et `api-public` (évite d'afficher l'avatar ou des données d'un autre compte sur un appareil partagé).
-- **Share target (v1.x)** : le SW intercepte le POST `/share-target` (sans SW actif, le serveur répond 303 vers `/upload`), stocke le fichier dans IndexedDB, redirige vers `/upload?shared=1` ; le formulaire récupère le fichier. Si non connecté : connexion puis reprise.
+- **Share target (v1.x)** : le SW intercepte le POST `/share-target` (sans SW actif, le serveur répond 303 vers `/upload`), stocke le fichier dans le cache `share-target` (API Cache, sans dépendance IndexedDB), redirige vers `/upload?shared=1` ; le formulaire récupère le fichier. Si non connecté : connexion puis reprise.
 - **Mises à jour** : `registerType: prompt`. Quand un nouveau SW attend, un toast « A new version is available · Reload » s'affiche ; `skipWaiting` uniquement sur action utilisateur, et jamais pendant un upload en cours. `cleanupOutdatedCaches` à l'activation.
 - **Hors ligne** : bandeau « You're offline » (événements `online`/`offline` + échec réseau), boutons Like, Comment, Upload, Follow désactivés avec infobulle ; page `/offline` avec le logo et la liste des pages récemment vues présentes en cache.
 

@@ -6,7 +6,7 @@ _Last updated: 22/11/2026_
 Legendary Shots is a free community gallery of World of Warcraft captures, funded by advertising. By creating an account or publishing content, you accept these terms.
 
 ## 2. Accounts
-- You must be at least 15 years old to create an account. <!-- France: 15 for consent to data processing without parental authorisation; to validate -->
+- You must be at least 15 years old to create an account. <!-- France: 15 for consent to data processing without parental authorisation; kept by Adrien on 03/12/2026 -->
 - Sign in with Battle.net, Google, or email and password. One person, one account. Keep your credentials safe.
 - Your username must not impersonate anyone, nor be offensive.
 - You can delete your account at any time from your settings (effective after 30 days, see Privacy).
