@@ -45,6 +45,7 @@ const nameOf = (item: { nameEn: string; nameFr: string }) => (locale.value === '
 onMounted(async () => {
   const shared = useRoute().query.shared
   versions.value = (await api.gameVersions().catch(() => ({ versions: [] }))).versions
+  form.gameVersion ||= versions.value[0]?.slug ?? '' // preselected: the first of the catalogue order (Forever)
   // Image shared from the phone (US-66): already chosen
   if (shared) await use(await takeSharedCapture())
 })
@@ -468,10 +469,10 @@ const steps = computed(() => [
 .select {
   height: var(--control-md);
   padding: 0 var(--space-2-5);
-  padding-inline-end: var(--space-4); /* the native arrow as far from the edge as the text */
+  padding-inline-end: var(--space-8); /* room for the arrow of base.css */
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
+  background-color: var(--color-surface-raised);
 }
 
 .grid {
