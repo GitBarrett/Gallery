@@ -39,7 +39,6 @@ export const CompleteUploadBody = z
     gameVersion: z.string().min(1).max(64), // slug of GET /api/game-versions
     // Details of the form (US-11, T-26d), all optional; free texts pass the insult filter on the server
     description: optionalText(1000),
-    altText: optionalText(150), // US-75.3
     caption: optionalText(140),
     zone: z.string().min(1).max(64).optional(), // slug of GET /api/zones/suggest
     zoneCustom: z.string().trim().min(2).max(100).optional(), // a zone not in the dictionary (US-11.3)
@@ -72,7 +71,6 @@ export const UpdatePhotoBody = z
   .strictObject({
     title: z.string().trim().min(1).max(100).optional(),
     description: optionalText(1000),
-    altText: optionalText(150),
     caption: optionalText(140),
     zone: z.string().min(1).max(64).nullable().optional(),
     zoneCustom: z.string().trim().min(2).max(100).nullable().optional(),
@@ -122,7 +120,6 @@ export const MyPhotoResponse = z.strictObject({
   width: z.int(),
   height: z.int(),
   description: z.string().nullable(),
-  altText: z.string().nullable(),
   caption: z.string().nullable(),
   zone: z.strictObject({ slug: z.string(), nameEn: z.string(), nameFr: z.string() }).nullable(),
   zoneCustom: z.string().nullable(),
@@ -252,7 +249,6 @@ export const PhotoResponse = z.strictObject({
   id: z.uuid(),
   title: z.string(),
   description: z.string().nullable(),
-  altText: z.string().nullable(),
   caption: z.string().nullable(),
   width: z.int(),
   height: z.int(),

@@ -167,7 +167,6 @@ export interface OwnCapture {
 /** Details given at upload (US-11): free texts already checked, zone and tags resolved by the catalogue. */
 export interface CaptureDetails {
   description?: string
-  altText?: string
   caption?: string
   zoneId?: string
   zoneCustom?: string
@@ -187,7 +186,6 @@ export interface CaptureDetails {
 export interface DetailsChanges {
   title?: string
   description?: string | null
-  altText?: string | null
   focalX?: number | null
   focalY?: number | null
   metadata?: {
@@ -210,7 +208,6 @@ export interface StoredDetails {
   width: number
   height: number
   description: string | null
-  altText: string | null
   focalX: number | null
   focalY: number | null
   zoneId: string | null

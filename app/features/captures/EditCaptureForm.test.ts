@@ -12,7 +12,6 @@ const details = {
   width: 1920,
   height: 1080,
   description: 'Long story',
-  altText: null,
   caption: 'Glow',
   zone: { slug: 'stormwind', nameEn: 'Stormwind City', nameFr: 'Hurlevent' },
   zoneCustom: null,

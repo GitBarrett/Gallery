@@ -154,10 +154,7 @@ describe('drizzleGalleryRepository', () => {
   it('US-25.1 reads one published capture with its details, version, zone, tags and author', async () => {
     await withRollback(async (tx) => {
       const w = await world(tx)
-      const id = await w.capture(
-        { description: 'Low sun.', altText: 'A harbour at dawn', likesCount: 12 },
-        { zone: true, time: '06:10' },
-      )
+      const id = await w.capture({ description: 'Low sun.', likesCount: 12 }, { zone: true, time: '06:10' })
       await tx
         .update(photoMetadata)
         .set({ caption: 'First light.', characterName: 'Ysolde' })
@@ -178,7 +175,6 @@ describe('drizzleGalleryRepository', () => {
         id,
         title: 'Capture 1',
         description: 'Low sun.',
-        altText: 'A harbour at dawn',
         caption: 'First light.',
         width: 1920,
         height: 1080,

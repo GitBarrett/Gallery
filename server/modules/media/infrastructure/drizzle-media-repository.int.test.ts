@@ -103,7 +103,6 @@ describe('drizzleMediaRepository', () => {
       const tagIds = await catalog.ensureTags([`t26d ${userId.slice(0, 6)}`, `night ${userId.slice(0, 6)}`])
       const details = {
         description: 'Long story',
-        altText: 'Canals at night',
         caption: 'Glow',
         zoneId,
         tagIds,
@@ -116,13 +115,12 @@ describe('drizzleMediaRepository', () => {
       const [row] = await tx
         .select({
           description: photos.description,
-          altText: photos.altText,
           focalX: photos.focalX,
           focalY: photos.focalY,
         })
         .from(photos)
         .where(eq(photos.id, ids[0]!))
-      expect(row).toEqual({ description: 'Long story', altText: 'Canals at night', focalX: 0.25, focalY: 0.75 })
+      expect(row).toEqual({ description: 'Long story', focalX: 0.25, focalY: 0.75 })
       const metadata = await tx.select().from(photoMetadata).where(eq(photoMetadata.photoId, ids[0]!))
       expect(metadata).toEqual([expect.objectContaining({ zoneId, zoneCustom: null, caption: 'Glow' })])
       const tagged = await tx.select().from(photoTags).where(eq(photoTags.photoId, ids[0]!))

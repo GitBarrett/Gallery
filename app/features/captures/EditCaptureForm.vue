@@ -21,7 +21,6 @@ const form = reactive({
   characterName: '',
   caption: '',
   description: '',
-  altText: '',
   tags: [] as string[],
   focal: null as { x: number; y: number } | null,
 })
@@ -44,7 +43,6 @@ onMounted(async () => {
       characterName: found.characterName ?? '',
       caption: found.caption ?? '',
       description: found.description ?? '',
-      altText: found.altText ?? '',
       tags: found.tags,
       focal: found.focalX === null || found.focalY === null ? null : { x: found.focalX, y: found.focalY },
     })
@@ -70,7 +68,6 @@ function body(): UpdatePhotoBody {
     characterName: form.characterName,
     caption: form.caption,
     description: form.description,
-    altText: form.altText,
     tags: form.tags,
     focalX: form.focal?.x ?? null,
     focalY: form.focal?.y ?? null,
@@ -122,7 +119,6 @@ async function save() {
         maxlength="1000"
         :error="errors.description"
       />
-      <UiInput v-model="form.altText" :label="t('upload.fields.alt')" maxlength="150" :error="errors.altText" />
       <TagsField v-model="form.tags" :error="errors.tags" />
       <p v-if="saved" class="saved" role="status">{{ t('captures.edit.saved') }}</p>
       <div class="actions">

@@ -31,7 +31,6 @@ const form = reactive({
   characterName: '',
   caption: '',
   description: '',
-  altText: '',
   tags: [] as string[],
   focal: null as { x: number; y: number } | null,
   consent: false,
@@ -76,7 +75,6 @@ function body(): CompleteUploadBody {
     characterName: optional(form.characterName),
     caption: optional(form.caption),
     description: optional(form.description),
-    altText: optional(form.altText),
     tags: form.tags.length ? form.tags : undefined,
     ...(form.focal && { focalX: form.focal.x, focalY: form.focal.y }),
   }
@@ -236,13 +234,6 @@ const steps = computed(() => [
             rows="3"
             maxlength="1000"
             :error="errors.description"
-          />
-          <UiInput
-            v-model="form.altText"
-            :label="t('upload.fields.alt')"
-            :hint="t('upload.fields.altHint')"
-            maxlength="150"
-            :error="errors.altText"
           />
           <TagsField v-model="form.tags" :error="errors.tags" />
         </section>

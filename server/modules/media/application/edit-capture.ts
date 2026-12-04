@@ -72,7 +72,6 @@ function changesOf(cmd: Parameters<ReturnType<typeof editCapture>>[0]): Omit<Det
   const changes: Omit<DetailsChanges, 'metadata' | 'tagIds'> = {
     title: cmd.title,
     description: cleared(cmd.description),
-    altText: cleared(cmd.altText),
     focalX: cmd.focalX,
     focalY: cmd.focalY,
   }

@@ -116,7 +116,6 @@ export function inMemoryMediaRepository(clock: Clock) {
         title: row.title,
         ...sizes.get(id)!,
         description: pick('description', done?.description ?? null),
-        altText: pick('altText', done?.altText ?? null),
         focalX: pick('focalX', done?.focalX ?? null),
         focalY: pick('focalY', done?.focalY ?? null),
         zoneId: done?.zoneId ?? null,

@@ -4,7 +4,7 @@ import type { PhotoResponse } from '~~/shared/contracts/photos'
  * Head of the photo page for robots and link previews (US-25.1, 03 § SEO): title, description, Open Graph and Twitter
  * Card with the 1200 px JPEG (`/img/{id}/og.jpg`: not every robot reads WebP), canonical URL, hreflang en / fr /
  * x-default, and an `ImageObject` (author, date, licence = the Terms). Returns the alternative text of the image
- * (US-75.3: the author's, or « {title} — {zone}, captured by {author} »).
+ * (US-75.3: « {title} — {zone}, captured by {author} »).
  */
 export function usePhotoHead(photo: Ref<PhotoResponse>) {
   const { t, locale } = useI18n()
@@ -14,7 +14,6 @@ export function usePhotoHead(photo: Ref<PhotoResponse>) {
   const p = () => photo.value
   const author = () => p().author.username
   const alt = computed(() => {
-    if (p().altText) return p().altText!
     const zone = p().zone
     return zone
       ? t('photo.alt', { title: p().title, zone: named(zone), author: author() })

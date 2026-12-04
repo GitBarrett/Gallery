@@ -39,14 +39,13 @@ export const drizzleMediaRepository = (db: Db | Transaction): MediaRepository =>
     return row ?? null
   },
   async complete(id, { title, gameVersion, at, details }) {
-    const { description, altText, focalX, focalY, tagIds = [], ...metadata } = details ?? { tagIds: [] }
+    const { description, focalX, focalY, tagIds = [], ...metadata } = details ?? { tagIds: [] }
     // Conditional: of two concurrent calls, one only completes the capture (and publishes its event)
     const rows = await db
       .update(photos)
       .set({
         title,
         description,
-        altText,
         focalX,
         focalY,
         uploadedAt: at,
@@ -140,7 +139,6 @@ export const drizzleMediaRepository = (db: Db | Transaction): MediaRepository =>
         width: photos.width,
         height: photos.height,
         description: photos.description,
-        altText: photos.altText,
         focalX: photos.focalX,
         focalY: photos.focalY,
         zoneId: photoMetadata.zoneId,
