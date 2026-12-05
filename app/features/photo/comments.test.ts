@@ -14,6 +14,8 @@ const comment = (id: string, username: string, body: string, minutes = 1) => ({
   author: { username, avatarUrl: null },
   createdAt: at(minutes),
   editedAt: null,
+  likes: 0,
+  liked: false,
 })
 
 let me: ReturnType<typeof aMe> | null = aMe({ username: 'Ash' })
@@ -39,6 +41,9 @@ registerEndpoint(`/api/comments/${comment('1', '', '').id}`, async (event) => {
   const { body } = await readBody(event)
   return { id: comment('1', '', '').id, body, editedAt: new Date().toISOString() }
 })
+registerEndpoint(`/api/comments/${comment('2', '', '').id}/like`, (event) =>
+  event.method === 'PUT' ? { liked: true, likes: 3 } : { liked: false, likes: 2 },
+)
 afterEach(() => {
   clearNuxtData()
   me = aMe({ username: 'Ash' })
@@ -79,7 +84,7 @@ describe('PhotoComments', () => {
   it('US-31.3 US-31.4 lets its author edit a recent comment and delete it; nothing on the comments of others', async () => {
     const section = await mount()
     const [mine, other] = section.findAll('article')
-    expect(other!.findAll('button').map((b) => b.text())).toEqual(['Report'])
+    expect(other!.findAll('button').map((b) => b.text())).toEqual(['Like this comment', 'Report'])
     await mine!
       .findAll('button')
       .find((b) => b.text() === 'Edit')!
@@ -104,7 +109,7 @@ describe('PhotoComments', () => {
       .findAll('article')[1]!
       .findAll('button')
       .map((b) => b.text())
-    expect(buttons).toEqual(['Delete', 'Report'])
+    expect(buttons).toEqual(['Like this comment', 'Delete', 'Report'])
   })
 
   it('US-70.6 counts the comments from 10 on', async () => {
@@ -128,5 +133,18 @@ describe('PhotoComments', () => {
     const unverified = await mount()
     expect(unverified.find('textarea').exists()).toBe(false)
     expect(unverified.text()).toContain('Verify your email to comment.')
+  })
+
+  it('US-31.7 likes the comment of another member, its counter beside; never one own', async () => {
+    items = [comment('1', 'Ash', 'Mine'), { ...comment('2', 'Brook', 'Nice'), likes: 2 }]
+    const section = await mount()
+    const [mine, other] = section.findAll('article').map((a) => a.get('button.like'))
+    expect(mine!.attributes('disabled')).toBeDefined()
+    expect(other!.text()).toBe('Like this comment2')
+    expect(other!.attributes('aria-pressed')).toBe('false')
+    await other!.trigger('click')
+    await vi.waitFor(() => expect(section.findAll('button.like')[1]!.attributes('aria-pressed')).toBe('true'))
+    expect(section.findAll('button.like')[1]!.text()).toBe('Like this comment3')
+    expect(await axeViolations(section.element)).toEqual([])
   })
 })

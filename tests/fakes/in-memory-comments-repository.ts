@@ -1,7 +1,15 @@
 import type { Clock } from '../../server/platform/clock'
 import type { CommentsRepository } from '../../server/modules/social'
 
-type Stored = { id: string; photoId: string; userId: string; body: string; createdAt: Date; editedAt: Date | null }
+type Stored = {
+  id: string
+  photoId: string
+  userId: string
+  body: string
+  createdAt: Date
+  editedAt: Date | null
+  likedBy: Set<string>
+}
 
 /**
  * In-memory CommentsRepository for use case tests: `captures` by id with their author and visibility, `accounts` with
@@ -26,7 +34,7 @@ export function inMemoryCommentsRepository(
     async add({ photoId, userId, body }) {
       const id = `0193a000-0000-7000-8000-${String(++n).padStart(12, '0')}`
       const createdAt = clock.now()
-      comments.set(id, { id, photoId, userId, body, createdAt, editedAt: null })
+      comments.set(id, { id, photoId, userId, body, createdAt, editedAt: null, likedBy: new Set() })
       counts.set(photoId, counts.get(photoId)! + 1)
       return { id, createdAt }
     },
@@ -39,6 +47,7 @@ export function inMemoryCommentsRepository(
             userId: c.userId,
             photoAuthorId: captures[c.photoId]!.authorId,
             createdAt: c.createdAt,
+            shown: captures[c.photoId]!.public ?? true,
           }
         : null
     },
@@ -52,7 +61,7 @@ export function inMemoryCommentsRepository(
       counts.set(c.photoId, counts.get(c.photoId)! - 1)
       return true
     },
-    async list(photoId, after, limit) {
+    async list(photoId, after, limit, viewerId) {
       return [...comments.values()]
         .filter((c) => c.photoId === photoId)
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id))
@@ -60,7 +69,24 @@ export function inMemoryCommentsRepository(
           (c) => !after || c.createdAt < after.createdAt || (+c.createdAt === +after.createdAt && c.id < after.id),
         )
         .slice(0, limit)
-        .map((c) => ({ ...c, username: `name-of-${c.userId}`, avatarKey: null }))
+        .map(({ likedBy, ...c }) => ({
+          ...c,
+          username: `name-of-${c.userId}`,
+          avatarKey: null,
+          likes: likedBy.size,
+          liked: viewerId !== undefined && likedBy.has(viewerId),
+        }))
+    },
+    async addLike(userId, commentId) {
+      const likedBy = comments.get(commentId)!.likedBy
+      const changed = !likedBy.has(userId)
+      likedBy.add(userId)
+      return { changed, likes: likedBy.size }
+    },
+    async removeLike(userId, commentId) {
+      const likedBy = comments.get(commentId)!.likedBy
+      const changed = likedBy.delete(userId)
+      return { changed, likes: likedBy.size }
     },
   }
   return { repo, comments, counts }

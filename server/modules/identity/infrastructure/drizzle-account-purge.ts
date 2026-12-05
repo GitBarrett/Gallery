@@ -41,6 +41,9 @@ export const drizzleAccountPurge = (db: Db | Transaction): AccountPurgeRepositor
         update photos set likes_count = likes_count - 1
         where id in (select photo_id from likes where user_id = ${id}) and user_id <> ${id}`)
       await tx.execute(sql`
+        update comments set likes_count = likes_count - 1
+        where id in (select comment_id from comment_likes where user_id = ${id}) and user_id <> ${id}`)
+      await tx.execute(sql`
         update photos p set comments_count = p.comments_count - c.n
         from (select photo_id, count(*)::int as n from comments
               where user_id = ${id} and status = 'visible' group by photo_id) c
