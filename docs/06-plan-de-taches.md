@@ -656,6 +656,11 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57v Image en plein écran** — demande d'Adrien du 05/12/2026, maquette Photo. Un clic sur l'image, ou son
+  bouton « Plein écran » entre précédente et suivante, l'affiche en plein écran (variante 2400) dans un `<dialog>`
+  natif (l'API Fullscreen n'est pas accordée aux images sur iPhone) ; Échap, un clic ou le bouton de fermeture la
+  referment. Les flèches et le balayage ne changent pas de capture tant qu'un dialogue est ouvert. Tests : C.
+
 - [ ] **T-58a Domaine du site** (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
   05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@legendaryshots.cc`, CORS R2 de production, smoke test
   et ZAP du déploiement sur le domaine ; une preview n'utilise jamais le domaine. Adrien : domaine personnalisé du

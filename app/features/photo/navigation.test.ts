@@ -80,6 +80,19 @@ describe('usePhotoNavigation', () => {
     expect(navigate).toHaveBeenCalledTimes(2)
     page.unmount()
   })
+
+  it('T-57v does not leave the capture while a dialog is open over the page, the image in full screen', async () => {
+    const page = await mountSuspended(Harness)
+    const dialog = document.body.appendChild(document.createElement('dialog'))
+    dialog.setAttribute('open', '')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    const figure = page.get('figure').element
+    figure.dispatchEvent(pointer('pointerdown', 200))
+    figure.dispatchEvent(pointer('pointerup', 100))
+    dialog.remove()
+    expect(navigate).not.toHaveBeenCalled()
+    page.unmount()
+  })
 })
 
 describe('RelatedBlock', () => {

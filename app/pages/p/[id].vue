@@ -4,11 +4,12 @@
 // swipe, arrow keys: US-67.2) and the « More from » block (US-70.1, US-70.2); Open Graph, Twitter Card, canonical,
 // hreflang and ImageObject for robots. A capture that is not public is the 404 page. The actions (the like,
 // US-30, the download, US-23, the share, US-32), sticky at the bottom below 768 px (07 § Responsive), then the
-// comments (US-31).
+// comments (US-31). A click on the image, or its button, shows it in full screen (T-57v).
 import DownloadButton from '~/features/photo/DownloadButton.vue'
 import LikeButton from '~/features/photo/LikeButton.vue'
 import ReportButton from '~/features/moderation/ReportButton.vue'
 import PhotoDetails from '~/features/photo/PhotoDetails.vue'
+import PhotoFullscreen from '~/features/photo/PhotoFullscreen.vue'
 import PhotoNav from '~/features/photo/PhotoNav.vue'
 import QualityBadgeTip from '~/features/photo/QualityBadgeTip.vue'
 import PhotoComments from '~/features/photo/PhotoComments.vue'
@@ -31,6 +32,7 @@ if (!found.value) throw createError({ statusCode: 404, statusMessage: 'Not found
 const photo = computed(() => found.value as PhotoResponse)
 const alt = usePhotoHead(photo)
 const figure = ref<HTMLElement>()
+const fullscreen = useTemplateRef<InstanceType<typeof PhotoFullscreen>>('fullscreen')
 usePhotoNavigation(figure, related)
 const version = computed(() => (locale.value === 'fr' ? photo.value.version.nameFr : photo.value.version.nameEn))
 </script>
@@ -53,9 +55,19 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
           :height="photo.height"
           priority
           sizes="(width >= 1024px) 66vw, 100vw"
+          class="zoomable"
+          @click="fullscreen?.open()"
         />
         <QualityBadgeTip :quality="photo.quality" :likes="photo.likes" class="badge" />
         <PhotoNav v-if="related" :prev="related.prev" :next="related.next" class="nav" />
+        <PhotoFullscreen
+          ref="fullscreen"
+          :photo-id="photo.id"
+          :alt="alt"
+          :width="photo.width"
+          :height="photo.height"
+          class="full"
+        />
       </figure>
       <aside class="aside">
         <h1 id="pdp-title" class="visually-hidden">{{ photo.title }}</h1>
@@ -134,6 +146,18 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
   right: var(--space-2);
   bottom: var(--space-2);
   left: var(--space-2);
+}
+
+/* Between the previous and next buttons (Photo mockup) */
+.full {
+  position: absolute;
+  bottom: var(--space-2);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.zoomable {
+  cursor: zoom-in;
 }
 
 .figure :deep(.wow-image) {

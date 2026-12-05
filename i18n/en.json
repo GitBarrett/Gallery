@@ -600,6 +600,10 @@
       "missing": "{count} likes to {quality}",
       "close": "Close"
     },
+    "fullscreen": {
+      "open": "Full screen",
+      "close": "Close full screen"
+    },
     "nav": {
       "label": "Captures of the version",
       "prev": "Previous capture",
