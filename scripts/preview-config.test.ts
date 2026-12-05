@@ -31,6 +31,11 @@ describe('previewConfig (ADR-013)', () => {
     expect(preview.toml).not.toMatch(/legendary-shots/)
   })
 
+  it('T-58a never uses the domain of the site: a preview lives on workers.dev only', () => {
+    expect(production).toContain('NUXT_PUBLIC_SITE_URL = "https://legendaryshots.cc"')
+    expect(preview.toml).not.toMatch(/routes|legendaryshots/)
+  })
+
   it('counts preview bursts apart from production (own rate limiting namespace)', () => {
     expect(production).toContain('namespace_id = "1001"')
     expect(preview.toml).toContain('namespace_id = "1002"')

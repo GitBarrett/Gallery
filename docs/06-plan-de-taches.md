@@ -656,6 +656,13 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [ ] **T-58a Domaine du site** (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
+  05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@mail.legendaryshots.cc`, CORS R2 de production, smoke test
+  et ZAP du déploiement sur le domaine ; une preview n'utilise jamais le domaine. Adrien : domaine personnalisé du
+  Worker, URI de redirection OAuth (Google, Battle.net), nom d'hôte Turnstile, CORS R2 appliqué, domaine d'envoi
+  Resend (SPF, DKIM, DMARC) et `RESEND_API_KEY`, `CF_ZONE_ID` et `CF_API_TOKEN_PURGE` ; étapes dans la PR.
+  Tests : U.
+
 - [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11). Q6, Q7, Q8, Q13 tranchées (03/12/2026) ; reste Q11.
   Exécution de tous les parcours de `11-strategie-de-tests.md` § 5 sur la preview de release, puis **bêta en production** avec `features.inviteOnly` (20 à 30 photographes, ≥ 200 captures ; jamais sur une preview, protégée par Access), correction des retours. **Action humaine avant l'ouverture** : domaine (Q3) branché sur le Worker de production (API Cache de `/img` active), WAF, règle de limitation et Bot Fight Mode de la zone (`08-securite.md` § 2, Q24), domaine d'envoi Resend (SPF, DKIM, DMARC), Resend Pro et Neon Launch actifs (`05-finops.md`), décision sur le plan Cloudflare Pro.
 
