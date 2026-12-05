@@ -126,6 +126,14 @@ describe('SearchBox', () => {
     const short = await typed('H')
     expect(short.input.attributes('aria-expanded')).toBe('false')
   })
+
+  it('T-57w clears the text with the cross shown once something is typed', async () => {
+    vi.useRealTimers()
+    const box = await mountSuspended(SearchBox, { props: { query: 'Ashenvale' } })
+    await box.get('button[aria-label="Clear the search"]').trigger('click')
+    expect((box.get('input').element as HTMLInputElement).value).toBe('')
+    expect(box.find('button[aria-label="Clear the search"]').exists()).toBe(false)
+  })
 })
 
 describe('SearchFilterFields', () => {

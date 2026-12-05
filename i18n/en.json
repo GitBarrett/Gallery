@@ -511,6 +511,7 @@
     }
   },
   "search": {
+    "clear": "Clear the search",
     "title": "Search",
     "titleFor": "{query} — Search",
     "description": "Search World of Warcraft screenshots by zone, tag, title or character.",

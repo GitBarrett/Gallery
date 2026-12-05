@@ -656,6 +656,12 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57w Retouches mobiles** — retours d'Adrien du 05/12/2026 sur iPhone. Champs à 16 px sur écran tactile
+  (iOS zoomait la page au focus et la laissait zoomée : défilement horizontal) ; titre de l'accueil plus petit sur
+  téléphone et jamais sous le header ; « Publier une capture » et « Explorer la galerie » côte à côte ; page photo :
+  téléchargement au-dessus de J'aime, Partager et Signaler sur une ligne, bouton plein écran petit en bas à droite ;
+  marge en haut de la barre d'onglets ; croix pour effacer la recherche ; espace sous « Qualité minimum ». Tests : C.
+
 - [x] **T-57v Image en plein écran** — demande d'Adrien du 05/12/2026, maquette Photo. Un clic sur l'image, ou son
   bouton « Plein écran » entre précédente et suivante, l'affiche en plein écran (variante 2400) dans un `<dialog>`
   natif (l'API Fullscreen n'est pas accordée aux images sur iPhone) ; Échap, un clic ou le bouton de fermeture la
