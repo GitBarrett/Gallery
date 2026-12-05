@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated: 22/11/2026_
+_Last updated: 05/12/2026_
 
 Controller: Adrien Leygues (Bootleygues), individual publisher — privacy contact: aleygues@yahoo.fr.
 

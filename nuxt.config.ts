@@ -40,8 +40,8 @@ export default defineNuxtConfig({
       { name: 'Cinzel Decorative', weights: [700], global: true },
     ],
   },
-  // English at /, French under /fr/ (US-62). The browser language is only detected on /; the choice is then kept in
-  // an essential cookie, written on every language change. <html lang> is set in app.vue.
+  // English at /, French under /fr/ (US-62). English by default whatever the browser (Adrien, 05/12/2026): no
+  // detection and no language cookie, the language is the one of the URL. <html lang> is set in app.vue.
   i18n: {
     langDir: '.',
     defaultLocale: 'en',
@@ -50,7 +50,7 @@ export default defineNuxtConfig({
       { code: 'en', language: 'en', name: 'English', file: 'en.json' },
       { code: 'fr', language: 'fr', name: 'Français', file: 'fr.json' },
     ],
-    detectBrowserLanguage: { useCookie: true, redirectOn: 'root', cookieSecure: process.env.NODE_ENV === 'production' },
+    detectBrowserLanguage: false,
   },
   typescript: { strict: true },
   devtools: { enabled: false },

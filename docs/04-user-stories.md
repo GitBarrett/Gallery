@@ -418,8 +418,8 @@ Règles de référence : `02-specs-fonctionnelles.md` §5.
 - Tests : I, E.
 
 ### US-62 [MVP] Bilingue
-- US-62.1 Given un navigateur dans une autre langue que le français, When j'arrive, Then le site s'affiche en anglais.
-- US-62.2 Given un navigateur en français, When j'arrive sur `/`, Then je suis redirigé vers `/fr/` ; le sélecteur permet de changer et le choix est mémorisé (cookie essentiel).
+- US-62.1 Given un navigateur dans n'importe quelle langue, français compris, When j'arrive sur `/`, Then le site s'affiche en anglais (anglais par défaut, Adrien le 05/12/2026).
+- US-62.2 Given une page du site, When j'utilise le sélecteur de langue du header, Then la même page s'affiche dans l'autre langue (`/fr/…`) ; la langue est celle de l'adresse, sans cookie.
 - US-62.3 Given n'importe quel texte d'interface, When la CI s'exécute, Then une clé absente dans `en.json` ou `fr.json` fait échouer le build.
 - US-62.4 Given les contenus administrés (versions, zones, concours), When la langue change, Then leur libellé EN ou FR s'affiche (repli sur l'anglais).
 - Tests : U (complétude des clés), E.

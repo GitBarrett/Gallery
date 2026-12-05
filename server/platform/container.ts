@@ -741,6 +741,7 @@ export function createContainer({
             : resendMailer({
                 apiKey: required(config.resendApiKey, 'RESEND_API_KEY'),
                 from: EMAIL_FROM,
+                siteUrl: config.siteUrl,
                 fetch: fetcher,
               }),
           clock,
@@ -757,6 +758,7 @@ export function createContainer({
             : resendMailer({
                 apiKey: required(config.resendApiKey, 'RESEND_API_KEY'),
                 from: EMAIL_FROM,
+                siteUrl: config.siteUrl,
                 fetch: fetcher,
               }),
           clock,

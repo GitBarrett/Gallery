@@ -9,8 +9,11 @@ import NavIcon, { type NavIconName } from './NavIcon.vue'
 
 // overHero: the home, where the header lies transparent over the hero (07 § Header) and scrolls away with it
 const props = defineProps<{ flags: FeatureFlags; username?: string; avatarUrl?: string | null; overHero?: boolean }>()
-const { t } = useI18n()
+const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
+// The language selector (T-57t): the same page in the other language
+const other = computed(() => locales.value.find((l) => l.code !== locale.value)!)
 const online = useOnline()
 // The site's suggestions rather than the browser's history (US-21.3); without JavaScript, the form's GET still works
 const query = ref('')
@@ -95,6 +98,15 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         class="desktop-only"
         ><NavIcon name="upload" />{{ t('layout.upload') }}</UiButton
       >
+      <NuxtLink
+        :to="switchLocalePath(other.code)"
+        :lang="other.language"
+        :hreflang="other.language"
+        :aria-label="other.name"
+        :title="other.name"
+        class="icon-link language"
+        >{{ other.code.toUpperCase() }}</NuxtLink
+      >
       <template v-if="username">
         <NuxtLink :to="localePath('/notifications')" class="icon-link bell desktop-only">
           <NavIcon name="notifications" />
@@ -176,6 +188,11 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 .bell {
   position: relative;
+}
+
+.language {
+  font-size: var(--text-sm);
+  letter-spacing: 0.05em;
 }
 
 .nav-link:hover,
