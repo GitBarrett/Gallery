@@ -138,3 +138,53 @@ describe('updateProfile', () => {
     expect(fake.users[0]?.bio).toBeUndefined()
   })
 })
+
+describe('profile cover (T-57z)', () => {
+  const COVER = '0193a000-0000-7000-8000-0000000000c1'
+  async function fresh() {
+    const fake = inMemoryIdentityRepository()
+    for (const [id, username] of [
+      ['ash', 'Ash_Barrett'],
+      ['brook', 'Brook'],
+    ])
+      await fake.repo.createUser({
+        id: id!,
+        email: `${id}@example.com`,
+        username: username!,
+        passwordHash: 'h',
+        locale: 'en',
+        termsAcceptedAt: new Date('2026-11-01T00:00:00Z'),
+        termsVersion: 'v',
+      })
+    fake.publicPhotos.push({ id: COVER, userId: 'ash' })
+    const clock = fixedClock('2026-12-05T08:00:00Z')
+    return { fake, set: updateProfile({ repo: fake.repo, clock }), view: getProfile({ repo: fake.repo, clock }) }
+  }
+  const coverOf = async (view: Awaited<ReturnType<typeof fresh>>['view'], username = 'Ash_Barrett') => {
+    const result = await view({ username })
+    return result.ok ? result.value.coverPhotoId : undefined
+  }
+
+  it('US-05.5 sets one of my public captures as the banner of my profile, then removes it', async () => {
+    const { set, view } = await fresh()
+    expect(await coverOf(view)).toBeNull()
+    expect(await set({ actor: { id: 'ash', status: 'active' }, coverPhotoId: COVER })).toEqual({
+      ok: true,
+      value: undefined,
+    })
+    expect(await coverOf(view)).toBe(COVER)
+    expect((await set({ actor: { id: 'ash', status: 'suspended' }, coverPhotoId: null })).ok).toBe(true)
+    expect(await coverOf(view)).toBeNull()
+  })
+
+  it('US-05.5 refuses a capture of another member or one not public, and keeps the banner', async () => {
+    const { fake, set, view } = await fresh()
+    await set({ actor: { id: 'ash', status: 'active' }, coverPhotoId: COVER })
+    const refused = { ok: false, error: { kind: 'invalid', field: 'coverPhotoId', reason: 'unknown' } }
+    expect(await set({ actor: { id: 'brook', status: 'active' }, coverPhotoId: COVER })).toEqual(refused)
+    expect(await set({ actor: { id: 'ash', status: 'active' }, coverPhotoId: crypto.randomUUID() })).toEqual(refused)
+    expect(await coverOf(view)).toBe(COVER)
+    fake.publicPhotos.length = 0 // hidden, unpublished or deleted: the default banner is back
+    expect(await coverOf(view)).toBeNull()
+  })
+})

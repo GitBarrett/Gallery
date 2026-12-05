@@ -341,7 +341,11 @@
     "emptyOwnText": "Your published captures will show here, for everyone to see.",
     "website": "Website",
     "copyDiscord": "Copy the Discord username {handle}",
-    "discordCopied": "Discord username copied"
+    "discordCopied": "Discord username copied",
+    "cover": {
+      "remove": "Remove the cover",
+      "hint": "Add a cover: open one of your published captures in My captures."
+    }
   },
   "notifications": {
     "title": "Quest log",
@@ -661,7 +665,9 @@
       "label": "Edit « {title} »",
       "save": "Save the changes",
       "saved": "Changes saved.",
-      "back": "Back to my captures"
+      "back": "Back to my captures",
+      "cover": "Use as my profile cover",
+      "coverSet": "Your profile now shows this capture as its cover."
     },
     "delete": {
       "action": "Delete",

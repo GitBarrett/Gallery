@@ -656,6 +656,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57z Couverture du profil** — demande d'Adrien du 05/12/2026, Q118 (US-05.5). Une de ses captures
+  publiées en bandeau du profil, choisie depuis « Mes captures », retirée depuis le profil ; affichée tant qu'elle est
+  publique. `users.cover_photo_id` (migration 0037, FK `set null`), `PATCH /api/me` `coverPhotoId`. Tests : U, C, I.
+
 - [x] **T-57y Fils de réponses** (dép. T-57x) — demande d'Adrien du 05/12/2026, Q117 (US-31.4, US-31.8). Un niveau de
   réponses sous chaque commentaire, toutes dépliées ; répondre à une réponse la place dans le fil avec « @pseudo » ;
   l'auteur du commentaire répondu est notifié. Un commentaire supprimé qui a des réponses reste « [supprimé] » jusqu'à

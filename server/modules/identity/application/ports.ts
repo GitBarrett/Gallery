@@ -218,6 +218,8 @@ export interface IdentityRepository {
     createdAt: Date
     status: string
     socialLinks: SocialLink[] // in the order of SOCIAL_PLATFORMS
+    /** The capture chosen as banner (T-57z), only while it is public; null: the default banner. */
+    cover: string | null
   } | null>
   /**
    * Bio, language, notification preferences and faction of the account (US-07.1, US-07.5, T-57p); a field left out keeps its
@@ -232,8 +234,12 @@ export interface IdentityRepository {
       faction?: Faction
       /** T-57r: consent given now (true) or withdrawn (false) */
       announcements?: { at: Date } | null
+      /** T-57z: one of its public captures as the banner, null to remove it */
+      coverPhotoId?: string | null
     },
   ): Promise<void>
+  /** Whether `photoId` is a public capture of the account (T-57z: the only ones fit for a banner). */
+  ownsPublicPhoto(userId: string, photoId: string): Promise<boolean>
   /** Replaces all the social links of the account (US-82). */
   setSocialLinks(userId: string, links: SocialLink[]): Promise<void>
   /** Current username of the account and date of its last change (US-05.4). */

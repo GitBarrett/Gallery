@@ -1,4 +1,5 @@
 import { and, desc, eq, gt, inArray, isNull, lt, ne, notInArray, or, sql } from 'drizzle-orm'
+import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import type { Db, Transaction } from '../../../db/client'
 import type { Clock } from '../../../platform/clock'
 import {
@@ -28,6 +29,10 @@ const asSummary = (row: { id: string; username: string; role: string; status: st
   role: row.role as Actor['role'],
 })
 
+// A public capture of the account (T-57z, as photo-target.ts): published, its version not archived
+const publicOf = (userId: string | AnyPgColumn) =>
+  sql`photos.user_id = ${userId} and photos.status = 'published'
+    and exists (select 1 from game_versions v where v.id = photos.game_version_id and not v.archived)`
 const sameEmail = (email: string) => sql`lower(${users.email}) = lower(${email})`
 const activeOf = (userId: string, at: Date) =>
   and(eq(sessions.userId, userId), isNull(sessions.revokedAt), gt(sessions.expiresAt, at))
@@ -189,6 +194,9 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
         createdAt: users.createdAt,
         status: users.status,
         avatar: users.avatarKey,
+        cover: sql<
+          string | null
+        >`(select photos.id from photos where photos.id = ${users.coverPhotoId} and ${publicOf(users.id)})`,
       })
       .from(users)
       .where(sql`lower(${users.username}) = lower(${username})`)
@@ -206,6 +214,10 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
       ...(prefs && { notificationPrefs: sql`${users.notificationPrefs} || ${JSON.stringify(prefs)}::jsonb` }),
     }
     if (Object.keys(set).length) await db.update(users).set(set).where(eq(users.id, userId))
+  },
+  async ownsPublicPhoto(userId, photoId) {
+    const rows = await db.execute(sql`select 1 from photos where photos.id = ${photoId}::uuid and ${publicOf(userId)}`)
+    return Array.from(rows).length > 0
   },
   async setSocialLinks(userId, links) {
     await db.delete(userSocialLinks).where(eq(userSocialLinks.userId, userId))

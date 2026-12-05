@@ -19,6 +19,8 @@ export interface PublicProfile {
   memberSince: Date
   /** Built by the server from the fixed templates (US-82.4); `url` null for Discord, copied instead. */
   socialLinks: { platform: SocialPlatform; label: string; url: string | null }[]
+  /** One of its public captures as the banner (T-57z); null: the default one. */
+  coverPhotoId: string | null
 }
 
 const LINKS_AFTER_MS = 7 * 24 * 60 * 60 * 1000 // anti-spam: no links on an account under 7 days old (US-82.5)
@@ -47,6 +49,7 @@ export const getProfile =
       bio: found.bio,
       memberSince: found.createdAt,
       socialLinks,
+      coverPhotoId: found.cover,
     })
   }
 
@@ -57,9 +60,23 @@ async function formerProfile(deps: { repo: IdentityRepository; clock: Clock }, u
   return current ? deps.repo.findProfile(current.username) : null
 }
 
+// The bio (US-07.1), when given: not for a sanctioned member (08-securite.md annexe B), within its rules
+function bioField(actor: { id: string; status: string }, given: string | undefined) {
+  if (given === undefined) return ok({})
+  const allowed = notSanctioned(actor)
+  if (!allowed.ok) return allowed
+  const bio = validateBio(given)
+  return bio.ok ? ok({ bio: bio.value }) : err(invalid('bio', bio.error))
+}
+
+// The banner (T-57z): one of its public captures, or none
+const fitForCover = async (repo: IdentityRepository, userId: string, photoId: string | null) =>
+  photoId === null || repo.ownsPublicPhoto(userId, photoId)
+
 /**
- * Bio, language and notification preferences of the signed-in member (US-07.1, US-07.5), saved at once; a field
- * left out keeps its value. A suspended member may not change their bio (08-securite.md annexe B), only the rest.
+ * Bio, language, notification preferences and banner (T-57z) of the signed-in member (US-07.1, US-07.5), saved at
+ * once; a field left out keeps its value. A suspended member may not change their bio (08-securite.md annexe B), only
+ * the rest.
  */
 export const updateProfile =
   (deps: { repo: IdentityRepository; clock: Clock }) =>
@@ -70,20 +87,20 @@ export const updateProfile =
     notificationPrefs?: Partial<NotificationPrefs>
     faction?: Faction
     announcements?: boolean
+    /** T-57z: one of its public captures as the banner, null to remove it; a suspended member too */
+    coverPhotoId?: string | null
   }): Promise<IdentityResult> => {
-    if (cmd.bio !== undefined) {
-      const allowed = notSanctioned(cmd.actor)
-      if (!allowed.ok) return allowed
-    }
-    const fields: Parameters<IdentityRepository['updateProfile']>[1] = {}
+    const bio = bioField(cmd.actor, cmd.bio)
+    if (!bio.ok) return bio
+    const fields: Parameters<IdentityRepository['updateProfile']>[1] = { ...bio.value }
     if (cmd.locale) fields.locale = cmd.locale
     if (cmd.notificationPrefs) fields.notificationPrefs = cmd.notificationPrefs
     if (cmd.faction) fields.faction = cmd.faction
     if (cmd.announcements !== undefined) fields.announcements = cmd.announcements ? { at: deps.clock.now() } : null
-    if (cmd.bio !== undefined) {
-      const bio = validateBio(cmd.bio)
-      if (!bio.ok) return err(invalid('bio', bio.error))
-      fields.bio = bio.value
+    if (cmd.coverPhotoId !== undefined) {
+      if (!(await fitForCover(deps.repo, cmd.actor.id, cmd.coverPhotoId)))
+        return err(invalid('coverPhotoId', 'unknown'))
+      fields.coverPhotoId = cmd.coverPhotoId
     }
     await deps.repo.updateProfile(cmd.actor.id, fields)
     return ok(undefined)

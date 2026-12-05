@@ -97,4 +97,22 @@ describe('EditCaptureForm', () => {
     expect(field(wrapper, 'Caption').attributes('aria-invalid')).toBe('true')
     refuse = false
   })
+
+  it('US-05.5 sets a published capture as the cover of the profile', async () => {
+    const covers: unknown[] = []
+    registerEndpoint('/api/me', {
+      method: 'PATCH',
+      handler: async (event) => {
+        covers.push((await readBody(event)).coverPhotoId)
+        return {}
+      },
+    })
+    const wrapper = await mounted()
+    const button = wrapper.findAll('button').find((b) => b.text() === 'Use as my profile cover')!
+    await button.trigger('click')
+    await vi.waitFor(() =>
+      expect(wrapper.get('.cover [role="status"]').text()).toBe('Your profile now shows this capture as its cover.'),
+    )
+    expect(covers).toEqual([ID])
+  })
 })

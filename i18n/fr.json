@@ -341,7 +341,11 @@
     "emptyOwnText": "Vos captures publiées apparaîtront ici, visibles de tous.",
     "website": "Site web",
     "copyDiscord": "Copier le pseudo Discord {handle}",
-    "discordCopied": "Pseudo Discord copié"
+    "discordCopied": "Pseudo Discord copié",
+    "cover": {
+      "remove": "Retirer la couverture",
+      "hint": "Ajoutez une couverture : ouvrez une de vos captures publiées dans Mes captures."
+    }
   },
   "notifications": {
     "title": "Journal de quêtes",
@@ -661,7 +665,9 @@
       "label": "Modifier « {title} »",
       "save": "Enregistrer les modifications",
       "saved": "Modifications enregistrées.",
-      "back": "Retour à mes captures"
+      "back": "Retour à mes captures",
+      "cover": "Utiliser comme couverture de mon profil",
+      "coverSet": "Votre profil affiche maintenant cette capture en couverture."
     },
     "delete": {
       "action": "Supprimer",

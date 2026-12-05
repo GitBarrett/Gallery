@@ -87,6 +87,8 @@ export const users = pgTable(
     notificationPrefs: jsonb('notification_prefs').notNull().default({}),
     announcementsAcceptedAt: at('announcements_accepted_at'), // consent to announcement emails, null: none (T-57r)
     faction: text('faction'), // alliance | horde, null until chosen (T-57p)
+    // one of its own captures as the banner of the profile, shown while public (T-57z); gone with the capture
+    coverPhotoId: uuid('cover_photo_id').references((): AnyPgColumn => photos.id, { onDelete: 'set null' }),
     mfaTotpSecretEnc: text('mfa_totp_secret_enc'), // AES-GCM, MFA_ENCRYPTION_KEY
     mfaEnabledAt: at('mfa_enabled_at'),
     mfaLastStep: integer('mfa_last_step'), // last accepted 30 s TOTP step: replay refused

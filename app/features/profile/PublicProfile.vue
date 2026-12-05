@@ -6,6 +6,7 @@
 import type { ProfileResponse } from '~~/shared/contracts/auth'
 import GalleryGrid from '~/features/gallery/GalleryGrid.vue'
 import ReportButton from '~/features/moderation/ReportButton.vue'
+import { api, errorMessageKey } from '~/services/api'
 import SocialLinks from './SocialLinks.vue'
 import { useProfileCaptures } from './useProfileCaptures'
 
@@ -13,6 +14,21 @@ const props = defineProps<{ profile: ProfileResponse; own: boolean }>()
 const feed = await useProfileCaptures(props.profile.username)
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+// The banner (T-57z): one of its public captures; the member removes theirs here, chooses it in My captures
+const cover = ref(props.profile.coverPhotoId)
+const busy = ref(false)
+const failed = ref<string>()
+async function removeCover() {
+  busy.value = true
+  try {
+    await api.updateMe({ coverPhotoId: null })
+    cover.value = null
+  } catch (thrown) {
+    failed.value = errorMessageKey(thrown)
+  } finally {
+    busy.value = false
+  }
+}
 const since = computed(() =>
   new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(props.profile.memberSince),
@@ -22,7 +38,23 @@ const since = computed(() =>
 
 <template>
   <div class="profile">
-    <div class="banner" aria-hidden="true"></div>
+    <div class="banner">
+      <UiWowImage
+        v-if="cover"
+        :photo-id="cover"
+        alt=""
+        :width="1920"
+        :height="1080"
+        sizes="100vw"
+        priority
+        class="cover"
+      />
+      <UiButton v-if="own && cover" variant="secondary" class="cover-action" :disabled="busy" @click="removeCover">{{
+        t('profile.cover.remove')
+      }}</UiButton>
+      <p v-else-if="own" class="cover-action hint">{{ t('profile.cover.hint') }}</p>
+      <p v-if="failed" class="cover-action error" role="alert">{{ t(failed) }}</p>
+    </div>
     <section class="identity" aria-labelledby="profile-name">
       <UiAvatar :src="profile.avatarUrl" :name="profile.username" size="lg" />
       <div class="about">
@@ -79,9 +111,37 @@ const since = computed(() =>
 }
 
 .banner {
+  position: relative;
+  overflow: hidden;
   height: 160px;
   border-bottom: var(--border-width) solid var(--color-border-subtle);
   background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-raised) 100%);
+}
+
+/* T-57z: the chosen capture fills the banner */
+.cover {
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-action {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.hint,
+.error {
+  max-width: calc(100% - 2 * var(--space-3));
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.error {
+  top: calc(var(--space-4) + var(--control-md));
+  color: var(--color-danger);
 }
 
 .identity {
