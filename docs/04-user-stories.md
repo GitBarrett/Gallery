@@ -76,6 +76,7 @@ En tant que membre, je veux un pseudo et un profil afin d'être reconnu par la c
 - US-05.2 Given un pseudo pris, réservé (`admin`, `moderator`, `support`, noms de routes) ou contenant une insulte, When je le saisis, Then une erreur s'affiche en moins de 500 ms.
 - US-05.3 Given un profil, When un visiteur ouvre `/u/{pseudo}`, Then il voit avatar, bio, captures publiées (pas `pending_review` ni `hidden`), collections publiques (v1.x) et statistiques (compteurs < 10 masqués, cf. US-70).
 - US-05.4 Given un pseudo changé, When on ouvre l'ancienne URL de profil, Then elle redirige (301) vers la nouvelle pendant 90 jours ; un pseudo ne peut changer qu'une fois tous les 30 jours.
+- US-05.5 Given une de mes captures publiées, When je la choisis comme couverture depuis « Mes captures », Then elle s'affiche en bandeau de mon profil public ; seule une de mes captures publiques est acceptée ; supprimée, masquée ou plus publique, le bandeau par défaut revient ; je peux la retirer depuis mon profil (T-57z, Q118).
 - Tests : U, I, E.
 
 ### US-06 [v1.x] Export de mes données

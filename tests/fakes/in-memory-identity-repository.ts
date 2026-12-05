@@ -27,6 +27,7 @@ type StoredUser = Omit<NewUser, 'passwordHash' | 'emailVerifiedAt'> & {
   createdAt?: Date
   mfa?: MfaState
   avatar?: { current: string | null; pending: string | null }
+  coverPhotoId?: string | null
 }
 
 /** In-memory IdentityRepository with the same case-insensitive uniqueness as the database indexes. */
@@ -46,6 +47,8 @@ export function inMemoryIdentityRepository() {
   const active = (userId: string, at: Date) =>
     sessions.filter((s) => s.userId === userId && !s.revokedAt && s.expiresAt > at)
   const invites: (BetaInvite & { usedAt: Date | null })[] = []
+  /** The public captures, set by the tests (T-57z): the photos live in another module. */
+  const publicPhotos: { id: string; userId: string }[] = []
   const waitlist: { id: string; email: string; locale: Locale }[] = []
   const same = (a: string | null, b: string) => a?.toLowerCase() === b.toLowerCase()
   const oauth: { id: string; userId: string; provider: string; subject: string }[] = []
@@ -155,6 +158,9 @@ export function inMemoryIdentityRepository() {
               .filter((l) => l.userId === user.id)
               .map(({ platform, handle }) => ({ platform, handle }))
               .sort((a, b) => SOCIAL_PLATFORMS.indexOf(a.platform) - SOCIAL_PLATFORMS.indexOf(b.platform)),
+            cover: publicPhotos.some((p) => p.id === user.coverPhotoId && p.userId === user.id)
+              ? (user.coverPhotoId ?? null)
+              : null,
           }
         : null
     },
@@ -163,6 +169,9 @@ export function inMemoryIdentityRepository() {
       const { notificationPrefs: prefs, announcements, ...rest } = fields
       if (user) Object.assign(user, rest, prefs && { notificationPrefs: { ...user.notificationPrefs, ...prefs } })
       if (user && announcements !== undefined) user.announcementsAcceptedAt = announcements?.at
+    },
+    async ownsPublicPhoto(userId, photoId) {
+      return publicPhotos.some((p) => p.id === photoId && p.userId === userId)
     },
     async setSocialLinks(userId, links) {
       socials = [...socials.filter((l) => l.userId !== userId), ...links.map((link) => ({ userId, ...link }))]
@@ -337,5 +346,5 @@ export function inMemoryIdentityRepository() {
       if (!waitlist.some((e) => same(e.email, entry.email))) waitlist.push(entry)
     },
   }
-  return { repo, users, tokens, sessions, invites, waitlist, oauth, auditLogs, banned }
+  return { repo, users, tokens, sessions, invites, waitlist, oauth, auditLogs, banned, publicPhotos }
 }

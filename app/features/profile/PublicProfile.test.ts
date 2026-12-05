@@ -1,5 +1,6 @@
-import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it } from 'vitest'
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { readBody } from 'h3'
+import { describe, expect, it, vi } from 'vitest'
 import { aProfile } from '../../../tests/builders/accounts'
 import PublicProfile from './PublicProfile.vue'
 
@@ -37,5 +38,28 @@ describe('PublicProfile', () => {
     expect(wrapper.get('a[href="/settings"]').text()).toBe('Settings')
     expect(wrapper.text()).toContain("You haven't published any capture yet")
     expect(wrapper.get('.empty a[href="/upload"]').text()).toBe('Upload a capture') // 07 § États vides
+  })
+
+  it('US-05.5 shows the chosen capture as the banner; its owner removes it, or is told where to choose one', async () => {
+    const coverPhotoId = '0193a000-0000-7000-8000-0000000000c1'
+    const visitor = await mountSuspended(PublicProfile, {
+      props: { profile: { ...profile, coverPhotoId }, own: false },
+    })
+    expect(visitor.get('.banner img').attributes('src')).toBe(`/img/${coverPhotoId}/1200`)
+    expect(visitor.get('.banner img').attributes('alt')).toBe('') // decorative
+    expect(visitor.find('.banner button').exists()).toBe(false)
+    const removed: unknown[] = []
+    registerEndpoint('/api/me', {
+      method: 'PATCH',
+      handler: async (event) => {
+        removed.push((await readBody(event)).coverPhotoId)
+        return {}
+      },
+    })
+    const owner = await mountSuspended(PublicProfile, { props: { profile: { ...profile, coverPhotoId }, own: true } })
+    await owner.get('.banner button').trigger('click')
+    await vi.waitFor(() => expect(owner.find('.banner img').exists()).toBe(false))
+    expect(removed).toEqual([null])
+    expect(owner.get('.banner .hint').text()).toContain('My captures')
   })
 })

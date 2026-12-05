@@ -205,6 +205,7 @@ export const MeUpdateBody = z
     locale: z.enum(['en', 'fr']).optional(),
     faction: z.enum(FACTIONS).optional(), // T-57p
     announcements: z.boolean().optional(), // T-57r: give or withdraw the consent
+    coverPhotoId: z.uuid().nullable().optional(), // T-57z: one of its public captures as banner, null removes it
     notificationPrefs: z
       .strictObject({
         likes: z.boolean().optional(),
@@ -246,5 +247,6 @@ export const ProfileResponse = z.strictObject({
       url: z.url({ protocol: /^https$/ }).nullable(),
     }),
   ),
+  coverPhotoId: z.uuid().nullable(), // T-57z: the banner, one of its public captures; null: the default one
 })
 export type ProfileResponse = z.infer<typeof ProfileResponse>

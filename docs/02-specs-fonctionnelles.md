@@ -8,7 +8,7 @@ Les critères d'acceptation font foi dans `04-user-stories.md` ; la sécurité d
 - Email : vérification obligatoire avant publication. Mot de passe oublié : lien unique valable 1 h.
 - Mot de passe : 12 caractères minimum (ASVS 2.1.1), bouton d'affichage en clair, hachage Argon2id (ou scrypt si Argon2 indisponible sur Workers, voir ADR).
 - Pseudo : unique, 3–24 caractères `[a-zA-Z0-9_-]`, choisi au premier login.
-- Profil public : avatar, bio (300 car.), photos, collections publiques, stats (photos, likes reçus, abonnés).
+- Profil public : avatar, bio (300 car.), couverture (une de ses captures publiques, T-57z), photos, collections publiques, stats (photos, likes reçus, abonnés).
 - Liaison de comptes : un email OAuth identique à un compte existant → liaison après connexion au compte existant (jamais de fusion automatique).
 - [MVP] Réglages du compte `/settings` : avatar, bio, langue, email (avec confirmation), mot de passe, comptes liés, préférences de notification.
 - [MVP] Suppression du compte en libre-service, effective à J+30 (annulable) ; [v1.x] export automatisé (avant : sur demande par email).
