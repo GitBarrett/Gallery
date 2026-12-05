@@ -34,10 +34,11 @@ export async function migrate(url) {
  */
 export async function emptyData(url) {
   await withSql(url, async (sql) => {
-    // users is emptied with DELETE: TRUNCATE … CASCADE would also empty site_settings, which references it
+    // users and photos are emptied with DELETE: TRUNCATE … CASCADE would also empty site_settings, which references
+    // users, itself referenced by photos (users.cover_photo_id, T-57z); the captures go with their authors
     await sql`update site_settings set updated_by = null`
     const tables =
-      await sql`select tablename from pg_tables where schemaname = 'public' and tablename not in ('site_settings', 'users', 'game_versions', 'zones')`
+      await sql`select tablename from pg_tables where schemaname = 'public' and tablename not in ('site_settings', 'users', 'photos', 'game_versions', 'zones')`
     if (tables.length) await sql.unsafe(`truncate ${tables.map((t) => `"${t.tablename}"`).join(', ')} cascade`)
     await sql`delete from users`
   })
