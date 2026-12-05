@@ -17,6 +17,14 @@ describe('AppHeader', () => {
     expect(hrefs(wrapper, '.nav a')).toEqual(['/explore'])
   })
 
+  it('US-62.2 offers the same page in the other language, named in that language', async () => {
+    const wrapper = await mountSuspended(AppHeader, { props: { flags: off } })
+    const link = wrapper.get('a[hreflang="fr"]')
+    expect(link.attributes('href')).toBe('/fr')
+    expect(link.attributes('aria-label')).toBe('Français')
+    expect(link.text()).toBe('FR')
+  })
+
   it('brings each entry back with its flag', async () => {
     const wrapper = await mountSuspended(AppHeader, { props: { flags: on } })
     expect(hrefs(wrapper, '.nav a')).toEqual(['/explore', '/leaderboard', '/contests', '/collections'])

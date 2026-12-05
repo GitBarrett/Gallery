@@ -656,6 +656,11 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57t Anglais par défaut, langue dans le header** — demande d'Adrien du 05/12/2026. Plus de détection de la
+  langue du navigateur ni de cookie de langue : `/` est en anglais pour tous, la langue est celle de l'adresse
+  (`/fr/…`) ; lien vers l'autre langue (EN / FR) dans le header, à toutes les largeurs. US-62.1, US-62.2 et Q33 mis à
+  jour, politique cookies aussi. Tests : C, I, E.
+
 - [x] **T-57s Emails aux couleurs du site** — demande d'Adrien du 05/12/2026. Chaque email transactionnel part aussi
   en HTML (fond sombre, carte, titre Cinzel, logo, lien en bouton doré, adresse du site), construit depuis le texte
   pour que les deux versions disent la même chose ; textes échappés, version texte toujours envoyée ; libellé du
