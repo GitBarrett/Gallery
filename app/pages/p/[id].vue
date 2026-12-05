@@ -73,8 +73,8 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
       <aside class="aside">
         <h1 id="pdp-title" class="visually-hidden">{{ photo.title }}</h1>
         <div class="actions">
+          <DownloadButton :photo-id="photo.id" :bytes="photo.bytes" class="download" />
           <LikeButton :photo-id="photo.id" :likes="photo.likes" :author="photo.author.username" />
-          <DownloadButton :photo-id="photo.id" :bytes="photo.bytes" />
           <ShareButton :photo-id="photo.id" :title="photo.title" />
           <ReportButton target-type="photo" :target-id="photo.id" :own="me?.username === photo.author.username" />
         </div>
@@ -154,19 +154,19 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
   touch-action: pan-y;
 }
 
+/* Its right end leaves the corner to the full screen button */
 .nav {
   position: absolute;
-  right: var(--space-2);
+  right: calc(2 * var(--space-2) + var(--control-sm));
   bottom: var(--space-2);
   left: var(--space-2);
 }
 
-/* Between the previous and next buttons (Photo mockup) */
+/* Small, in the bottom right corner (asked by Adrien, 05/12/2026) */
 .full {
   position: absolute;
-  bottom: var(--space-2);
-  left: 50%;
-  transform: translateX(-50%);
+  right: var(--space-2);
+  bottom: calc(var(--space-2) + (var(--control-md) - var(--control-sm)) / 2); /* centred on the nav buttons */
 }
 
 .zoomable {
@@ -204,6 +204,11 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
+}
+
+/* The download on a row of its own, above the like, the share and the report */
+.download {
+  flex-basis: 100%;
 }
 
 .actions {

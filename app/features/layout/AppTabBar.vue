@@ -55,7 +55,7 @@ const tabs = computed((): { to: string; label: string; icon: NavIconName }[] =>
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
-  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: var(--space-2) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   border-top: var(--border-width) solid var(--color-border-subtle);
   background: var(--color-surface);
 }

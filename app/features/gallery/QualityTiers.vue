@@ -47,6 +47,7 @@ const { t } = useI18n()
   gap: var(--space-2);
   align-items: center;
   padding: 0;
+  margin-bottom: var(--space-2); /* a legend is not a flex item: the gap of the fieldset skips it */
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }

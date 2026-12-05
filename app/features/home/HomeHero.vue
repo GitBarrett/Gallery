@@ -105,7 +105,10 @@ const localePath = useLocalePath()
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-4);
+
+  /* Never under the header laid over the hero: its bar is a control and two paddings high */
+  padding: calc(var(--control-md) + 2 * var(--space-2) + env(safe-area-inset-top) + var(--space-4)) var(--space-4)
+    var(--space-8);
 }
 
 .title {
@@ -113,8 +116,14 @@ const localePath = useLocalePath()
   margin: 0;
   color: var(--color-white);
   font-family: var(--font-display);
-  font-size: var(--text-5xl);
+  font-size: var(--text-4xl);
   line-height: var(--leading-tight);
+}
+
+@media (width >= 768px) {
+  .title {
+    font-size: var(--text-5xl);
+  }
 }
 
 .lead {
@@ -127,6 +136,22 @@ const localePath = useLocalePath()
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+/* Side by side on a phone too: half of the width each, a smaller text (UiButton's classes, to beat its size) */
+@media (width < 768px) {
+  .actions {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+
+  .actions > .button.lg {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 var(--space-2);
+    font-size: var(--text-md);
+    white-space: nowrap;
+  }
 }
 
 /* Always on a dark background (07 § Hero) */

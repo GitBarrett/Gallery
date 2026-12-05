@@ -11,7 +11,7 @@ defineExpose({ open })
 
 <template>
   <div>
-    <button type="button" class="button" :aria-label="t('photo.fullscreen.open')" @click="open">
+    <button type="button" class="button small" :aria-label="t('photo.fullscreen.open')" @click="open">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
     </button>
     <dialog ref="dialog" class="viewer" :aria-label="alt" @click="dialog?.close()">
@@ -50,6 +50,24 @@ defineExpose({ open })
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
+}
+
+/* Discreet on the image; its touch area stays 44 px (US-67.5) */
+.small {
+  position: relative;
+  width: var(--control-sm);
+  height: var(--control-sm);
+}
+
+.small::after {
+  position: absolute;
+  inset: calc((var(--control-sm) - var(--control-md)) / 2);
+  content: '';
+}
+
+.small svg {
+  width: 16px;
+  height: 16px;
 }
 
 .viewer {

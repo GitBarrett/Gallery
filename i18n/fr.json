@@ -511,6 +511,7 @@
     }
   },
   "search": {
+    "clear": "Effacer la recherche",
     "title": "Recherche",
     "titleFor": "{query} — Recherche",
     "description": "Cherchez des captures d’écran de World of Warcraft par zone, tag, titre ou personnage.",
