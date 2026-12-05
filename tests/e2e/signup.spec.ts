@@ -21,7 +21,7 @@ async function fill(page: Page, { username, email, password }: { username: strin
   const submit = page.getByRole('button', { name: 'Create my account' })
   await expect(submit).toBeEnabled({ timeout: 15_000 })
   await page.getByLabel('Username').fill(username)
-  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('checkbox', { name: /at least 15/ }).check()
 }

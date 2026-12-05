@@ -232,7 +232,7 @@ test('US-23.1 US-23.2 a visitor signs in to download the original, counted once 
   await page.waitForURL(/\/signin\?/)
   expect(new URL(page.url()).searchParams.get('redirect')).toBe(`/p/${id}?download=1`)
   await hydrated(page)
-  await page.getByLabel('Email', { exact: true }).fill(member.email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(member.email)
   await page.getByLabel('Password').fill(member.password)
   const saved = page.waitForEvent('download')
   await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()

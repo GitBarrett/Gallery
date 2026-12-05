@@ -42,7 +42,7 @@ test('US-55 US-55.2 /admin redirects visitor to signin, staff without MFA to set
   await page.goto(`/signup?invite=${invite.token}`)
   await hydrated(page)
   await page.getByRole('link', { name: 'Continue with Google' }).click()
-  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL('/oauth/complete')
   await hydrated(page)

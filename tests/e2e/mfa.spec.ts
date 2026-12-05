@@ -42,7 +42,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await hydrated(page)
   await page.getByRole('link', { name: 'Continue with Google' }).click()
   await expect(page).toHaveURL(/\/__test\/oauth\/google\?/)
-  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL('/oauth/complete')
   await hydrated(page)
@@ -57,7 +57,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await page.goto('/signin')
   await hydrated(page)
   await page.getByRole('link', { name: 'Continue with Google' }).click()
-  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
 
   await expect(page).toHaveURL(/\/mfa\/setup/, { timeout: 15_000 })
@@ -80,7 +80,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await page.goto('/signin')
   await hydrated(page)
   await page.getByRole('link', { name: 'Continue with Google' }).click()
-  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL(/\/mfa\/challenge/, { timeout: 15_000 })
   await hydrated(page) // before hydration, the form would submit natively instead of calling the API
@@ -96,7 +96,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await page.goto('/signin')
   await hydrated(page)
   await page.getByRole('link', { name: 'Continue with Google' }).click()
-  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL(/\/mfa\/challenge/, { timeout: 15_000 })
   await hydrated(page) // before hydration, the form would submit natively instead of calling the API
@@ -110,7 +110,7 @@ test('US-55.2 US-55.5 staff OAuth sign-in requires TOTP setup, then TOTP challen
   await page.goto('/signin')
   await hydrated(page)
   await page.getByRole('link', { name: 'Continue with Google' }).click()
-  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL(/\/mfa\/challenge/, { timeout: 15_000 })
   await hydrated(page) // before hydration, the form would submit natively instead of calling the API
