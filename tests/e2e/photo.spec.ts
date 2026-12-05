@@ -49,7 +49,7 @@ test('US-25.1 US-32.2 US-71.2 the photo page shows the capture as an item, its q
   await expect(details).toContainText('1600 × 900 · JPEG')
   await expect(details).toContainText('First light on the plains.')
   await expect(details.getByRole('list', { name: 'Tags' }).getByRole('listitem')).toHaveText(['#dawn', '#plains'])
-  await expectImageLoaded(page.locator('figure img'))
+  await expectImageLoaded(page.locator('figure img').first()) // the full screen viewer holds the same image
 
   // US-71.2: the badge tells its threshold and the likes to the next tier, on hover as on a touch
   await hydrated(page)
