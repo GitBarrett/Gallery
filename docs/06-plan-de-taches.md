@@ -656,6 +656,11 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57s Emails aux couleurs du site** — demande d'Adrien du 05/12/2026. Chaque email transactionnel part aussi
+  en HTML (fond sombre, carte, titre Cinzel, logo, lien en bouton doré, adresse du site), construit depuis le texte
+  pour que les deux versions disent la même chose ; textes échappés, version texte toujours envoyée ; libellé du
+  bouton par modèle (EN, FR). Tests : U.
+
 - [ ] **T-58a Domaine du site** (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
   05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@legendaryshots.cc`, CORS R2 de production, smoke test
   et ZAP du déploiement sur le domaine ; une preview n'utilise jamais le domaine. Adrien : domaine personnalisé du
