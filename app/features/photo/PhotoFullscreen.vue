@@ -52,20 +52,24 @@ defineExpose({ open })
   stroke-width: 2;
 }
 
-/* Discreet on the image; its touch area stays 44 px (US-67.5) */
+/* Discreet on the image: a circle of 36 px drawn in a touch area of 44 px (US-67.5) */
 .small {
   position: relative;
-  width: var(--control-sm);
-  height: var(--control-sm);
+  border-color: transparent;
+  background: none;
 }
 
-.small::after {
+.small::before {
   position: absolute;
-  inset: calc((var(--control-sm) - var(--control-md)) / 2);
+  inset: calc((var(--control-md) - var(--control-sm)) / 2);
+  border: var(--border-width) solid var(--color-tooltip-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-veil);
   content: '';
 }
 
 .small svg {
+  position: relative;
   width: 16px;
   height: 16px;
 }

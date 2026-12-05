@@ -102,10 +102,10 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         :to="switchLocalePath(other.code)"
         :lang="other.language"
         :hreflang="other.language"
-        :aria-label="other.name"
         :title="other.name"
         class="icon-link language"
-        >{{ other.code.toUpperCase() }}</NuxtLink
+        ><span aria-hidden="true">{{ other.code.toUpperCase() }}</span
+        ><span class="visually-hidden">{{ other.name }}</span></NuxtLink
       >
       <template v-if="username">
         <NuxtLink :to="localePath('/notifications')" class="icon-link bell desktop-only">
