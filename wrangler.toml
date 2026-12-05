@@ -20,7 +20,7 @@ enabled = true
 
 # Public values; secrets go through `wrangler deploy --secrets-file` (T-00g)
 [vars]
-NUXT_PUBLIC_SITE_URL = "https://legendary-shots.aleygues.workers.dev"
+NUXT_PUBLIC_SITE_URL = "https://legendaryshots.cc"
 NUXT_DEPLOY_ENV = "production"
 NUXT_FAKE_PROVIDERS = "false"
 NUXT_R2_PREFIX = ""

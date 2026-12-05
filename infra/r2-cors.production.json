@@ -2,7 +2,7 @@
   "rules": [
     {
       "allowed": {
-        "origins": ["https://legendary-shots.aleygues.workers.dev"],
+        "origins": ["https://legendaryshots.cc", "https://legendary-shots.aleygues.workers.dev"],
         "methods": ["PUT"],
         "headers": ["content-type"]
       },

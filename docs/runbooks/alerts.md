@@ -17,7 +17,7 @@ Notifications → Actions → *Only notify for failed workflows* is on, with ema
 ## Setup (once, Adrien)
 
 1. **Uptime**: https://uptimerobot.com (free) → New monitor → HTTP(s), URL
-   `https://legendary-shots.aleygues.workers.dev/api/health` (the domain once connected), interval 5 min, alert
+   `https://legendaryshots.cc/api/health`, interval 5 min, alert
    contact: your email. (Cloudflare Health Checks need a zone on a paid plan: UptimeRobot until then.)
 2. **5xx rate**: Sentry → Alerts → Create alert → *Performance* → *Failure rate*, project of the site,
    `failure_rate() > 0.02` over 5 minutes, environment `production`, action: email to you. Sentry samples 10 % of the
