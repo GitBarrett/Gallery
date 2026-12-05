@@ -26,7 +26,7 @@ registerEndpoint('/api/admin/moderation/undo', { method: 'POST', handler: (event
 
 async function found() {
   const wrapper = await mountSuspended(UndoDecision)
-  await wrapper.get('input').setValue(`https://legendaryshots.gg/p/${ID}`)
+  await wrapper.get('input').setValue(`https://legendaryshots.cc/p/${ID}`)
   await wrapper.get('form[role="search"]').trigger('submit')
   await flushPromises()
   return wrapper
@@ -69,7 +69,7 @@ describe('UndoDecision', () => {
 
   it('US-52.6 an address without a capture identifier finds nothing', async () => {
     const wrapper = await mountSuspended(UndoDecision)
-    await wrapper.get('input').setValue('https://legendaryshots.gg/u/Ash')
+    await wrapper.get('input').setValue('https://legendaryshots.cc/u/Ash')
     await wrapper.get('form[role="search"]').trigger('submit')
     await flushPromises()
     expect(wrapper.get('[role="alert"]').text()).toBe('No capture at this address.')

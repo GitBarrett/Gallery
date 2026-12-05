@@ -39,7 +39,8 @@ export function previewConfig(productionToml, { pr, hyperdriveId }) {
   replace(/^namespace_id = "1001"$/m, 'namespace_id = "1002"', 'ratelimits namespace_id')
   replace(/^(queue|dead_letter_queue) = "([a-z-]+)"$/gm, `$1 = "$2${suffix}"`, 'queues')
 
-  if (/ls-prod|legendary-shots/.test(toml)) throw new Error('the preview configuration still references production')
+  if (/ls-prod|legendary-shots|legendaryshots/.test(toml))
+    throw new Error('the preview configuration still references production')
   const queues = [...new Set([...toml.matchAll(/^(?:queue|dead_letter_queue) = "([^"]+)"$/gm)].map((m) => m[1]))]
   return { toml, queues }
 }
