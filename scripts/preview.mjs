@@ -90,7 +90,12 @@ async function hyperdrive(url) {
 
 async function ensureQueues(names) {
   const existing = new Set((await listQueues()).map((q) => q.queue_name))
-  for (const name of names.filter((n) => !existing.has(n))) await cf('POST', 'queues', { queue_name: name })
+  for (const name of names.filter((n) => !existing.has(n))) {
+    // Cloudflare can answer 500 (10013) to a creation it made: the name taken settles it, a duplicate is impossible
+    await cf('POST', 'queues', { queue_name: name }).catch(async (error) => {
+      if (!(await listQueues()).some((q) => q.queue_name === name)) throw error
+    })
+  }
   log(`${names.length} queues ready`)
 }
 

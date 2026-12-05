@@ -85,6 +85,7 @@ function consumers(db: Db, logger: Logger, env: Bindings): Record<string, Messag
           resendMailer({
             apiKey: required(config.resendApiKey, 'RESEND_API_KEY'),
             from: EMAIL_FROM,
+            siteUrl: config.siteUrl,
             fetch: fetcher,
           }).send(message),
       }

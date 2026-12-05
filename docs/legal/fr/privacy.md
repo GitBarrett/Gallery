@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-_Dernière mise à jour : 22/11/2026_
+_Dernière mise à jour : 05/12/2026_
 
 Responsable du traitement : Adrien Leygues (Bootleygues), éditeur particulier — contact vie privée : aleygues@yahoo.fr.
 
