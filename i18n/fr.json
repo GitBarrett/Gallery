@@ -360,6 +360,7 @@
     "text": {
       "like": "{actor} a aimé {title}. | {actor} et {others} autre personne ont aimé {title}. | {actor} et {others} autres personnes ont aimé {title}.",
       "comment": "{actor} a commenté {title}.",
+      "reply": "{actor} a répondu à votre commentaire sur {title}.",
       "follow": "{actor} vous suit désormais.",
       "quality": "Votre capture {title} a atteint la qualité {quality}.",
       "qualityIntro": "Votre première capture {title} est en ligne ! Comme les objets du jeu, elle gagne une qualité grâce aux likes : Médiocre pour l’instant, {likes} likes pour Inhabituelle.",
@@ -554,6 +555,12 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "more": "Voir plus de commentaires",
+    "reply": "Répondre",
+    "replyLabel": "Écrire votre réponse",
+    "replies": "Réponses",
+    "deleted": "[supprimé]",
+    "like": "Aimer ce commentaire",
+    "likeOwn": "Vous ne pouvez pas aimer votre propre commentaire.",
     "errors": {
       "insult": "Ce commentaire contient un mot que nous n’acceptons pas. Merci de le reformuler.",
       "empty": "Écrivez d’abord quelque chose.",

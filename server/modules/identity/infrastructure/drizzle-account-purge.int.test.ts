@@ -9,6 +9,7 @@ import {
   comments,
   emailTokens,
   likes,
+  commentLikes,
   moderationDecisions,
   notifications,
   oauthAccounts,
@@ -32,6 +33,7 @@ const COVERED: Record<string, 'c' | 'n'> = {
   'audit_log.actor_id': 'n', // + actor_ref, pseudonymize_audit
   'beta_invites.invited_by': 'n',
   'bug_reports.user_id': 'n',
+  'comment_likes.user_id': 'c', // + likes_count of other members' comments (T-57x)
   'comments.user_id': 'c', // + comments_count of other members' captures
   'downloads.user_id': 'c',
   'email_tokens.user_id': 'c',
@@ -102,13 +104,20 @@ describe('drizzleAccountPurge', () => {
       const jaina = await account(tx, 'jaina')
       const mod = await account(tx, 'mod', { role: 'moderator' })
       const own = await capture(tx, ash)
-      const other = await capture(tx, jaina, { likesCount: 2, commentsCount: 1 })
+      const other = await capture(tx, jaina, { likesCount: 2, commentsCount: 2 })
       await tx.insert(likes).values({ userId: ash, photoId: other })
       const [comment] = await tx
         .insert(comments)
         .values({ photoId: other, userId: ash, body: 'Nice' })
         .returning({ id: comments.id })
+      // A reply of another member to it: gone with it, and counted off (T-57y)
+      await tx.insert(comments).values({ photoId: other, userId: jaina, body: 'Thanks', parentId: comment!.id })
       await tx.insert(comments).values({ photoId: own, userId: jaina, body: 'Wow' })
+      const [liked] = await tx
+        .insert(comments)
+        .values({ photoId: other, userId: jaina, body: 'Thanks', likesCount: 2 })
+        .returning({ id: comments.id })
+      await tx.insert(commentLikes).values({ userId: ash, commentId: liked!.id })
       await tx.insert(sessions).values({ idHash: `purge-${NOW}`, userId: ash, expiresAt: new Date(NOW + DAY) })
       await tx.insert(oauthAccounts).values({ userId: ash, provider: 'google', providerUserId: `g-${NOW}` })
       await tx.insert(userSocialLinks).values({ userId: ash, platform: 'twitch', handle: 'ash' })
@@ -181,6 +190,11 @@ describe('drizzleAccountPurge', () => {
         .from(photos)
         .where(eq(photos.id, other))
       expect(counts).toEqual({ likes: 1, comments: 0 })
+      const [stillLiked] = await tx
+        .select({ likes: comments.likesCount })
+        .from(comments)
+        .where(eq(comments.id, liked!.id))
+      expect(stillLiked).toEqual({ likes: 1 })
       // Reports sent by the account or on what it owned are gone; the others stay
       const left = await tx
         .select({ id: reports.id })

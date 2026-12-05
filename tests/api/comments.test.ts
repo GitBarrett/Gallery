@@ -108,4 +108,44 @@ describe('comments API', () => {
     expect((await send('DELETE', `/api/comments/${id}`, cookies.author)).status).toBe(404)
     expect((await send('PATCH', `/api/comments/not-a-uuid`, cookies.fan, { body: 'x' })).status).toBe(400)
   })
+
+  it('US-31.7 likes a comment of another member, its own refused, the list telling the reader; unlikes it', async () => {
+    const posted = await send('POST', `/api/photos/${photoId}/comments`, cookies.fan, { body: 'Liked one' })
+    const { id } = CommentItem.parse(await posted.json())
+    expect((await send('PUT', `/api/comments/${id}/like`, cookies.fan)).status).toBe(403)
+    expect((await send('PUT', `/api/comments/${id}/like`)).status).toBe(401)
+    const liked = await send('PUT', `/api/comments/${id}/like`, cookies.other)
+    expect(await liked.json()).toEqual({ liked: true, likes: 1 })
+    const mine = async (cookie?: string) =>
+      CommentsResponse.parse(await (await send('GET', `/api/photos/${photoId}/comments`, cookie)).json()).items.find(
+        (c) => c.id === id,
+      )
+    expect(await mine(cookies.other)).toMatchObject({ likes: 1, liked: true })
+    expect(await mine()).toMatchObject({ likes: 1, liked: false })
+    expect(await (await send('DELETE', `/api/comments/${id}/like`, cookies.other)).json()).toEqual({
+      liked: false,
+      likes: 0,
+    })
+  })
+
+  it('US-31.8 answers a comment in its thread; deleted with replies, it stays as [deleted]', async () => {
+    const post = async (cookie: string, body: string, parentId?: string) =>
+      CommentItem.parse(
+        await (await send('POST', `/api/photos/${photoId}/comments`, cookie, { body, parentId })).json(),
+      )
+    const root = await post(cookies.fan, 'Thread root')
+    const reply = await post(cookies.other, 'A reply', root.id)
+    expect(reply.parentId).toBe(root.id)
+    expect((await post(cookies.fan, '@other back', reply.id)).parentId).toBe(root.id)
+    const unknown = await send('POST', `/api/photos/${photoId}/comments`, cookies.fan, {
+      body: 'Lost',
+      parentId: crypto.randomUUID(),
+    })
+    expect(unknown.status).toBe(400)
+    expect((await send('DELETE', `/api/comments/${root.id}`, cookies.fan)).status).toBe(204)
+    const list = CommentsResponse.parse(await (await send('GET', `/api/photos/${photoId}/comments`)).json())
+    const thread = list.items.find((c) => c.id === root.id)
+    expect(thread).toMatchObject({ deleted: true, body: '', author: null })
+    expect(thread!.replies.map((r) => r.body)).toEqual(['A reply', '@other back'])
+  })
 })

@@ -49,11 +49,26 @@ describe('drizzleCommentsRepository', () => {
         userId: w.fan.id,
         photoAuthorId: w.author,
         createdAt,
+        shown: true,
+        parentId: null,
+        deleted: false,
       })
       const editedAt = new Date()
       await repo.edit(id, 'Nicer', editedAt)
       expect(await repo.list(w.photoId, undefined, 10)).toEqual([
-        { id, body: 'Nicer', userId: w.fan.id, username: w.fan.username, avatarKey: 'v1', createdAt, editedAt },
+        {
+          id,
+          parentId: null,
+          deleted: false,
+          body: 'Nicer',
+          userId: w.fan.id,
+          username: w.fan.username,
+          avatarKey: 'v1',
+          createdAt,
+          editedAt,
+          likes: 0,
+          liked: false,
+        },
       ])
       expect(await repo.remove(id)).toBe(true)
       expect(await repo.remove(id)).toBe(false)
@@ -82,6 +97,51 @@ describe('drizzleCommentsRepository', () => {
       expect(first.map((c) => c.body)).toEqual(['2', '1'])
       const next = await repo.list(w.photoId, { createdAt: first[1]!.createdAt, id: first[1]!.id }, 2)
       expect(next.map((c) => c.body)).toEqual(['0'])
+    })
+  })
+
+  it('US-31.7 likes a comment once, the counter and the liked of the reader following; hidden: not shown', async () => {
+    await withRollback(async (tx) => {
+      const repo = drizzleCommentsRepository(tx)
+      const w = await world(tx)
+      const { id } = await repo.add({ photoId: w.photoId, userId: w.fan.id, body: 'Nice' })
+      expect(await repo.addLike(w.author, id)).toEqual({ changed: true, likes: 1 })
+      expect(await repo.addLike(w.author, id)).toEqual({ changed: false, likes: 1 })
+      expect((await repo.list(w.photoId, undefined, 5, w.author))[0]).toMatchObject({ likes: 1, liked: true })
+      expect((await repo.list(w.photoId, undefined, 5, w.fan.id))[0]).toMatchObject({ likes: 1, liked: false })
+      expect(await repo.removeLike(w.author, id)).toEqual({ changed: true, likes: 0 })
+      expect(await repo.removeLike(w.author, id)).toEqual({ changed: false, likes: 0 })
+      await tx.update(comments).set({ status: 'hidden' }).where(eq(comments.id, id))
+      expect(await repo.find(id)).toMatchObject({ shown: false })
+    })
+  })
+
+  it('US-31.8 lists the replies of the roots oldest first; a tombstone, then its removal with the replies', async () => {
+    await withRollback(async (tx) => {
+      const repo = drizzleCommentsRepository(tx)
+      const w = await world(tx)
+      const root = await repo.add({ photoId: w.photoId, userId: w.fan.id, body: 'Root' })
+      const first = await repo.add({ photoId: w.photoId, userId: w.author, body: 'First', parentId: root.id })
+      await tx
+        .update(comments)
+        .set({ createdAt: new Date(Date.UTC(2026, 10, 27, 10)) })
+        .where(eq(comments.id, first.id))
+      await repo.add({ photoId: w.photoId, userId: w.fan.id, body: 'Second', parentId: root.id })
+      expect((await repo.list(w.photoId, undefined, 10)).map((c) => c.body)).toEqual(['Root'])
+      expect((await repo.replies([root.id])).map((c) => [c.body, c.parentId])).toEqual([
+        ['First', root.id],
+        ['Second', root.id],
+      ])
+      expect(await repo.replyCount(root.id)).toBe(2)
+      expect(await w.count()).toBe(3)
+      await repo.tombstone(root.id, new Date())
+      await repo.tombstone(root.id, new Date()) // once only
+      expect(await w.count()).toBe(2)
+      expect(await repo.find(root.id)).toMatchObject({ deleted: true, shown: false })
+      expect((await repo.list(w.photoId, undefined, 10))[0]).toMatchObject({ deleted: true, body: '' })
+      expect(await repo.remove(root.id)).toBe(true)
+      expect(await w.count()).toBe(0)
+      expect(await repo.replies([root.id])).toEqual([])
     })
   })
 })

@@ -41,9 +41,15 @@ export const drizzleAccountPurge = (db: Db | Transaction): AccountPurgeRepositor
         update photos set likes_count = likes_count - 1
         where id in (select photo_id from likes where user_id = ${id}) and user_id <> ${id}`)
       await tx.execute(sql`
+        update comments set likes_count = likes_count - 1
+        where id in (select comment_id from comment_likes where user_id = ${id}) and user_id <> ${id}`)
+      // Its comments go, and the replies of others to them (cascade, T-57y): every one still counted
+      await tx.execute(sql`
         update photos p set comments_count = p.comments_count - c.n
         from (select photo_id, count(*)::int as n from comments
-              where user_id = ${id} and status = 'visible' group by photo_id) c
+              where (user_id = ${id} or parent_id in (select id from comments where user_id = ${id}))
+                and status = 'visible' and deleted_at is null
+              group by photo_id) c
         where p.id = c.photo_id and p.user_id <> ${id}`)
       // Reports on the profile, its captures and the comments that go with them: nothing left to judge
       await tx.execute(sql`
@@ -52,7 +58,8 @@ export const drizzleAccountPurge = (db: Db | Transaction): AccountPurgeRepositor
            or (target_type = 'photo' and target_id in (select id from photos where user_id = ${id}))
            or (target_type = 'comment' and target_id in (
                 select id from comments
-                where user_id = ${id} or photo_id in (select id from photos where user_id = ${id})))`)
+                where user_id = ${id} or photo_id in (select id from photos where user_id = ${id})
+                   or parent_id in (select id from comments where user_id = ${id})))`)
       await tx.execute(sql`select pseudonymize_audit(${id}, ${ref})`)
       await tx.delete(users).where(eq(users.id, userId))
       return true

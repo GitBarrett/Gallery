@@ -83,7 +83,8 @@ Pas de bibliothèque de décodage d'image dans le Worker (limite mémoire), à l
 | photo_metadata | photo_id, zone_id (FK zones, nullable), zone_custom (texte libre si zone absente), in_game_time, graphics_settings, character_name, character_class, character_race |
 | tags / photo_tags | tags(id, slug, label) ; photo_tags(photo_id, tag_id) |
 | likes | user_id, photo_id, created_at, PK(user_id, photo_id) |
-| comments | id, photo_id, user_id, body, status (`visible`/`hidden`), edited_at, created_at |
+| comments | id, photo_id, user_id, parent_id (commentaire racine répondu, T-57y), body, status (`visible`/`hidden`), likes_count, deleted_at (« [supprimé] » gardé pour ses réponses, Q117), edited_at, created_at |
+| comment_likes | user_id, comment_id, created_at (clé : les deux ; T-57x, Q116) |
 | follows | follower_id, followed_id, PK |
 | collections / collection_items | collections(id, user_id, name, is_public) ; items(collection_id, photo_id) |
 | contests | id, slug, title_en, title_fr, description_en, description_fr, theme, banner_photo_id, starts_at, ends_at, extended (bool), status (`draft`/`scheduled`/`open`/`judging`/`closed`/`cancelled`), criteria jsonb (game_version_id, zone_ids, required_tag), min_entries (déf. 10), blind_voting (bool), rewards_text, created_by, created_at |
@@ -199,7 +200,7 @@ Source de la matrice d'autorisation (08, annexe B) : toute route ajoutée ici y 
 | Médias | `GET /img/{photoId}/{400,800,1200,2400}`, `GET /img/{photoId}/og.jpg`, `GET /img/{photoId}/{w}?preview=1` (auteur, modérateurs), `GET /avatar/{userId}/{version}/{64,128,256}` |
 | Catalogue | `GET /api/game-versions`, `GET /api/zones` (listes du champ Zone, T-57o), `GET /api/zones/suggest?q=`, `GET /api/tags/suggest?q=`, `GET /api/search?q=` |
 | Accueil et réglages publics | `GET /api/home` (hero, capture de la semaine, dernières captures, bandeau de quête), `GET /api/settings/public` (seuils de qualité, flags visibles) |
-| Social | `GET/PUT/DELETE /api/photos/{id}/like` (GET : l'état du membre, la page photo étant en cache public), `GET/POST /api/photos/{id}/comments`, `PATCH/DELETE /api/comments/{id}` |
+| Social | `GET/PUT/DELETE /api/photos/{id}/like` (GET : l'état du membre, la page photo étant en cache public), `GET/POST /api/photos/{id}/comments`, `PATCH/DELETE /api/comments/{id}`, `PUT/DELETE /api/comments/{id}/like` (T-57x) |
 | Notifications | `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/{id}/read`, `POST /api/notifications/read-all` |
 | Signalements et recours | `POST /api/reports`, `GET /api/me/decisions` (décisions me concernant) ; recours par email au MVP (`POST /api/appeals` : v1.x, T-71) |
 | Admin (MFA) | `/api/admin/moderation/*` (file, décisions), `/api/admin/reports/*`, `/api/admin/sanctions/*`, `/api/admin/users` (recherche) et `/api/admin/users/{id}/role`, `/api/admin/game-versions/*`, `/api/admin/zones/*`, `/api/admin/settings`, `/api/admin/invites/*` et `/api/admin/waitlist`, `/api/admin/audit`, `/api/admin/bug-reports/*` |

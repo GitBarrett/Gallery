@@ -656,6 +656,17 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57y Fils de réponses** (dép. T-57x) — demande d'Adrien du 05/12/2026, Q117 (US-31.4, US-31.8). Un niveau de
+  réponses sous chaque commentaire, toutes dépliées ; répondre à une réponse la place dans le fil avec « @pseudo » ;
+  l'auteur du commentaire répondu est notifié. Un commentaire supprimé qui a des réponses reste « [supprimé] » jusqu'à
+  sa dernière réponse. `comments.parent_id`, `deleted_at` (migration 0036) ; purge de compte : les réponses des autres
+  partent avec ses commentaires, compteurs suivis. Tests : U, C, I.
+
+- [x] **T-57x J'aime sur les commentaires** — demande d'Adrien du 05/12/2026, Q116 (US-31.7). Un cœur et son
+  compteur sous chaque commentaire, mêmes règles que le like d'une capture (membre non sanctionné, pas le sien, une
+  fois, 120 par heure) ; ordre chronologique inchangé, aucune notification. `comment_likes`, `comments.likes_count`
+  (migration 0035) ; `PUT/DELETE /api/comments/{id}/like` ; la liste dit au membre ce qu'il a aimé. Tests : U, C, I.
+
 - [x] **T-57w Retouches mobiles** — retours d'Adrien du 05/12/2026 sur iPhone. Champs à 16 px sur écran tactile
   (iOS zoomait la page au focus et la laissait zoomée : défilement horizontal) ; titre de l'accueil plus petit sur
   téléphone et jamais sous le header ; « Publier une capture » et « Explorer la galerie » côte à côte ; page photo :

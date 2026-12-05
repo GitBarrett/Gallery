@@ -12,6 +12,8 @@ export const CommentsQuery = z.strictObject({
  */
 export const CommentBody = z.strictObject({
   body: z.string().max(4000),
+  /** The comment answered (T-57y); a reply to a reply joins its thread. */
+  parentId: z.uuid().optional(),
   turnstileToken: z.string().min(1).max(2048).optional(),
 })
 export type CommentBody = z.infer<typeof CommentBody>
@@ -21,14 +23,25 @@ export const CommentParams = z.strictObject({ id: z.uuid() })
 /** A comment: its text as written, to show as text only (US-31.1). */
 export const CommentItem = z.strictObject({
   id: z.uuid(),
+  /** The root comment it answers; null for a root one (T-57y). */
+  parentId: z.uuid().nullable(),
+  /** « [deleted] », kept for its replies: empty text, no author (Q117). */
+  deleted: z.boolean(),
   body: z.string(),
-  author: z.strictObject({ username: z.string(), avatarUrl: z.string().nullable() }),
+  author: z.strictObject({ username: z.string(), avatarUrl: z.string().nullable() }).nullable(),
   createdAt: z.iso.datetime(),
   editedAt: z.iso.datetime().nullable(),
+  /** Its likes, and whether the member reading the list gave one (false for a visitor, T-57x). */
+  likes: z.int().min(0),
+  liked: z.boolean(),
 })
 export type CommentItem = z.infer<typeof CommentItem>
 
-export const CommentsResponse = z.strictObject({ items: z.array(CommentItem), nextCursor: z.string().nullable() })
+/** A root comment and all its replies, oldest first (T-57y). */
+export const CommentThread = CommentItem.extend({ replies: z.array(CommentItem) })
+export type CommentThread = z.infer<typeof CommentThread>
+
+export const CommentsResponse = z.strictObject({ items: z.array(CommentThread), nextCursor: z.string().nullable() })
 export type CommentsResponse = z.infer<typeof CommentsResponse>
 
 /** PATCH answer: the text kept and the date of the edit (« edited », US-31.3). */
