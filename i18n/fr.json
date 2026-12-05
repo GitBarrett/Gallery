@@ -600,6 +600,10 @@
       "missing": "{count} J'aime avant {quality}",
       "close": "Fermer"
     },
+    "fullscreen": {
+      "open": "Plein écran",
+      "close": "Quitter le plein écran"
+    },
     "nav": {
       "label": "Captures de la version",
       "prev": "Capture précédente",

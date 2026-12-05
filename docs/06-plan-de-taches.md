@@ -656,6 +656,15 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57v Image en plein écran** — demande d'Adrien du 05/12/2026, maquette Photo. Un clic sur l'image, ou son
+  bouton « Plein écran » entre précédente et suivante, l'affiche en plein écran (variante 2400) dans un `<dialog>`
+  natif (l'API Fullscreen n'est pas accordée aux images sur iPhone) ; Échap, un clic ou le bouton de fermeture la
+  referment. Les flèches et le balayage ne changent pas de capture tant qu'un dialogue est ouvert. Tests : C.
+
+- [x] **T-57u Commentaires sous l'image** — demande d'Adrien du 05/12/2026, maquette Photo. À partir de 1024 px, les
+  commentaires sont dans la colonne de l'image, sous elle ; les détails et « Plus de » restent à côté. Sur
+  téléphone, ils viennent après les détails et « Plus de ». Mise en page seule. Tests : E2E existants.
+
 - [x] **T-57t Anglais par défaut, langue dans le header** — demande d'Adrien du 05/12/2026. Plus de détection de la
   langue du navigateur ni de cookie de langue : `/` est en anglais pour tous, la langue est celle de l'adresse
   (`/fr/…`) ; lien vers l'autre langue (EN / FR) dans le header, à toutes les largeurs. US-62.1, US-62.2 et Q33 mis à

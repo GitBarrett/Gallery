@@ -3,7 +3,7 @@ import { swipeDirection } from './swipe'
 /**
  * Gestures of the photo page towards the previous and next captures (US-67.2): a touch swipe on `target`, and the
  * left and right arrow keys (04 § surprises: the arrows keep this role), except while typing in a field. The links
- * of PhotoNav do the same without them.
+ * of PhotoNav do the same without them. Not while a dialog is open over the page (the image in full screen, T-57v).
  */
 export function usePhotoNavigation(
   target: Ref<HTMLElement | undefined>,
@@ -11,6 +11,7 @@ export function usePhotoNavigation(
 ) {
   const localePath = useLocalePath()
   const go = (way: 'prev' | 'next') => {
+    if (document.querySelector('dialog[open]')) return
     const id = neighbours.value?.[way]
     if (id) return navigateTo(localePath(`/p/${id}`))
   }
