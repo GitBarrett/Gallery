@@ -651,7 +651,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   `photos.alt_text` (fin de T-57q). Tests : U, C, I.
 
 - [ ] **T-58a Domaine du site** (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
-  05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@mail.legendaryshots.cc`, CORS R2 de production, smoke test
+  05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@legendaryshots.cc`, CORS R2 de production, smoke test
   et ZAP du déploiement sur le domaine ; une preview n'utilise jamais le domaine. Adrien : domaine personnalisé du
   Worker, URI de redirection OAuth (Google, Battle.net), nom d'hôte Turnstile, CORS R2 appliqué, domaine d'envoi
   Resend (SPF, DKIM, DMARC) et `RESEND_API_KEY`, `CF_ZONE_ID` et `CF_API_TOKEN_PURGE` ; étapes dans la PR.
