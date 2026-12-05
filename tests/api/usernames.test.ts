@@ -144,6 +144,18 @@ describe('PATCH /api/me (bio and language)', () => {
     expect(await account.json()).toMatchObject({ faction: 'horde' })
   })
 
+  it('T-57r gives and withdraws the consent to announcement emails, with its date', async () => {
+    const { cookie, username } = await member()
+    const consent = async () => (await (await fetch('/api/me/account', { headers: { cookie } })).json()).announcements
+    expect(await consent()).toBe(false)
+    expect((await update(cookie, { announcements: true })).status).toBe(200)
+    expect(await consent()).toBe(true)
+    const [row] = await db.select({ at: users.announcementsAcceptedAt }).from(users).where(eq(users.username, username))
+    expect(row?.at).toBeInstanceOf(Date)
+    expect((await update(cookie, { announcements: false })).status).toBe(200)
+    expect(await consent()).toBe(false)
+  })
+
   it('US-07.1 answers 403 to the bio of a suspended member, who may still change their language', async () => {
     const { cookie, username } = await member()
     await db.update(users).set({ status: 'suspended' }).where(eq(users.username, username))

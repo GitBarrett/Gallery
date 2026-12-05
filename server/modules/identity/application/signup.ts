@@ -19,12 +19,18 @@ import {
 export const TERMS_VERSION = '2026-11-22'
 export const SIGNUP_PER_IP: RateLimitRule = { name: 'signup', limit: 3, windowSeconds: 3600 }
 
+/** T-57r: the date of the consent to announcement emails, kept as its proof; nothing when not ticked. */
+export const announcementsConsent = (ticked: boolean | undefined, now: Date) =>
+  ticked ? { announcementsAcceptedAt: now } : {}
+
 export interface SignupCommand {
   email: string
   username: string
   password: string
   turnstileToken: string
   locale: Locale
+  /** T-57r: consent to announcement emails */
+  announcements?: boolean
   ip: string | undefined
   /** Token of the invitation link, required while `features.inviteOnly` is on (US-56.4). */
   inviteToken?: string
@@ -116,6 +122,7 @@ export const signup =
         locale: cmd.locale,
         termsAcceptedAt: now,
         termsVersion: TERMS_VERSION,
+        ...announcementsConsent(cmd.announcements, now),
       })
       if (created === 'username_taken') return err({ kind: 'taken', field: 'username' })
       // email_taken: a concurrent sign-up of the same email won; answered like any used email

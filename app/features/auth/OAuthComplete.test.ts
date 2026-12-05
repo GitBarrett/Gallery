@@ -43,7 +43,21 @@ describe('OAuthComplete', () => {
     await wrapper.get('input[type="checkbox"]').setValue(true)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
-    expect(sent).toEqual({ username: 'Ash_Barrett', termsAccepted: true, locale: 'en' })
+    expect(sent).toEqual({ username: 'Ash_Barrett', termsAccepted: true, announcements: false, locale: 'en' })
+  })
+
+  it('T-57r sends the consent to announcement emails when ticked, unticked and optional by default', async () => {
+    const wrapper = await mounted()
+    const boxes = wrapper.findAll<HTMLInputElement>('input[type="checkbox"]')
+    expect(boxes[1]!.element.checked).toBe(false)
+    expect(boxes[1]!.element.required).toBe(false)
+    expect(wrapper.text()).toContain('I agree to receive announcement emails')
+    await wrapper.get('input[autocomplete="username"]').setValue('Ash_Barrett')
+    await boxes[0]!.setValue(true)
+    await boxes[1]!.setValue(true)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(sent).toMatchObject({ announcements: true })
   })
 
   it('US-02.1 shows a username already taken under its field', async () => {

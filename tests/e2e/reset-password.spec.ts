@@ -53,7 +53,7 @@ test('US-04.1 US-04.2 US-04.3 the mailed link sets a new password, ends the othe
   const create = page.getByRole('button', { name: 'Create my account' })
   await expect(create).toBeEnabled({ timeout: 15_000 }) // hydrated, test Turnstile passed
   await page.getByLabel('Username').fill(ash.username)
-  await page.getByLabel('Email').fill(ash.email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(ash.email)
   await page.getByLabel('Password').fill(ash.password)
   await page.getByRole('checkbox', { name: /at least 15/ }).check()
   await submitAndWait(page, create, '/api/auth/signup')
@@ -62,7 +62,7 @@ test('US-04.1 US-04.2 US-04.3 the mailed link sets a new password, ends the othe
   // A session on "another device", kept aside
   await page.goto('/signin')
   await hydrated(page)
-  await page.getByLabel('Email').fill(ash.email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(ash.email)
   await page.getByLabel('Password').fill(ash.password)
   await submitAndWait(page, page.getByRole('main').getByRole('button', { name: 'Sign in' }), '/api/auth/signin')
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible({ timeout: 15_000 })
@@ -75,7 +75,7 @@ test('US-04.1 US-04.2 US-04.3 the mailed link sets a new password, ends the othe
   await expect(page).toHaveURL('/reset')
   const send = page.getByRole('button', { name: 'Send reset link' })
   await expect(send).toBeEnabled({ timeout: 15_000 })
-  await page.getByLabel('Email').fill(ash.email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(ash.email)
   await send.click()
   await expect(page.getByRole('status').filter({ hasText: 'if this email is registered' })).toBeVisible()
   const token = await mailedResetToken(page, ash.email)

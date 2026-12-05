@@ -59,16 +59,18 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
         locale: users.locale,
         prefs: users.notificationPrefs,
         faction: users.faction,
+        announcementsAt: users.announcementsAcceptedAt,
       })
       .from(users)
       .where(eq(users.id, userId))
     if (!row) return null
-    const { prefs, ...recipient } = row
+    const { prefs, announcementsAt, ...recipient } = row
     return {
       ...recipient,
       locale: row.locale as Locale,
       notificationPrefs: notificationPrefs(prefs),
       faction: row.faction as Faction | null,
+      announcements: announcementsAt !== null,
     }
   },
   async createEmailToken(token) {
@@ -197,9 +199,10 @@ export const drizzleIdentityRepository = (db: Db | Transaction): IdentityReposit
       .where(eq(userSocialLinks.userId, row.id))
     return { ...row, socialLinks: inPlatformOrder(links as SocialLink[]) }
   },
-  async updateProfile(userId, { notificationPrefs: prefs, ...fields }) {
+  async updateProfile(userId, { notificationPrefs: prefs, announcements, ...fields }) {
     const set = {
       ...fields,
+      ...(announcements !== undefined && { announcementsAcceptedAt: announcements?.at ?? null }),
       ...(prefs && { notificationPrefs: sql`${users.notificationPrefs} || ${JSON.stringify(prefs)}::jsonb` }),
     }
     if (Object.keys(set).length) await db.update(users).set(set).where(eq(users.id, userId))

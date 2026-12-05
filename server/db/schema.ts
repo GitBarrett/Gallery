@@ -85,6 +85,7 @@ export const users = pgTable(
     termsVersion: text('terms_version'),
     qualityIntroSentAt: at('quality_intro_sent_at'),
     notificationPrefs: jsonb('notification_prefs').notNull().default({}),
+    announcementsAcceptedAt: at('announcements_accepted_at'), // consent to announcement emails, null: none (T-57r)
     faction: text('faction'), // alliance | horde, null until chosen (T-57p)
     mfaTotpSecretEnc: text('mfa_totp_secret_enc'), // AES-GCM, MFA_ENCRYPTION_KEY
     mfaEnabledAt: at('mfa_enabled_at'),

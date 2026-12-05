@@ -1,6 +1,8 @@
 <script setup lang="ts">
-// "I am at least 15 and accept the Terms and Privacy policy" (US-01.7, US-02.1), required by both account forms.
+// "I am at least 15 and accept the Terms and Privacy policy" (US-01.7, US-02.1), required by both account forms;
+// then the optional consent to announcement emails, unticked (T-57r).
 const accepted = defineModel<boolean>({ default: false })
+const announcements = defineModel<boolean>('announcements', { default: false })
 const { t } = useI18n()
 const localePath = useLocalePath()
 </script>
@@ -9,6 +11,10 @@ const localePath = useLocalePath()
   <label class="terms">
     <input v-model="accepted" type="checkbox" required class="checkbox" />
     <span>{{ t('auth.signup.terms') }}</span>
+  </label>
+  <label class="terms">
+    <input v-model="announcements" type="checkbox" class="checkbox" />
+    <span>{{ t('auth.signup.announcements') }}</span>
   </label>
   <p class="policies">
     <NuxtLink :to="localePath('/terms')" class="link">{{ t('auth.signup.termsLink') }}</NuxtLink>

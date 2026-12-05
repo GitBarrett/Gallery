@@ -39,6 +39,7 @@ export function identityRepositoryContract(name: string, make: () => Promise<Ide
         locale: 'fr',
         notificationPrefs: { likes: true, comments: true, followers: true, contests: true },
         faction: null,
+        announcements: false,
       })
     })
 
@@ -217,6 +218,17 @@ export function identityRepositoryContract(name: string, make: () => Promise<Ide
         followers: false,
         contests: true,
       })
+    })
+
+    it('T-57r keeps the consent to announcement emails given at sign-up, until it is withdrawn', async () => {
+      const repo = await make()
+      const ash = user()
+      await repo.createUser({ ...ash, announcementsAcceptedAt: new Date('2026-12-05T08:00:00Z') })
+      expect((await repo.findRecipient(ash.id))?.announcements).toBe(true)
+      await repo.updateProfile(ash.id, { bio: 'Unchanged consent.' })
+      expect((await repo.findRecipient(ash.id))?.announcements).toBe(true)
+      await repo.updateProfile(ash.id, { announcements: null })
+      expect((await repo.findRecipient(ash.id))?.announcements).toBe(false)
     })
 
     it('T-57p stores the faction of an account, kept by the other changes', async () => {

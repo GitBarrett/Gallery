@@ -50,7 +50,7 @@ test('US-01.1 US-01.4 US-01.5 the mailed link verifies the email and signs in, o
   const submit = page.getByRole('button', { name: 'Create my account' })
   await expect(submit).toBeEnabled({ timeout: 15_000 }) // hydrated, test Turnstile passed
   await page.getByLabel('Username').fill(ash.username)
-  await page.getByLabel('Email').fill(ash.email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(ash.email)
   await page.getByLabel('Password').fill(ash.password)
   await page.getByRole('checkbox', { name: /at least 15/ }).check()
   await submit.click()
@@ -60,7 +60,7 @@ test('US-01.1 US-01.4 US-01.5 the mailed link verifies the email and signs in, o
   // US-01.5: signed in before verifying (Q46), a member whose link does not work asks for a new one
   await page.goto('/signin')
   await hydrated(page)
-  await page.getByLabel('Email').fill(ash.email)
+  await page.getByRole('textbox', { name: 'Email' }).fill(ash.email)
   await page.getByLabel('Password').fill(ash.password)
   await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible()

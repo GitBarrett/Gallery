@@ -16,7 +16,7 @@ import {
   type OAuthProviderName,
 } from './ports'
 import { isEnded, startSession } from './sessions'
-import { refusedAsBanned, SIGNUP_PER_IP, TERMS_VERSION } from './signup'
+import { announcementsConsent, refusedAsBanned, SIGNUP_PER_IP, TERMS_VERSION } from './signup'
 
 /**
  * Identity back from the provider with no linked account: it waits, in a sealed cookie, for the username step
@@ -108,6 +108,8 @@ export interface CompleteOAuthCommand {
   pending: PendingOAuth
   username: string
   locale: Locale
+  /** T-57r: consent to announcement emails */
+  announcements?: boolean
   ip: string | undefined
   /** Invitation kept from the start of the flow, required while `features.inviteOnly` is on (US-56.4). */
   inviteToken?: string
@@ -178,6 +180,7 @@ export const completeOAuthSignup =
         locale: cmd.locale,
         termsAcceptedAt: now,
         termsVersion: TERMS_VERSION,
+        ...announcementsConsent(cmd.announcements, now),
       })
       if (created !== 'created') return err({ kind: 'taken', field: created === 'email_taken' ? 'email' : 'username' })
       const link = { id: deps.ids.next(), userId: id, provider: pending.provider, subject: pending.subject }

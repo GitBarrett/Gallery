@@ -16,10 +16,11 @@ export async function accountOf(repo: IdentityRepository, userId: string) {
     email: null,
     notificationPrefs: notificationPrefs({}),
     faction: null,
+    announcements: false,
   }
   const passwordHash = recipient.email ? (await repo.findCredentials(recipient.email))?.passwordHash : null
-  const { email, notificationPrefs: prefs, faction } = recipient
-  return { email, passwordHash: passwordHash ?? null, notificationPrefs: prefs, faction }
+  const { email, notificationPrefs: prefs, faction, announcements } = recipient
+  return { email, passwordHash: passwordHash ?? null, notificationPrefs: prefs, faction, announcements }
 }
 
 /**
@@ -36,10 +37,11 @@ export const getAccount =
     providers: OAuthProviderName[]
     notificationPrefs: NotificationPrefs
     faction: Faction | null
+    announcements: boolean
   }> => {
-    const { email, passwordHash, notificationPrefs: prefs, faction } = await accountOf(deps.repo, cmd.userId)
+    const { email, passwordHash, notificationPrefs: prefs, ...rest } = await accountOf(deps.repo, cmd.userId)
     const providers = await deps.repo.listOAuthProviders(cmd.userId)
-    return { email, hasPassword: Boolean(passwordHash), providers, notificationPrefs: prefs, faction }
+    return { email, hasPassword: Boolean(passwordHash), providers, notificationPrefs: prefs, ...rest }
   }
 
 /**

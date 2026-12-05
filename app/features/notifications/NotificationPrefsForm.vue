@@ -6,28 +6,34 @@ import { api, errorMessageKey } from '~/services/api'
 
 const { t } = useI18n()
 const prefs = ref<NotificationPrefs>()
+const announcements = ref(false) // T-57r: consent to announcement emails, withdrawn as easily as given
 const saved = ref(false)
 const error = ref<string>()
 
 onMounted(async () => {
   try {
-    prefs.value = (await api.account()).notificationPrefs
+    const account = await api.account()
+    announcements.value = account.announcements
+    prefs.value = account.notificationPrefs
   } catch (thrown) {
     error.value = t(errorMessageKey(thrown))
   }
 })
 
-async function toggle(pref: NotificationPref, on: boolean) {
+async function save(change: Parameters<typeof api.updateMe>[0], undo: () => void) {
   saved.value = false
   error.value = undefined
   try {
-    await api.updateMe({ notificationPrefs: { [pref]: on } })
+    await api.updateMe(change)
     saved.value = true
   } catch (thrown) {
-    prefs.value![pref] = !on
+    undo()
     error.value = t(errorMessageKey(thrown))
   }
 }
+const toggle = (pref: NotificationPref, on: boolean) =>
+  save({ notificationPrefs: { [pref]: on } }, () => (prefs.value![pref] = !on))
+const toggleAnnouncements = (on: boolean) => save({ announcements: on }, () => (announcements.value = !on))
 </script>
 
 <template>
@@ -43,6 +49,15 @@ async function toggle(pref: NotificationPref, on: boolean) {
           @change="toggle(pref, ($event.target as HTMLInputElement).checked)"
         />
         {{ t(`notifications.prefs.${pref}`) }}
+      </label>
+      <label class="option">
+        <input
+          v-model="announcements"
+          type="checkbox"
+          class="box"
+          @change="toggleAnnouncements(($event.target as HTMLInputElement).checked)"
+        />
+        {{ t('notifications.prefs.announcements') }}
       </label>
       <label class="option locked">
         <input type="checkbox" class="box" checked disabled />

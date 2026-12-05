@@ -62,13 +62,14 @@ async function formerProfile(deps: { repo: IdentityRepository; clock: Clock }, u
  * left out keeps its value. A suspended member may not change their bio (08-securite.md annexe B), only the rest.
  */
 export const updateProfile =
-  (deps: { repo: IdentityRepository }) =>
+  (deps: { repo: IdentityRepository; clock: Clock }) =>
   async (cmd: {
     actor: { id: string; status: string }
     bio?: string
     locale?: Locale
     notificationPrefs?: Partial<NotificationPrefs>
     faction?: Faction
+    announcements?: boolean
   }): Promise<IdentityResult> => {
     if (cmd.bio !== undefined) {
       const allowed = notSanctioned(cmd.actor)
@@ -78,6 +79,7 @@ export const updateProfile =
     if (cmd.locale) fields.locale = cmd.locale
     if (cmd.notificationPrefs) fields.notificationPrefs = cmd.notificationPrefs
     if (cmd.faction) fields.faction = cmd.faction
+    if (cmd.announcements !== undefined) fields.announcements = cmd.announcements ? { at: deps.clock.now() } : null
     if (cmd.bio !== undefined) {
       const bio = validateBio(cmd.bio)
       if (!bio.ok) return err(invalid('bio', bio.error))

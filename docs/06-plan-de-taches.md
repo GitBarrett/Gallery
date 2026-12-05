@@ -650,6 +650,12 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Royaumes de l'Est), zones par ordre alphabétique, la première choisie. Migration : suppression de
   `photos.alt_text` (fin de T-57q). Tests : U, C, I.
 
+- [x] **T-57r Consentement aux emails d'annonce** — demande d'Adrien du 05/12/2026. Case facultative, non cochée,
+  à l'inscription par email et à la fin d'une inscription OAuth ; date du consentement dans
+  `users.announcements_accepted_at` (preuve, RGPD) ; retrait aussi simple que l'accord : case dans les réglages de
+  notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
+  complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
+
 - [ ] **T-58a Domaine du site** (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
   05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@mail.legendaryshots.cc`, CORS R2 de production, smoke test
   et ZAP du déploiement sur le domaine ; une preview n'utilise jamais le domaine. Adrien : domaine personnalisé du

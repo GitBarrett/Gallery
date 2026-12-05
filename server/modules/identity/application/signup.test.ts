@@ -58,6 +58,13 @@ describe('signup', () => {
     expect(sent()).toEqual([{ topic: 'emails', payload: { template: 'verify', userId: 'user-1' } }])
   })
 
+  it('T-57r records the date of the consent to announcement emails, none when not ticked', async () => {
+    const { run, users } = setup()
+    await run({ ...body, announcements: true })
+    await run({ ...body, email: 'ysolde@example.com', username: 'Ysolde' })
+    expect(users.map((u) => u.announcementsAcceptedAt)).toEqual([clock.now(), undefined])
+  })
+
   it('US-01.2 answers the same for a used email and tells its owner an account exists', async () => {
     const { run, users, sent, hasher } = setup()
     await run(body)
