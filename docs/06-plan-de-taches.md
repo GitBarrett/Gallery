@@ -656,6 +656,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57u Commentaires sous l'image** — demande d'Adrien du 05/12/2026, maquette Photo. À partir de 1024 px, les
+  commentaires sont dans la colonne de l'image, sous elle ; les détails et « Plus de » restent à côté. Sur
+  téléphone, ils viennent après les détails et « Plus de ». Mise en page seule. Tests : E2E existants.
+
 - [ ] **T-58a Domaine du site** (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
   05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@legendaryshots.cc`, CORS R2 de production, smoke test
   et ZAP du déploiement sur le domaine ; une preview n'utilise jamais le domaine. Adrien : domaine personnalisé du

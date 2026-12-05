@@ -3,8 +3,8 @@
 // details as an item of the game, the author and the tags, the previous / next captures of the version (buttons,
 // swipe, arrow keys: US-67.2) and the « More from » block (US-70.1, US-70.2); Open Graph, Twitter Card, canonical,
 // hreflang and ImageObject for robots. A capture that is not public is the 404 page. The actions (the like,
-// US-30, the download, US-23, the share, US-32), sticky at the bottom below 768 px (07 § Responsive), then the
-// comments (US-31).
+// US-30, the download, US-23, the share, US-32), sticky at the bottom below 768 px (07 § Responsive); the comments
+// (US-31) under the image, after the details and « More from » on a phone (T-57u).
 import DownloadButton from '~/features/photo/DownloadButton.vue'
 import LikeButton from '~/features/photo/LikeButton.vue'
 import ReportButton from '~/features/moderation/ReportButton.vue'
@@ -74,9 +74,9 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
         <ul v-if="photo.tags.length" class="tags" :aria-label="t('photo.tags')">
           <li v-for="tag in photo.tags" :key="tag" class="tag">#{{ tag }}</li>
         </ul>
-        <PhotoComments :photo-id="photo.id" :total="photo.comments" :author="photo.author.username" />
         <RelatedBlock v-if="related?.sections.length" :sections="related.sections" :photo="photo" />
       </aside>
+      <PhotoComments :photo-id="photo.id" :total="photo.comments" :author="photo.author.username" class="comments" />
     </div>
   </article>
 </template>
@@ -114,8 +114,20 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
 
 @media (width >= 1024px) {
   .layout {
+    grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
     align-items: start;
+  }
+
+  /* The comments under the image (Photo mockup), the details beside both */
+  .aside {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .comments {
+    grid-row: 2;
+    grid-column: 1;
   }
 }
 
