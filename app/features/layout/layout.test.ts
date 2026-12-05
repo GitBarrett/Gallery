@@ -21,8 +21,8 @@ describe('AppHeader', () => {
     const wrapper = await mountSuspended(AppHeader, { props: { flags: off } })
     const link = wrapper.get('a[hreflang="fr"]')
     expect(link.attributes('href')).toBe('/fr')
-    expect(link.attributes('aria-label')).toBe('Français')
-    expect(link.text()).toBe('FR')
+    expect(link.get('[aria-hidden="true"]').text()).toBe('FR')
+    expect(link.get('.visually-hidden').text()).toBe('Français') // its name contains no visible text to mismatch (2.5.3)
   })
 
   it('brings each entry back with its flag', async () => {
