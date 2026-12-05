@@ -59,7 +59,7 @@ const schema = z
   })
 
 // shortcut: sending domain to set up with the site domain (Q24); until then Resend refuses other senders
-export const EMAIL_FROM = 'Legendary Shots <noreply@mail.legendaryshots.cc>'
+export const EMAIL_FROM = 'Legendary Shots <noreply@legendaryshots.cc>'
 // Rate limiting key of local runs and previews without the secret: their counters are throwaway
 export const FAKE_IP_HASH_KEY = 'fake-providers-ip-hash-key-not-secret'
 
