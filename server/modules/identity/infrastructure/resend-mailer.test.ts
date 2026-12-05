@@ -4,7 +4,8 @@ import { recordingMailer } from '../../../../tests/fakes/recording-mailer'
 import type { EmailMessage } from '../application/ports'
 import { resendMailer } from './resend-mailer'
 
-const FROM = 'Legendary Shots <noreply@mail.legendaryshots.gg>'
+const FROM = 'Legendary Shots <noreply@legendaryshots.cc>'
+const SITE = 'https://legendaryshots.cc'
 
 // Resend API replaced by a fetch that checks the request like the provider would
 function resendApi({ refusing }: { refusing: boolean }) {
@@ -27,12 +28,15 @@ mailerContract('recording fake', ({ refusing }) => {
 
 mailerContract('Resend', ({ refusing }) => {
   const api = resendApi({ refusing })
-  return { mailer: resendMailer({ apiKey: 're_test', from: FROM, fetch: api.fetch }), delivered: () => api.delivered }
+  return {
+    mailer: resendMailer({ apiKey: 're_test', from: FROM, siteUrl: SITE, fetch: api.fetch }),
+    delivered: () => api.delivered,
+  }
 })
 
 it('Resend: authenticates with the key and sends from the configured sender', async () => {
   const api = resendApi({ refusing: false })
-  await resendMailer({ apiKey: 're_test', from: FROM, fetch: api.fetch }).send({
+  await resendMailer({ apiKey: 're_test', from: FROM, siteUrl: SITE, fetch: api.fetch }).send({
     to: 'a@example.com',
     subject: 's',
     text: 't',
@@ -46,6 +50,31 @@ it('Resend: authenticates with the key and sends from the configured sender', as
 it('Resend: rejects an answer without message id', async () => {
   const fetch = async () => Response.json({ unexpected: true })
   await expect(
-    resendMailer({ apiKey: 're_test', from: FROM, fetch }).send({ to: 'a@example.com', subject: 's', text: 't' }),
+    resendMailer({ apiKey: 're_test', from: FROM, siteUrl: SITE, fetch }).send({
+      to: 'a@example.com',
+      subject: 's',
+      text: 't',
+    }),
   ).rejects.toThrow()
+})
+
+it('T-57s sends an HTML version in the colours of the site: the link as a button, every text escaped', async () => {
+  const api = resendApi({ refusing: false })
+  const link = 'https://legendaryshots.cc/fr/reset#token'
+  await resendMailer({ apiKey: 're_test', from: FROM, siteUrl: SITE, fetch: api.fetch }).send({
+    to: 'a@example.com',
+    subject: 'Réinitialisez votre mot de passe',
+    text: `Bonjour <b>Ash</b>,\n\nChoisissez un nouveau mot de passe :\n${link}\n\nCe lien est valable 1 heure.`,
+    button: 'Choisir un nouveau mot de passe',
+    locale: 'fr',
+  })
+  const { html, text } = JSON.parse(String(api.requests[0]!.init.body))
+  expect(text).toContain(link) // the text version is still sent
+  expect(html).toContain('<html lang="fr">')
+  expect(html).toContain(`<a href="${link}"`)
+  expect(html).toContain('Choisir un nouveau mot de passe</a>')
+  expect(html).toContain('Bonjour &lt;b&gt;Ash&lt;/b&gt;,')
+  expect(html).not.toContain('<b>Ash</b>')
+  expect(html).toContain(`${SITE}/icons/icon-192.png`)
+  expect(html).toContain('#e8b54a') // the gold of the site
 })

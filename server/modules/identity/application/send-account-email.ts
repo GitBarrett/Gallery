@@ -235,6 +235,38 @@ ${link}`,
 }
 
 /** The one detail a template shows: staff member, ban reason or provider. */
+// Label of the link's button in the HTML version of each email (T-57s)
+const BUTTONS: Record<Locale, Record<AccountEmail['template'], string>> = {
+  en: {
+    verify: 'Verify my email',
+    reset: 'Choose a new password',
+    account_exists: 'Sign in',
+    password_changed: 'Reset my password',
+    signin_locked: 'Go to sign-in',
+    mfa_locked: 'Open the administration',
+    account_banned: 'Read the Terms',
+    email_change: 'Confirm this email',
+    email_change_alert: 'Go to sign-in',
+    deletion_cancel: 'Keep my account',
+    oauth_linked: 'Open my settings',
+    oauth_unlinked: 'Open my settings',
+  },
+  fr: {
+    verify: 'Vérifier mon email',
+    reset: 'Choisir un nouveau mot de passe',
+    account_exists: 'Me connecter',
+    password_changed: 'Réinitialiser mon mot de passe',
+    signin_locked: 'Aller à la connexion',
+    mfa_locked: "Ouvrir l'administration",
+    account_banned: 'Lire les conditions',
+    email_change: 'Confirmer cette adresse',
+    email_change_alert: 'Aller à la connexion',
+    deletion_cancel: 'Garder mon compte',
+    oauth_linked: 'Ouvrir mes réglages',
+    oauth_unlinked: 'Ouvrir mes réglages',
+  },
+}
+
 const detailOf = ({ lockedUsername, reason, provider }: AccountEmail) =>
   lockedUsername ?? reason ?? (provider && PROVIDER_NAMES[provider])
 
@@ -269,5 +301,7 @@ export const sendAccountEmail =
       to,
       subject: texts.subject,
       text: texts.text(recipient.username, link, detailOf(email)),
+      button: BUTTONS[recipient.locale][template],
+      locale: recipient.locale,
     })
   }
