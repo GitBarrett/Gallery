@@ -44,6 +44,7 @@ function text(n: NotificationItem) {
   const title = n.photoTitle ? t('notifications.quoted', { title: n.photoTitle }) : t('notifications.untitled')
   const values = { actor: n.actor, others: n.others, title }
   if (n.type === 'like') return t('notifications.text.like', values, n.others)
+  if (n.type === 'comment' && n.detail === 'reply') return t('notifications.text.reply', values) // T-57y
   // US-71.3: Poor is no tier reached, it is the first public capture: the quality explained, with the current threshold
   if (n.type === 'quality' && n.detail === 'poor')
     return t('notifications.text.qualityIntro', { title, likes: settings.value?.qualityThresholds.uncommon ?? 3 })

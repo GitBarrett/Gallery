@@ -1,9 +1,10 @@
-import type { CommentItem } from '~~/shared/contracts/comments'
+import type { CommentItem, CommentThread } from '~~/shared/contracts/comments'
 import { api, ApiError, errorMessageKey } from '~/services/api'
 
 /**
  * Comments of a photo page (US-31): the first page rendered by the server, the next ones on demand; a comment posted
- * shows at once at the top (US-31.1), an edit or a deletion changes the list in place. `count`: the counter shown.
+ * shows at once at the top (US-31.1), a reply at the end of its thread (US-31.8), an edit or a deletion changes the list
+ * in place. `count`: the counter shown.
  * `turnstile` becomes true when the server asks a Turnstile token (accounts of less than a day, US-31.5).
  */
 export async function useComments(photoId: string, initialCount: number) {
@@ -11,7 +12,17 @@ export async function useComments(photoId: string, initialCount: number) {
   const { data } = await useAsyncData(`comments:${photoId}`, () =>
     api.comments(photoId, undefined, fetch).catch(() => ({ items: [], nextCursor: null })),
   )
-  const items = ref<CommentItem[]>([...(data.value?.items ?? [])])
+  const items = ref<CommentThread[]>([...(data.value?.items ?? [])])
+  // Changes a comment, root or reply, wherever it is
+  const patch = (id: string, change: (c: CommentItem) => CommentItem) => {
+    items.value = items.value.map((t) =>
+      t.id === id
+        ? { ...t, ...change(t) }
+        : t.replies.some((r) => r.id === id)
+          ? { ...t, replies: t.replies.map((r) => (r.id === id ? change(r) : r)) }
+          : t,
+    )
+  }
   const next = ref(data.value?.nextCursor ?? null)
   // The photo answer is cached a minute, the list never: a complete list is the exact count
   const count = ref(next.value ? Math.max(initialCount, items.value.length) : items.value.length)
@@ -39,10 +50,16 @@ export async function useComments(photoId: string, initialCount: number) {
     }
   }
 
-  const post = (body: string, turnstileToken?: string) =>
+  const post = (body: string, turnstileToken?: string, parentId?: string) =>
     run(async () => {
-      const comment = await api.postComment(photoId, { body, ...(turnstileToken ? { turnstileToken } : {}) })
-      items.value = [comment, ...items.value]
+      const comment = await api.postComment(photoId, {
+        body,
+        ...(turnstileToken ? { turnstileToken } : {}),
+        ...(parentId ? { parentId } : {}),
+      })
+      items.value = comment.parentId
+        ? items.value.map((t) => (t.id === comment.parentId ? { ...t, replies: [...t.replies, comment] } : t))
+        : [{ ...comment, replies: [] }, ...items.value]
       count.value++
       turnstile.value = false
       return comment
@@ -51,14 +68,19 @@ export async function useComments(photoId: string, initialCount: number) {
   const edit = (id: string, body: string) =>
     run(async () => {
       const edited = await api.editComment(id, body)
-      items.value = items.value.map((c) => (c.id === id ? { ...c, ...edited } : c))
+      patch(id, (c) => ({ ...c, ...edited }))
       return edited
     })
 
   const remove = (id: string) =>
     run(async () => {
       await api.deleteComment(id)
-      items.value = items.value.filter((c) => c.id !== id)
+      // As the server (Q117): a root with replies stays as [deleted]; a deleted root goes with its last reply
+      items.value = items.value.flatMap((t) => {
+        if (t.id === id) return t.replies.length ? [{ ...t, deleted: true, body: '', author: null }] : []
+        const replies = t.replies.filter((r) => r.id !== id)
+        return t.deleted && !replies.length ? [] : [{ ...t, replies }]
+      })
       count.value--
       return true
     })
@@ -67,7 +89,7 @@ export async function useComments(photoId: string, initialCount: number) {
   const toggleLike = (comment: CommentItem) =>
     run(async () => {
       const { liked, likes } = await api.likeComment(comment.id, !comment.liked)
-      items.value = items.value.map((c) => (c.id === comment.id ? { ...c, liked, likes } : c))
+      patch(comment.id, (c) => ({ ...c, liked, likes }))
     })
 
   const loadMore = () =>

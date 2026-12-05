@@ -1,21 +1,16 @@
 <script setup lang="ts">
 // Comments of the photo page (US-31, Photo mockup): « Comments · N », the form of a verified member (a visitor is
-// invited to sign in, an unverified member to verify, US-08.1), then the comments, newest first, as plain text
-// (US-31.1: no HTML nor Markdown, links not clickable). Its author edits a comment for 15 minutes (« edited »,
-// US-31.3); its author or the capture's deletes it (US-31.4). A Turnstile check when the server asks (US-31.5).
-// A heart likes a comment of another member, its counter beside from the first like (T-57x, Q116); a visitor is sent
-// to sign in, back to the page.
+// invited to sign in, an unverified member to verify, US-08.1), then the threads, newest first: each root comment
+// and all its replies, oldest first, one level only (US-31.8, Q117). A reply to a reply joins the thread, starting
+// with « @username ». Each comment: CommentEntry. A Turnstile check when the server asks (US-31.5).
 import type { CommentItem } from '~~/shared/contracts/comments'
-import { canEditComment } from '~~/shared/domain/comments'
 import { shownCount } from '~~/shared/domain/counters'
 import TurnstileCheck from '~/features/auth/TurnstileCheck.vue'
-import ReportButton from '~/features/moderation/ReportButton.vue'
+import CommentEntry from './CommentEntry.vue'
 import { useComments } from './useComments'
 
 const props = defineProps<{ photoId: string; total: number; author: string }>()
-const { t, n, locale } = useI18n()
-const when = (iso: string) =>
-  new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+const { t } = useI18n()
 const route = useRoute()
 const localePath = useLocalePath()
 const { me } = await useMe()
@@ -24,37 +19,35 @@ const { items, count, done, busy, turnstile, error } = comments
 const id = useId()
 const draft = ref('')
 const token = ref('')
-const editing = ref<string>()
-const editText = ref('')
-
-const same = (a: string, b?: string) => a.toLowerCase() === b?.toLowerCase()
-const mine = (username: string) => same(username, me.value?.username)
-const canDelete = (username: string) => mine(username) || same(props.author, me.value?.username)
-const canEdit = (c: { author: { username: string }; createdAt: string }) =>
-  mine(c.author.username) && canEditComment(new Date(c.createdAt), new Date())
+/** The thread whose reply form is open, and its text. */
+const replyingTo = ref<string>()
+const reply = ref('')
 
 const check = ref<InstanceType<typeof TurnstileCheck>>()
 async function submit() {
   if (await comments.post(draft.value, token.value || undefined)) draft.value = ''
   check.value?.reset() // a token is single use
 }
-// The check the server asked for is solved: the comment leaves on its own
+
+async function submitReply() {
+  if (await comments.post(reply.value, token.value || undefined, replyingTo.value)) {
+    reply.value = ''
+    replyingTo.value = undefined
+  }
+  check.value?.reset()
+}
+
+// The check the server asked for is solved: the comment or the reply leaves on its own
 watch(token, (solved) => {
-  if (solved && turnstile.value && draft.value.trim() && !busy.value) void submit()
+  if (!solved || !turnstile.value || busy.value) return
+  if (replyingTo.value && reply.value.trim()) void submitReply()
+  else if (draft.value.trim()) void submit()
 })
 
-async function save(commentId: string) {
-  if (await comments.edit(commentId, editText.value)) editing.value = undefined
-}
-
-async function like(comment: CommentItem) {
-  if (!me.value) return void (await navigateTo({ path: localePath('/signin'), query: { redirect: route.path } }))
-  await comments.toggleLike(comment)
-}
-
-function startEdit(commentId: string, body: string) {
-  editing.value = commentId
-  editText.value = body
+/** Opens the form of the thread; answering a reply starts with its author. */
+function openReply(threadId: string, to: CommentItem) {
+  replyingTo.value = threadId
+  reply.value = to.id !== threadId && to.author ? `@${to.author.username} ` : ''
 }
 </script>
 
@@ -74,7 +67,7 @@ function startEdit(commentId: string, body: string) {
         class="input"
         :placeholder="t('comments.placeholder')"
       ></textarea>
-      <TurnstileCheck v-if="turnstile" ref="check" v-model="token" action="comment" />
+      <TurnstileCheck v-if="turnstile && !replyingTo" ref="check" v-model="token" action="comment" />
       <div class="row">
         <span class="hint">{{ t('comments.hint') }}</span>
         <UiButton type="submit" :disabled="busy || !draft.trim()">{{ t('comments.post') }}</UiButton>
@@ -93,62 +86,32 @@ function startEdit(commentId: string, body: string) {
 
     <p v-if="!items.length" class="empty">{{ t('comments.empty') }}</p>
     <ul v-else class="list">
-      <li v-for="comment in items" :key="comment.id">
-        <article class="comment">
-          <UiAvatar :src="comment.author.avatarUrl" :name="comment.author.username" />
-          <div class="content">
-            <p class="meta">
-              <NuxtLink :to="localePath(`/u/${comment.author.username}`)">{{ comment.author.username }}</NuxtLink>
-              · <time :datetime="comment.createdAt">{{ when(comment.createdAt) }}</time>
-              <span v-if="comment.editedAt"> · {{ t('comments.edited') }}</span>
-            </p>
-            <form v-if="editing === comment.id" class="form" @submit.prevent="save(comment.id)">
-              <label :for="`${id}-${comment.id}`" class="visually-hidden">{{ t('comments.editLabel') }}</label>
-              <textarea
-                :id="`${id}-${comment.id}`"
-                v-model="editText"
-                rows="3"
-                maxlength="1000"
-                class="input"
-              ></textarea>
-              <div class="row">
-                <UiButton variant="ghost" @click="editing = undefined">{{ t('comments.cancel') }}</UiButton>
-                <UiButton type="submit" :disabled="busy">{{ t('comments.save') }}</UiButton>
-              </div>
-            </form>
-            <p v-else class="body">{{ comment.body }}</p>
-            <div v-if="editing !== comment.id" class="row">
-              <UiButton
-                variant="ghost"
-                class="like"
-                :class="{ liked: comment.liked }"
-                :aria-pressed="comment.liked"
-                :title="mine(comment.author.username) ? t('comments.likeOwn') : undefined"
-                :disabled="busy || mine(comment.author.username)"
-                @click="like(comment)"
-              >
-                <svg class="heart" viewBox="0 0 32 32" aria-hidden="true">
-                  <path d="M16 27s-10-6-12.5-12A6.5 6.5 0 0 1 16 9a6.5 6.5 0 0 1 12.5 6C26 21 16 27 16 27Z" />
-                </svg>
-                <span class="visually-hidden">{{ t('comments.like') }}</span>
-                <span v-if="comment.likes">{{ n(comment.likes) }}</span>
-              </UiButton>
-              <template v-if="canDelete(comment.author.username)">
-                <UiButton v-if="canEdit(comment)" variant="ghost" @click="startEdit(comment.id, comment.body)">
-                  {{ t('comments.edit') }}
-                </UiButton>
-                <UiButton variant="ghost" :disabled="busy" @click="comments.remove(comment.id)">
-                  {{ t('comments.delete') }}
-                </UiButton>
-              </template>
-              <ReportButton
-                target-type="comment"
-                :target-id="comment.id"
-                :own="me?.username === comment.author.username"
-              />
-            </div>
+      <li v-for="thread in items" :key="thread.id" class="thread">
+        <CommentEntry
+          :comment="thread"
+          :comments="comments"
+          :photo-author="author"
+          @reply="openReply(thread.id, thread)"
+        />
+        <ul v-if="thread.replies.length" class="list replies" :aria-label="t('comments.replies')">
+          <li v-for="answer in thread.replies" :key="answer.id">
+            <CommentEntry
+              :comment="answer"
+              :comments="comments"
+              :photo-author="author"
+              @reply="openReply(thread.id, answer)"
+            />
+          </li>
+        </ul>
+        <form v-if="replyingTo === thread.id" class="form replies" @submit.prevent="submitReply">
+          <label :for="`${id}-reply`" class="visually-hidden">{{ t('comments.replyLabel') }}</label>
+          <textarea :id="`${id}-reply`" v-model="reply" rows="2" maxlength="1000" class="input" autofocus></textarea>
+          <TurnstileCheck v-if="turnstile" ref="check" v-model="token" action="comment" />
+          <div class="row">
+            <UiButton variant="ghost" @click="replyingTo = undefined">{{ t('comments.cancel') }}</UiButton>
+            <UiButton type="submit" :disabled="busy || !reply.trim()">{{ t('comments.reply') }}</UiButton>
           </div>
-        </article>
+        </form>
       </li>
     </ul>
     <UiButton v-if="!done" variant="secondary" :disabled="busy" @click="comments.loadMore">
@@ -160,10 +123,22 @@ function startEdit(commentId: string, body: string) {
 <style scoped>
 .comments,
 .list,
-.form {
+.form,
+.thread {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.thread {
+  gap: var(--space-3);
+}
+
+/* One level of replies under their root comment: a line from its avatar (32 px), a short indent for 360 px */
+.replies {
+  margin-left: var(--space-4);
+  padding-left: var(--space-4);
+  border-left: var(--border-width) solid var(--color-border-subtle);
 }
 
 .title {
@@ -195,7 +170,6 @@ function startEdit(commentId: string, body: string) {
 }
 
 .hint,
-.meta,
 .empty,
 .notice {
   margin: 0;
@@ -204,7 +178,6 @@ function startEdit(commentId: string, body: string) {
 }
 
 /* US-67.5: a touch target of 44 px */
-.meta a,
 .notice a {
   display: inline-flex;
   align-items: center;
@@ -217,44 +190,8 @@ function startEdit(commentId: string, body: string) {
   list-style: none;
 }
 
-.comment {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.content {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-/* US-31.1: the text as written, its line breaks kept, long words cut */
-.body {
-  margin: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
 .error {
   margin: 0;
   color: var(--color-danger);
-}
-
-.heart {
-  width: var(--space-4);
-  height: var(--space-4);
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 2.4;
-}
-
-.like.liked {
-  color: var(--quality-legendary);
-}
-
-.like.liked .heart {
-  fill: currentcolor;
 }
 </style>

@@ -11,13 +11,20 @@ export interface StoredComment {
   userId: string
   photoAuthorId: string
   createdAt: Date
-  /** Visible, under a public capture: it may be liked (T-57x). */
+  /** Visible, not deleted, under a public capture: it may be liked or answered (T-57x, T-57y). */
   shown: boolean
+  /** The root comment it answers; null for a root one (T-57y). */
+  parentId: string | null
+  /** Kept as « [deleted] » for its replies (Q117). */
+  deleted: boolean
 }
 
 /** A comment of a list (US-31.1): its text as written, its author as shown. */
 export interface CommentRow {
   id: string
+  parentId: string | null
+  /** « [deleted] »: its text is empty, its author not shown (Q117). */
+  deleted: boolean
   body: string
   userId: string
   username: string
@@ -35,13 +42,22 @@ export interface CommentsRepository {
   /** When the account was created (Turnstile for the first day, US-31.5); null for an unknown one. */
   accountCreatedAt(userId: string): Promise<Date | null>
   /** Adds the comment and one to the counter of its capture; its id and date. */
-  add(comment: { photoId: string; userId: string; body: string }): Promise<{ id: string; createdAt: Date }>
+  add(comment: {
+    photoId: string
+    userId: string
+    body: string
+    parentId?: string | null
+  }): Promise<{ id: string; createdAt: Date }>
   find(id: string): Promise<StoredComment | null>
   edit(id: string, body: string, at: Date): Promise<void>
-  /** Deletes the comment for good and takes one from the counter; false if it was gone. */
+  /** Deletes the comment for good (its replies with it) and takes it from the counter; false if it was gone. */
   remove(id: string): Promise<boolean>
+  /** The visible replies of a root comment (T-57y). */
+  replyCount(id: string): Promise<number>
+  /** Keeps the comment as « [deleted] » for its replies: text emptied, taken from the counter (Q117). */
+  tombstone(id: string, at: Date): Promise<void>
   /**
-   * The visible comments of a capture whose author is neither banned nor leaving, newest first, after the keyset
+   * The visible root comments of a capture whose author is neither banned nor leaving, newest first, after the keyset
    * `after` when given, `limit` at most.
    */
   list(
@@ -50,6 +66,8 @@ export interface CommentsRepository {
     limit: number,
     viewerId?: string,
   ): Promise<CommentRow[]>
+  /** The visible replies of these root comments, oldest first, same authors rule as `list` (T-57y). */
+  replies(rootIds: string[], viewerId?: string): Promise<CommentRow[]>
   /** Adds the like of the member once; `changed` false when it was there already; `likes`: the counter after. */
   addLike(userId: string, commentId: string): Promise<{ changed: boolean; likes: number }>
   /** Removes the like if there; `likes`: the counter after. */

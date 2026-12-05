@@ -35,6 +35,7 @@ type Payload = {
   quality?: string
   event?: string
   commentId?: string
+  reply?: boolean
   reason?: string
   rule?: string
   platform?: string
@@ -103,7 +104,8 @@ const decisionOf = (p: Payload) => ({
   until: p.until ?? null,
 })
 
-const detailOf = (p: Payload) => p.outcome ?? p.quality ?? p.event ?? null
+// 'reply': a reply to the member's comment (T-57y)
+const detailOf = (p: Payload) => p.outcome ?? p.quality ?? p.event ?? (p.reply ? 'reply' : null)
 
 /** The bell's counter (US-35.1). */
 export const unreadCount = (deps: { repo: NotificationsRepository }) => (cmd: { userId: string }) =>

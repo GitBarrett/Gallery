@@ -42,7 +42,7 @@ Les critères d'acceptation font foi dans `04-user-stories.md` ; la sécurité d
 
 ## 4. Interactions
 - [MVP] Like : un par utilisateur et par photo, réversible.
-- [MVP] Commentaires à plat (pas de réponses imbriquées) : 1000 car., texte brut, filtre d'insultes FR/EN, édition 15 min, suppression par l'auteur du commentaire ou de la capture.
+- [MVP] Commentaires avec un niveau de réponses (Q117 : fil sous chaque commentaire, réponse à une réponse dans le même fil) : 1000 car., texte brut, filtre d'insultes FR/EN, édition 15 min, suppression par l'auteur du commentaire ou de la capture ; un commentaire supprimé qui a des réponses reste « [supprimé] ». J'aime sur les commentaires (Q116).
 - [MVP] Partage : copie de lien, X, Facebook, Reddit, Discord ; balises Open Graph / Twitter Card avec image.
 - [MVP] Téléchargement de l'original : utilisateur connecté, compteur.
 - [v1.x] Suivre un photographe.

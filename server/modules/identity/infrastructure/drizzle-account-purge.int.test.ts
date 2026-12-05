@@ -104,12 +104,14 @@ describe('drizzleAccountPurge', () => {
       const jaina = await account(tx, 'jaina')
       const mod = await account(tx, 'mod', { role: 'moderator' })
       const own = await capture(tx, ash)
-      const other = await capture(tx, jaina, { likesCount: 2, commentsCount: 1 })
+      const other = await capture(tx, jaina, { likesCount: 2, commentsCount: 2 })
       await tx.insert(likes).values({ userId: ash, photoId: other })
       const [comment] = await tx
         .insert(comments)
         .values({ photoId: other, userId: ash, body: 'Nice' })
         .returning({ id: comments.id })
+      // A reply of another member to it: gone with it, and counted off (T-57y)
+      await tx.insert(comments).values({ photoId: other, userId: jaina, body: 'Thanks', parentId: comment!.id })
       await tx.insert(comments).values({ photoId: own, userId: jaina, body: 'Wow' })
       const [liked] = await tx
         .insert(comments)

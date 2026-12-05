@@ -360,6 +360,7 @@
     "text": {
       "like": "{actor} liked {title}. | {actor} and {others} other liked {title}. | {actor} and {others} others liked {title}.",
       "comment": "{actor} commented on {title}.",
+      "reply": "{actor} replied to your comment on {title}.",
       "follow": "{actor} started following you.",
       "quality": "Your capture {title} reached {quality} quality.",
       "qualityIntro": "Your first capture {title} is online! Like items in the game, it earns a quality from likes: Poor for now, {likes} likes to Uncommon.",
@@ -554,6 +555,10 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "more": "Load more comments",
+    "reply": "Reply",
+    "replyLabel": "Write your reply",
+    "replies": "Replies",
+    "deleted": "[deleted]",
     "like": "Like this comment",
     "likeOwn": "You can't like your own comment.",
     "errors": {

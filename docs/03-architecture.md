@@ -83,7 +83,7 @@ Pas de bibliothèque de décodage d'image dans le Worker (limite mémoire), à l
 | photo_metadata | photo_id, zone_id (FK zones, nullable), zone_custom (texte libre si zone absente), in_game_time, graphics_settings, character_name, character_class, character_race |
 | tags / photo_tags | tags(id, slug, label) ; photo_tags(photo_id, tag_id) |
 | likes | user_id, photo_id, created_at, PK(user_id, photo_id) |
-| comments | id, photo_id, user_id, body, status (`visible`/`hidden`), likes_count, edited_at, created_at |
+| comments | id, photo_id, user_id, parent_id (commentaire racine répondu, T-57y), body, status (`visible`/`hidden`), likes_count, deleted_at (« [supprimé] » gardé pour ses réponses, Q117), edited_at, created_at |
 | comment_likes | user_id, comment_id, created_at (clé : les deux ; T-57x, Q116) |
 | follows | follower_id, followed_id, PK |
 | collections / collection_items | collections(id, user_id, name, is_public) ; items(collection_id, photo_id) |

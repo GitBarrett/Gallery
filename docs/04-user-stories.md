@@ -232,10 +232,11 @@ En tant que membre vérifié, je veux publier une capture afin de la partager.
 - US-31.1 Given une capture, When un membre vérifié publie un commentaire de 1 à 1000 caractères, Then il apparaît immédiatement, rendu en texte brut (aucun HTML ni Markdown interprété, liens non cliquables).
 - US-31.2 Given un commentaire contenant une insulte de la liste, When je l'envoie, Then il est bloqué avec un message.
 - US-31.3 Given mon commentaire de moins de 15 min, When je l'édite, Then il est mis à jour avec la mention « edited » ; après 15 min, l'édition est refusée.
-- US-31.4 Given mon commentaire, ou un commentaire sous ma capture, When je le supprime, Then il est retiré définitivement (les commentaires sont à plat, sans réponses imbriquées).
+- US-31.4 Given mon commentaire, ou un commentaire sous ma capture, When je le supprime, Then il est retiré définitivement ; s'il a des réponses, il reste « [supprimé] » (sans texte ni auteur) jusqu'à la suppression de sa dernière réponse (Q117).
 - US-31.5 Given plus de 10 commentaires en 10 min pour un compte, When il en envoie un autre, Then c'est refusé (429) ; Turnstile est demandé si le compte a moins de 24 h.
 - US-31.6 Given 0 commentaire, When j'ouvre la PDP, Then « Be the first to comment » s'affiche.
 - US-31.7 Given le commentaire d'un autre membre, When je clique sur son cœur, Then mon J'aime est compté une fois et le cœur reste plein pour moi ; un second clic le retire ; pas sur mon propre commentaire, pas de notification, l'ordre reste chronologique (Q116, T-57x).
+- US-31.8 Given un commentaire, When un membre vérifié y répond, Then la réponse s'affiche sous lui, dans son fil (un seul niveau ; répondre à une réponse la place dans le même fil, commençant par « @pseudo »), toutes les réponses dépliées de la plus ancienne à la plus récente ; l'auteur du commentaire auquel on répond est notifié (Q117, T-57y).
 - Tests : U, I, E.
 
 ### US-32 [MVP] Partager

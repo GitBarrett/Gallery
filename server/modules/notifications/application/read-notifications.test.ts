@@ -64,6 +64,16 @@ describe('Quest log', () => {
     ])
   })
 
+  it('US-31.8 tells a reply to a comment of the member from a new comment on their capture', async () => {
+    const { add, deps } = setup()
+    await add('comment', { photoId: photo, commentId: id(), actorId: ash }, '2026-11-24T09:00:00Z')
+    await add('comment', { photoId: photo, commentId: id(), actorId: jaina, reply: true }, '2026-11-24T10:00:00Z')
+    expect((await listNotifications(deps)({ userId: me })).map((n) => [n.actor, n.detail])).toEqual([
+      ['Jaina', 'reply'],
+      ['Ash', null],
+    ])
+  })
+
   it('US-35.3 leaves out an entry whose member or capture is gone (Q69)', async () => {
     const { add, deps } = setup()
     await add('follow', { actorId: gone }, '2026-11-24T09:00:00Z')
