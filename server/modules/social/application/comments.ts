@@ -6,7 +6,7 @@ import type { RateLimiter, RateLimitRule } from '../../../platform/rate-limiter'
 import type { UnitOfWork } from '../../../platform/unit-of-work'
 import { notSanctioned, requireVerified, type Actor } from '../../identity'
 import { decodeCommentCursor, encodeCommentCursor } from '../domain/cursor'
-import type { SocialError } from './likes'
+import { LIKES_PER_HOUR, type SocialError } from './likes'
 import type { CommentRow, CommentsRepository } from './ports'
 
 // 08-securite.md § 8: 10 comments per 10 minutes per account (exact counters)
@@ -29,6 +29,8 @@ export interface CommentView {
   author: { username: string; avatarUrl: string | null }
   createdAt: Date
   editedAt: Date | null
+  likes: number
+  liked: boolean
 }
 
 const toView = (row: CommentRow): CommentView => ({
@@ -37,6 +39,8 @@ const toView = (row: CommentRow): CommentView => ({
   author: { username: row.username, avatarUrl: avatarPath(row.userId, row.avatarKey) },
   createdAt: row.createdAt,
   editedAt: row.editedAt,
+  likes: row.likes,
+  liked: row.liked,
 })
 
 const mayComment = (actor: Actor) => {
@@ -92,7 +96,18 @@ export const postComment =
       return comment
     })
     const { id, username, avatar } = cmd.actor
-    return ok(toView({ ...added, body: body.value, userId: id, username, avatarKey: avatar ?? null, editedAt: null }))
+    return ok(
+      toView({
+        ...added,
+        body: body.value,
+        userId: id,
+        username,
+        avatarKey: avatar ?? null,
+        editedAt: null,
+        likes: 0,
+        liked: false,
+      }),
+    )
   }
 
 /** Edit (US-31.3): its author, within 15 minutes, with the same rules as a new comment; marked edited. */
@@ -126,23 +141,55 @@ export const deleteComment =
     return ok(undefined)
   }
 
-/** The comments of a public capture (US-31.1; public read), newest first, by pages of `limit`. */
+/**
+ * The comments of a public capture (US-31.1; public read), newest first, by pages of `limit`; with the likes the
+ * member reading it gave (T-57x).
+ */
 export const listComments =
   (deps: Pick<Deps, 'repo'>) =>
   async (cmd: {
     photoId: string
     cursor?: string
     limit: number
+    viewerId?: string
   }): Promise<Result<{ items: CommentView[]; nextCursor: string | null }, SocialError>> => {
     const after = cmd.cursor ? decodeCommentCursor(cmd.cursor) : undefined
     if (after === null) return err({ kind: 'invalid', field: 'cursor', reason: 'unknown' })
     const target = await deps.repo.target(cmd.photoId)
     if (!target?.public) return err({ kind: 'not_found' })
-    const rows = await deps.repo.list(cmd.photoId, after, cmd.limit + 1)
+    const rows = await deps.repo.list(cmd.photoId, after, cmd.limit + 1, cmd.viewerId)
     const page = rows.slice(0, cmd.limit)
     const last = page.at(-1)
     return ok({
       items: page.map(toView),
       nextCursor: rows.length > cmd.limit && last ? encodeCommentCursor(last) : null,
+    })
+  }
+
+type Liked = { liked: boolean; likes: number }
+
+/**
+ * Like of a comment (T-57x, Q116): as for a capture (US-30), a member who is not sanctioned likes a visible comment
+ * of another member under a public capture, once, within the same 120 likes an hour; nobody is told. Unlike: the
+ * same rules but the limit.
+ */
+export const likeComment =
+  (deps: { uow: UnitOfWork<CommentsRepository>; limiter: RateLimiter }) =>
+  async (cmd: { actor: Actor; commentId: string; like: boolean }): Promise<Result<Liked, SocialError>> => {
+    const allowed = notSanctioned(cmd.actor)
+    if (!allowed.ok) return allowed
+    if (cmd.like) {
+      // Before the transaction: the counters use their own connection (a pool of one)
+      const limit = await deps.limiter.consume(LIKES_PER_HOUR, cmd.actor.id)
+      if (!limit.allowed) return err({ kind: 'rate_limited', retryAfterSeconds: limit.retryAfterSeconds })
+    }
+    return deps.uow.run(async (repo) => {
+      const comment = await repo.find(cmd.commentId)
+      if (!comment?.shown) return err({ kind: 'not_found' })
+      if (cmd.like && comment.userId === cmd.actor.id) return err({ kind: 'forbidden', reason: 'owner' })
+      const { likes } = cmd.like
+        ? await repo.addLike(cmd.actor.id, comment.id)
+        : await repo.removeLike(cmd.actor.id, comment.id)
+      return ok({ liked: cmd.like, likes })
     })
   }

@@ -132,6 +132,8 @@ export const ROUTES: Record<string, { access: Access; row: string; sanctioned?: 
   },
   'PATCH /api/comments/[id]': { access: 'member', row: '`PATCH /api/comments/{id}`', sanctioned: true },
   'DELETE /api/comments/[id]': { access: 'member', row: '`DELETE /api/comments/{id}`' },
+  'PUT /api/comments/[id]/like': { access: 'member', row: '`PUT/DELETE /api/comments/{id}/like`', sanctioned: true },
+  'DELETE /api/comments/[id]/like': { access: 'member', row: '`PUT/DELETE /api/comments/{id}/like`', sanctioned: true },
   'GET /api/photos/[id]/like': { access: 'member', row: '`GET/PUT/DELETE /api/photos/{id}/like`' },
   'PUT /api/photos/[id]/like': {
     access: 'member',

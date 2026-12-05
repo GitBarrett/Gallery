@@ -554,6 +554,8 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "more": "Voir plus de commentaires",
+    "like": "Aimer ce commentaire",
+    "likeOwn": "Vous ne pouvez pas aimer votre propre commentaire.",
     "errors": {
       "insult": "Ce commentaire contient un mot que nous n’acceptons pas. Merci de le reformuler.",
       "empty": "Écrivez d’abord quelque chose.",

@@ -11,6 +11,8 @@ export interface StoredComment {
   userId: string
   photoAuthorId: string
   createdAt: Date
+  /** Visible, under a public capture: it may be liked (T-57x). */
+  shown: boolean
 }
 
 /** A comment of a list (US-31.1): its text as written, its author as shown. */
@@ -22,6 +24,9 @@ export interface CommentRow {
   avatarKey: string | null
   createdAt: Date
   editedAt: Date | null
+  likes: number
+  /** Liked by the member reading the list; false for a visitor (T-57x). */
+  liked: boolean
 }
 
 /** Port: the comments of the social module and the counter of the captures they change. */
@@ -39,7 +44,16 @@ export interface CommentsRepository {
    * The visible comments of a capture whose author is neither banned nor leaving, newest first, after the keyset
    * `after` when given, `limit` at most.
    */
-  list(photoId: string, after: { createdAt: Date; id: string } | undefined, limit: number): Promise<CommentRow[]>
+  list(
+    photoId: string,
+    after: { createdAt: Date; id: string } | undefined,
+    limit: number,
+    viewerId?: string,
+  ): Promise<CommentRow[]>
+  /** Adds the like of the member once; `changed` false when it was there already; `likes`: the counter after. */
+  addLike(userId: string, commentId: string): Promise<{ changed: boolean; likes: number }>
+  /** Removes the like if there; `likes`: the counter after. */
+  removeLike(userId: string, commentId: string): Promise<{ changed: boolean; likes: number }>
 }
 
 /** Port: the likes of the social module and the counter of the captures they change. */

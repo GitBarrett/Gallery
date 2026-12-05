@@ -3,7 +3,7 @@ import { anActor } from '../../../../tests/builders/actor'
 import { inMemoryCommentsRepository } from '../../../../tests/fakes/in-memory-comments-repository'
 import { inMemoryRateLimiter } from '../../../../tests/fakes/in-memory-rate-limiter'
 import { inMemoryUnitOfWork } from '../../../../tests/fakes/in-memory-unit-of-work'
-import { COMMENTS_PER_10_MIN, deleteComment, editComment, listComments, postComment } from './comments'
+import { COMMENTS_PER_10_MIN, deleteComment, editComment, likeComment, listComments, postComment } from './comments'
 
 const AUTHOR = '0193a000-0000-7000-8000-00000000aa01'
 const ash = anActor({ id: '0193a000-0000-7000-8000-00000000aa02', username: 'Ash', avatar: 'v1' })
@@ -31,6 +31,7 @@ function setup(accounts: Record<string, Date> = {}) {
     edit: editComment(deps),
     remove: deleteComment(deps),
     list: listComments(deps),
+    like: likeComment(deps),
     advance: (ms: number) => (t += ms),
     clock,
   }
@@ -52,6 +53,8 @@ describe('postComment', () => {
       author: { username: 'Ash', avatarUrl: `/avatar/${ash.id}/v1` },
       createdAt: s.clock.now(),
       editedAt: null,
+      likes: 0,
+      liked: false,
     })
     expect(s.counts.get(P)).toBe(1)
     expect(s.sent()).toEqual([
@@ -207,5 +210,54 @@ describe('listComments', () => {
       error: { kind: 'invalid', field: 'cursor', reason: 'unknown' },
     })
     expect(await s.list({ photoId: 'hidden', limit: 2 })).toEqual({ ok: false, error: { kind: 'not_found' } })
+  })
+})
+
+describe('likeComment', () => {
+  it('US-31.7 a member likes a comment of another once, unlikes it, and the list tells who reads it', async () => {
+    const s = setup()
+    const { id } = await posted(s, ash)
+    expect(await s.like({ actor: brook, commentId: id, like: true })).toEqual({
+      ok: true,
+      value: { liked: true, likes: 1 },
+    })
+    expect(await s.like({ actor: brook, commentId: id, like: true })).toEqual({
+      ok: true,
+      value: { liked: true, likes: 1 },
+    })
+    const read = async (viewerId?: string) => {
+      const page = await s.list({ photoId: P, limit: 5, viewerId })
+      return page.ok ? page.value.items.map(({ likes, liked }) => ({ likes, liked })) : page
+    }
+    expect(await read(brook.id)).toEqual([{ likes: 1, liked: true }])
+    expect(await read()).toEqual([{ likes: 1, liked: false }])
+    expect(await s.like({ actor: brook, commentId: id, like: false })).toEqual({
+      ok: true,
+      value: { liked: false, likes: 0 },
+    })
+    expect(s.sent()).toHaveLength(1) // the comment's notification only: nobody is told of a like (Q116)
+  })
+
+  it('US-31.7 refuses a like of one own comment, of a suspended member, past 120 an hour, of a comment not shown', async () => {
+    const s = setup()
+    const { id } = await posted(s, ash)
+    expect(await s.like({ actor: ash, commentId: id, like: true })).toEqual({
+      ok: false,
+      error: { kind: 'forbidden', reason: 'owner' },
+    })
+    expect(await s.like({ actor: { ...brook, status: 'suspended' }, commentId: id, like: false })).toEqual({
+      ok: false,
+      error: { kind: 'forbidden', reason: 'suspended' },
+    })
+    expect(await s.like({ actor: brook, commentId: crypto.randomUUID(), like: true })).toEqual({
+      ok: false,
+      error: { kind: 'not_found' },
+    })
+    // The like of the unknown comment counted already: 119 more make 120
+    for (let n = 0; n < 119; n++) await s.like({ actor: brook, commentId: id, like: true })
+    expect(await s.like({ actor: brook, commentId: id, like: true })).toMatchObject({
+      ok: false,
+      error: { kind: 'rate_limited' },
+    })
   })
 })

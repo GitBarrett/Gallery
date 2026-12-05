@@ -25,6 +25,9 @@ export const CommentItem = z.strictObject({
   author: z.strictObject({ username: z.string(), avatarUrl: z.string().nullable() }),
   createdAt: z.iso.datetime(),
   editedAt: z.iso.datetime().nullable(),
+  /** Its likes, and whether the member reading the list gave one (false for a visitor, T-57x). */
+  likes: z.int().min(0),
+  liked: z.boolean(),
 })
 export type CommentItem = z.infer<typeof CommentItem>
 

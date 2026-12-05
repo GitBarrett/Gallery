@@ -527,6 +527,7 @@ export const comments = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     body: text('body').notNull(),
     status: text('status').notNull().default('visible'),
+    likesCount: integer('likes_count').notNull().default(0),
     editedAt: at('edited_at'),
     createdAt: createdAt(),
   },
@@ -550,6 +551,21 @@ export const likes = pgTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.photoId] }), index('likes_photo_idx').on(t.photoId)],
+)
+
+/** Likes of the comments (T-57x, Q116): one per member and comment, the counter of comments follows them. */
+export const commentLikes = pgTable(
+  'comment_likes',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    commentId: uuid('comment_id')
+      .notNull()
+      .references(() => comments.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.commentId] }), index('comment_likes_comment_idx').on(t.commentId)],
 )
 
 /**

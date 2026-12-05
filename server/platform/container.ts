@@ -149,6 +149,7 @@ import {
   drizzleCommentsRepository,
   drizzleLikesRepository,
   editComment,
+  likeComment,
   likePhoto,
   listComments,
   postComment,
@@ -218,6 +219,7 @@ export interface Container {
     postComment: UseCase<typeof postComment>
     editComment: UseCase<typeof editComment>
     deleteComment: UseCase<typeof deleteComment>
+    likeComment: UseCase<typeof likeComment>
   }
   notifications: {
     list: UseCase<typeof listNotifications>
@@ -563,6 +565,11 @@ export function createContainer({
         })(cmd),
       editComment: (cmd) => editComment({ repo: drizzleCommentsRepository(db()), clock })(cmd),
       deleteComment: (cmd) => deleteComment({ repo: drizzleCommentsRepository(db()) })(cmd),
+      likeComment: (cmd) =>
+        likeComment({
+          uow: drizzleUnitOfWork(db(), drizzleCommentsRepository, outboxRelay(db(), queues, clock), logger),
+          limiter: dbRateLimiter(db(), ipHashKey(), clock),
+        })(cmd),
     },
     notifications: {
       list: (cmd) =>

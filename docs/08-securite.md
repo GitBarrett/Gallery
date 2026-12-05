@@ -151,6 +151,7 @@ Une ligne par groupe de routes de `03-architecture.md` § Inventaire ; le test d
 | `POST /api/photos/{id}/comments` | 401 | 403 | ✓ | ✓ | 403 | ✓ | ✓ |
 | `PATCH /api/comments/{id}` | 401 | 403 | 403 | ✓ (auteur, < 15 min) | 403 | 403 | 403 |
 | `DELETE /api/comments/{id}` | 401 | 403 | 403 | ✓ (auteur du commentaire ou de la capture) | ✓ (idem) | 403 (passer par la modération) | 403 (idem) |
+| `PUT/DELETE /api/comments/{id}/like` (T-57x, Q116) | 401 | ✓ | ✓ | 403 (son propre commentaire) | 403 | ✓ | ✓ |
 | `/api/notifications*` (liste, compteur, lecture) | 401 | ✓ | ✓ | — | ✓ | ✓ | ✓ |
 | `POST /api/reports` | 401 | 403 | ✓ | 403 (son propre contenu) | 403 | ✓ | ✓ |
 | `POST /api/appeals` (v1.x, T-71) | 401 | ✓ | ✓ | ✓ (décision le concernant, sinon 404) | ✓ | ✓ | ✓ |

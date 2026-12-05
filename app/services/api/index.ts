@@ -199,6 +199,9 @@ export const api = {
   editComment: (id: string, body: string) =>
     call<CommentEdited>(`/api/comments/${id}`, { method: 'PATCH', body: { body } }),
   deleteComment: (id: string) => call<unknown>(`/api/comments/${id}`, { method: 'DELETE' }),
+  // Like of a comment (T-57x): 403 own comment, 429 past 120 likes in an hour
+  likeComment: (id: string, like: boolean) =>
+    call<LikeResponse>(`/api/comments/${id}/like`, { method: like ? 'PUT' : 'DELETE' }),
   // Likes (US-30): the member's state (never cached), like and unlike; 403 own capture, 429 past 120 in an hour
   likeState: (photoId: string) => call<LikeResponse>(`/api/photos/${photoId}/like`),
   like: (photoId: string) => call<LikeResponse>(`/api/photos/${photoId}/like`, { method: 'PUT' }),

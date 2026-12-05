@@ -63,6 +63,13 @@ export async function useComments(photoId: string, initialCount: number) {
       return true
     })
 
+  // Like or unlike (T-57x): the counter of the server replaces the one shown
+  const toggleLike = (comment: CommentItem) =>
+    run(async () => {
+      const { liked, likes } = await api.likeComment(comment.id, !comment.liked)
+      items.value = items.value.map((c) => (c.id === comment.id ? { ...c, liked, likes } : c))
+    })
+
   const loadMore = () =>
     run(async () => {
       if (!next.value) return
@@ -71,5 +78,17 @@ export async function useComments(photoId: string, initialCount: number) {
       next.value = page.nextCursor
     })
 
-  return { items, count, done: computed(() => !next.value), busy, turnstile, error, post, edit, remove, loadMore }
+  return {
+    items,
+    count,
+    done: computed(() => !next.value),
+    busy,
+    turnstile,
+    error,
+    post,
+    edit,
+    remove,
+    toggleLike,
+    loadMore,
+  }
 }
