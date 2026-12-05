@@ -7,7 +7,13 @@ import type { NotificationsRepository } from './ports'
 /** Event of the `notifications` queue: `userId` is the recipient. */
 export type NotificationEvent = { userId: string } & (
   | { type: 'like'; photoId: string; actorId: string }
-  | { type: 'comment'; photoId: string; commentId: string; actorId: string }
+  | {
+      type: 'comment'
+      photoId: string
+      commentId: string
+      actorId: string
+      /** A reply to their comment (Q117). */ reply?: true
+    }
   | { type: 'follow'; actorId: string }
   | {
       type: 'moderation'

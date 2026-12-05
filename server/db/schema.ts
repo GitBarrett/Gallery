@@ -525,9 +525,13 @@ export const comments = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    /** The comment answered, always a root one: one level of replies (T-57y, Q117); its deletion takes them. */
+    parentId: uuid('parent_id').references((): AnyPgColumn => comments.id, { onDelete: 'cascade' }),
     body: text('body').notNull(),
     status: text('status').notNull().default('visible'),
     likesCount: integer('likes_count').notNull().default(0),
+    /** Deleted while it had replies: kept as « [deleted] », text emptied, until its last reply goes (Q117). */
+    deletedAt: at('deleted_at'),
     editedAt: at('edited_at'),
     createdAt: createdAt(),
   },
@@ -535,6 +539,7 @@ export const comments = pgTable(
     check('comments_status_check', sql`${t.status} in ('visible', 'hidden')`),
     index('comments_photo_idx').on(t.photoId, t.createdAt.desc(), t.id.desc()),
     index('comments_user_idx').on(t.userId),
+    index('comments_parent_idx').on(t.parentId, t.createdAt),
   ],
 )
 

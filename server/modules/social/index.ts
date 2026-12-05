@@ -8,6 +8,7 @@ export {
   likeComment,
   listComments,
   postComment,
+  type CommentThread,
   type CommentView,
 } from './application/comments'
 export { drizzleCommentsRepository } from './infrastructure/drizzle-comments-repository'

@@ -564,7 +564,7 @@ export function createContainer({
           clock,
         })(cmd),
       editComment: (cmd) => editComment({ repo: drizzleCommentsRepository(db()), clock })(cmd),
-      deleteComment: (cmd) => deleteComment({ repo: drizzleCommentsRepository(db()) })(cmd),
+      deleteComment: (cmd) => deleteComment({ repo: drizzleCommentsRepository(db()), clock })(cmd),
       likeComment: (cmd) =>
         likeComment({
           uow: drizzleUnitOfWork(db(), drizzleCommentsRepository, outboxRelay(db(), queues, clock), logger),

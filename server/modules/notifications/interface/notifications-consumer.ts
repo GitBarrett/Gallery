@@ -20,6 +20,7 @@ const Event = z.discriminatedUnion('type', [
     photoId: z.uuid(),
     commentId: z.uuid(),
     actorId: z.uuid(),
+    reply: z.literal(true).optional(), // a reply to the member's comment (T-57y)
   }),
   z.strictObject({ ...recipient, type: z.literal('follow'), actorId: z.uuid() }),
   z.strictObject({

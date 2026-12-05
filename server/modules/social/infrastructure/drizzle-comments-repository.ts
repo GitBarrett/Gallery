@@ -1,4 +1,4 @@
-import { and, desc, eq, notInArray, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm'
 import type { Db, Transaction } from '../../../db/client'
 import { commentLikes, comments, photos, users } from '../../../db/schema'
 import type { CommentsRepository } from '../application/ports'
@@ -8,6 +8,25 @@ import { photoTarget } from './photo-target'
 const counter = async (db: Db | Transaction, commentId: string) =>
   (await db.select({ n: comments.likesCount }).from(comments).where(eq(comments.id, commentId)))[0]?.n ?? 0
 
+// A comment of a list: visible, by an author neither banned nor leaving
+const shownRule = and(eq(comments.status, 'visible'), notInArray(users.status, ['banned', 'pending_deletion']))
+
+const columns = (viewerId?: string) => ({
+  id: comments.id,
+  parentId: comments.parentId,
+  deleted: sql<boolean>`${comments.deletedAt} is not null`,
+  body: comments.body,
+  userId: comments.userId,
+  username: users.username,
+  avatarKey: users.avatarKey,
+  createdAt: comments.createdAt,
+  editedAt: comments.editedAt,
+  likes: comments.likesCount,
+  liked: viewerId
+    ? sql<boolean>`exists (select 1 from ${commentLikes} where comment_id = ${comments.id} and user_id = ${viewerId}::uuid)`
+    : sql<boolean>`false`,
+})
+
 /** comments and comment_likes tables, and the counter of photos, changed in the same statement. */
 export const drizzleCommentsRepository = (db: Db | Transaction): CommentsRepository => ({
   target: (photoId) => photoTarget(db, photoId),
@@ -15,10 +34,11 @@ export const drizzleCommentsRepository = (db: Db | Transaction): CommentsReposit
     const [row] = await db.select({ at: users.createdAt }).from(users).where(eq(users.id, userId))
     return row?.at ?? null
   },
-  async add({ photoId, userId, body }) {
+  async add({ photoId, userId, body, parentId }) {
     const rows = await db.execute<{ id: string; created_at: string }>(sql`
       with added as (
-        insert into ${comments} (photo_id, user_id, body) values (${photoId}::uuid, ${userId}::uuid, ${body})
+        insert into ${comments} (photo_id, user_id, body, parent_id)
+        values (${photoId}::uuid, ${userId}::uuid, ${body}, ${parentId ?? null}::uuid)
         returning id, photo_id, created_at
       ), counted as (
         update ${photos} set comments_count = comments_count + 1 where ${photos.id} in (select photo_id from added)
@@ -36,26 +56,50 @@ export const drizzleCommentsRepository = (db: Db | Transaction): CommentsReposit
         photoAuthorId: photos.userId,
         createdAt: comments.createdAt,
         status: comments.status,
+        parentId: comments.parentId,
+        deletedAt: comments.deletedAt,
       })
       .from(comments)
       .innerJoin(photos, eq(photos.id, comments.photoId))
       .where(eq(comments.id, id))
     if (!row) return null
-    const { status, ...comment } = row
-    return { ...comment, shown: status === 'visible' && Boolean((await photoTarget(db, row.photoId))?.public) }
+    const { status, deletedAt, ...comment } = row
+    const deleted = deletedAt !== null
+    const shown = status === 'visible' && !deleted && Boolean((await photoTarget(db, row.photoId))?.public)
+    return { ...comment, deleted, shown }
   },
   async edit(id, body, at) {
     await db.update(comments).set({ body, editedAt: at }).where(eq(comments.id, id))
   },
   async remove(id) {
+    // Its replies go with it (cascade): the counter loses every one still counted, read before the delete
     const rows = await db.execute<{ id: string }>(sql`
-      with gone as (delete from ${comments} where id = ${id}::uuid returning id, photo_id, status),
+      with counted_before as (
+        select photo_id from ${comments}
+        where (id = ${id}::uuid or parent_id = ${id}::uuid) and status = 'visible' and deleted_at is null
+      ), gone as (delete from ${comments} where id = ${id}::uuid returning id),
       counted as (
-        update ${photos} set comments_count = comments_count - 1
-        where ${photos.id} in (select photo_id from gone where status = 'visible')
+        update ${photos} set comments_count = comments_count - (select count(*) from counted_before)
+        where ${photos.id} in (select photo_id from counted_before)
       )
       select id from gone`)
     return Array.from(rows).length > 0
+  },
+  async replyCount(id) {
+    const [row] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(comments)
+      .where(and(eq(comments.parentId, id), eq(comments.status, 'visible')))
+    return row?.n ?? 0
+  },
+  async tombstone(id, at) {
+    await db.execute(sql`
+      with gone as (
+        update ${comments} set deleted_at = ${at.toISOString()}::timestamptz, body = ''
+        where id = ${id}::uuid and deleted_at is null returning photo_id, status
+      )
+      update ${photos} set comments_count = comments_count - 1
+      where ${photos.id} in (select photo_id from gone where status = 'visible')`)
   },
   async list(photoId, after, limit, viewerId) {
     // The position of the last comment shown, read from the table: the Date of the cursor holds milliseconds,
@@ -64,31 +108,21 @@ export const drizzleCommentsRepository = (db: Db | Transaction): CommentsReposit
       ? sql`(${comments.createdAt}, ${comments.id}) < (select c.created_at, c.id from comments c where c.id = ${after.id}::uuid)`
       : undefined
     return db
-      .select({
-        id: comments.id,
-        body: comments.body,
-        userId: comments.userId,
-        username: users.username,
-        avatarKey: users.avatarKey,
-        createdAt: comments.createdAt,
-        editedAt: comments.editedAt,
-        likes: comments.likesCount,
-        liked: viewerId
-          ? sql<boolean>`exists (select 1 from ${commentLikes} where comment_id = ${comments.id} and user_id = ${viewerId}::uuid)`
-          : sql<boolean>`false`,
-      })
+      .select(columns(viewerId))
       .from(comments)
       .innerJoin(users, eq(users.id, comments.userId))
-      .where(
-        and(
-          eq(comments.photoId, photoId),
-          eq(comments.status, 'visible'),
-          notInArray(users.status, ['banned', 'pending_deletion']),
-          position,
-        ),
-      )
+      .where(and(eq(comments.photoId, photoId), isNull(comments.parentId), shownRule, position))
       .orderBy(desc(comments.createdAt), desc(comments.id))
       .limit(limit)
+  },
+  async replies(rootIds, viewerId) {
+    if (!rootIds.length) return []
+    return db
+      .select(columns(viewerId))
+      .from(comments)
+      .innerJoin(users, eq(users.id, comments.userId))
+      .where(and(inArray(comments.parentId, rootIds), shownRule))
+      .orderBy(asc(comments.createdAt), asc(comments.id))
   },
   async addLike(userId, commentId) {
     const rows = await db.execute<{ likes: number }>(sql`
