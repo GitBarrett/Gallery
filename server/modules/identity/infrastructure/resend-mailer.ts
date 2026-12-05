@@ -1,18 +1,33 @@
 import { z } from 'zod'
 import type { Mailer } from '../application/ports'
 import type { Logger } from '../../../platform/logger'
+import { emailHtml } from './email-html'
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 
 const sent = z.object({ id: z.string() })
 
-/** Resend REST API. Errors carry the status only: the provider's message may quote the recipient. */
-export const resendMailer = ({ apiKey, from, fetch }: { apiKey: string; from: string; fetch: Fetch }): Mailer => ({
-  async send({ to, subject, text }) {
+/**
+ * Resend REST API, with the HTML version in the colours of the site (T-57s) next to the text. Errors carry the status
+ * only: the provider's message may quote the recipient.
+ */
+export const resendMailer = ({
+  apiKey,
+  from,
+  siteUrl,
+  fetch,
+}: {
+  apiKey: string
+  from: string
+  siteUrl: string
+  fetch: Fetch
+}): Mailer => ({
+  async send(message) {
+    const { to, subject, text } = message
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to, subject, text }),
+      body: JSON.stringify({ from, to, subject, text, html: emailHtml(message, siteUrl) }),
       signal: AbortSignal.timeout(10_000),
     })
     if (!response.ok) throw new Error(`Resend refused the email (status ${response.status})`)

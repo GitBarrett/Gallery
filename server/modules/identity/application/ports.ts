@@ -23,6 +23,9 @@ export interface EmailMessage {
   to: string
   subject: string
   text: string
+  /** HTML version (T-57s): label of the button made of the link, and language of the email. */
+  button?: string
+  locale?: Locale
 }
 
 /** Port: transactional emails (Resend). Rejects when the provider refuses the message. */

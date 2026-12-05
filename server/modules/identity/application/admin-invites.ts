@@ -71,6 +71,8 @@ async function issueInvite(deps: Deps, actorId: string, email: string, locale: L
       locale === 'fr'
         ? `Bonjour,\n\nVoici votre lien d'invitation (valable 14 jours, usage unique) :\n${link}`
         : `Hello,\n\nHere is your single-use invitation link (valid for 14 days):\n${link}`,
+    button: locale === 'fr' ? 'Créer mon compte' : 'Create my account',
+    locale,
   })
   return { id, expiresAt }
 }
