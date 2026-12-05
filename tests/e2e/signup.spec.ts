@@ -36,7 +36,8 @@ test('US-01 the sign-up form shows its labelled fields (axe, keyboard and 360 px
 }) => {
   await page.goto('/signup')
   await expect(page.getByRole('heading', { level: 1, name: 'Create account' })).toBeVisible()
-  for (const label of ['Username', 'Email', 'Password']) await expect(page.getByLabel(label)).toBeVisible()
+  for (const name of ['Username', 'Email']) await expect(page.getByRole('textbox', { name })).toBeVisible()
+  await expect(page.getByLabel('Password')).toBeVisible()
 })
 
 test.describe('submissions', () => {
