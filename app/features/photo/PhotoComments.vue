@@ -3,6 +3,9 @@
 // invited to sign in, an unverified member to verify, US-08.1), then the comments, newest first, as plain text
 // (US-31.1: no HTML nor Markdown, links not clickable). Its author edits a comment for 15 minutes (« edited »,
 // US-31.3); its author or the capture's deletes it (US-31.4). A Turnstile check when the server asks (US-31.5).
+// A heart likes a comment of another member, its counter beside from the first like (T-57x, Q116); a visitor is sent
+// to sign in, back to the page.
+import type { CommentItem } from '~~/shared/contracts/comments'
 import { canEditComment } from '~~/shared/domain/comments'
 import { shownCount } from '~~/shared/domain/counters'
 import TurnstileCheck from '~/features/auth/TurnstileCheck.vue'
@@ -10,7 +13,7 @@ import ReportButton from '~/features/moderation/ReportButton.vue'
 import { useComments } from './useComments'
 
 const props = defineProps<{ photoId: string; total: number; author: string }>()
-const { t, locale } = useI18n()
+const { t, n, locale } = useI18n()
 const when = (iso: string) =>
   new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 const route = useRoute()
@@ -42,6 +45,11 @@ watch(token, (solved) => {
 
 async function save(commentId: string) {
   if (await comments.edit(commentId, editText.value)) editing.value = undefined
+}
+
+async function like(comment: CommentItem) {
+  if (!me.value) return void (await navigateTo({ path: localePath('/signin'), query: { redirect: route.path } }))
+  await comments.toggleLike(comment)
 }
 
 function startEdit(commentId: string, body: string) {
@@ -110,6 +118,21 @@ function startEdit(commentId: string, body: string) {
             </form>
             <p v-else class="body">{{ comment.body }}</p>
             <div v-if="editing !== comment.id" class="row">
+              <UiButton
+                variant="ghost"
+                class="like"
+                :class="{ liked: comment.liked }"
+                :aria-pressed="comment.liked"
+                :title="mine(comment.author.username) ? t('comments.likeOwn') : undefined"
+                :disabled="busy || mine(comment.author.username)"
+                @click="like(comment)"
+              >
+                <svg class="heart" viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M16 27s-10-6-12.5-12A6.5 6.5 0 0 1 16 9a6.5 6.5 0 0 1 12.5 6C26 21 16 27 16 27Z" />
+                </svg>
+                <span class="visually-hidden">{{ t('comments.like') }}</span>
+                <span v-if="comment.likes">{{ n(comment.likes) }}</span>
+              </UiButton>
               <template v-if="canDelete(comment.author.username)">
                 <UiButton v-if="canEdit(comment)" variant="ghost" @click="startEdit(comment.id, comment.body)">
                   {{ t('comments.edit') }}
@@ -217,5 +240,21 @@ function startEdit(commentId: string, body: string) {
 .error {
   margin: 0;
   color: var(--color-danger);
+}
+
+.heart {
+  width: var(--space-4);
+  height: var(--space-4);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+}
+
+.like.liked {
+  color: var(--quality-legendary);
+}
+
+.like.liked .heart {
+  fill: currentcolor;
 }
 </style>

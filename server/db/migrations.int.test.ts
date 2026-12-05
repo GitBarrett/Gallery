@@ -39,6 +39,7 @@ describe('migrations (T-05a)', () => {
     tables.push('downloads') // T-34a
     tables.push('likes') // T-40a
     tables.push('comments') // T-41a
+    tables.push('comment_likes') // T-57x
     tables.push('reports') // T-50
     tables.push('sanctions') // T-52a
     tables.push('banned_identities') // T-52b

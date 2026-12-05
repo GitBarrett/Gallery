@@ -554,6 +554,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "more": "Load more comments",
+    "like": "Like this comment",
+    "likeOwn": "You can't like your own comment.",
     "errors": {
       "insult": "This comment contains a word we don't allow. Please rephrase it.",
       "empty": "Write something first.",

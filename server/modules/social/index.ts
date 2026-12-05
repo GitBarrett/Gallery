@@ -5,6 +5,7 @@ export {
   COMMENTS_PER_10_MIN,
   deleteComment,
   editComment,
+  likeComment,
   listComments,
   postComment,
   type CommentView,

@@ -235,6 +235,7 @@ En tant que membre vérifié, je veux publier une capture afin de la partager.
 - US-31.4 Given mon commentaire, ou un commentaire sous ma capture, When je le supprime, Then il est retiré définitivement (les commentaires sont à plat, sans réponses imbriquées).
 - US-31.5 Given plus de 10 commentaires en 10 min pour un compte, When il en envoie un autre, Then c'est refusé (429) ; Turnstile est demandé si le compte a moins de 24 h.
 - US-31.6 Given 0 commentaire, When j'ouvre la PDP, Then « Be the first to comment » s'affiche.
+- US-31.7 Given le commentaire d'un autre membre, When je clique sur son cœur, Then mon J'aime est compté une fois et le cœur reste plein pour moi ; un second clic le retire ; pas sur mon propre commentaire, pas de notification, l'ordre reste chronologique (Q116, T-57x).
 - Tests : U, I, E.
 
 ### US-32 [MVP] Partager
