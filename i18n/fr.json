@@ -97,7 +97,8 @@
       "submit": "Créer mon compte",
       "note": "Nous vous enverrons un lien pour vérifier votre email. Vous pourrez publier une fois celui-ci vérifié.",
       "inboxTitle": "Consultez votre boîte mail",
-      "inboxText": "Nous vous avons envoyé un email. Ouvrez le lien qu'il contient dans les 24 heures pour vérifier votre adresse et vous connecter."
+      "inboxText": "Nous vous avons envoyé un email. Ouvrez le lien qu'il contient dans les 24 heures pour vérifier votre adresse et vous connecter.",
+      "announcements": "J’accepte de recevoir les emails d’annonce de Legendary Shots (facultatif, retirable dans les réglages)"
     },
     "waitlist": {
       "title": "Rejoindre la liste d'attente",
@@ -419,7 +420,8 @@
       "contests": "Concours et résultats",
       "moderation": "Décisions de modération et paliers de qualité (toujours actifs)",
       "grouped": "Les likes sont regroupés : « Ysolde et 23 autres personnes ont aimé… » pour ne pas inonder votre journal.",
-      "saved": "Enregistré"
+      "saved": "Enregistré",
+      "announcements": "Emails d’annonce"
     }
   },
   "quality": {

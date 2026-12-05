@@ -10,6 +10,7 @@ export const SignupBody = z.strictObject({
   password: z.string().max(512),
   // "I am at least 15 and accept the Terms and Privacy policy" (US-01.7)
   termsAccepted: z.literal(true),
+  announcements: z.boolean().default(false), // T-57r: optional consent to announcement emails, unticked by default
   turnstileToken: z.string().min(1).max(2048),
   locale: z.enum(['en', 'fr']).default('en'),
   // token of the invitation link, required during the beta (features.inviteOnly, US-56.4)
@@ -134,6 +135,7 @@ export const AccountResponse = z.strictObject({
     contests: z.boolean(),
   } satisfies Record<NotificationPref, unknown>),
   faction: z.enum(FACTIONS).nullable(), // T-57p: the continent offered first at upload
+  announcements: z.boolean(), // T-57r: consent to announcement emails
 })
 export type AccountResponse = z.infer<typeof AccountResponse>
 
@@ -186,6 +188,7 @@ export type OAuthPendingResponse = z.infer<typeof OAuthPendingResponse>
 export const OAuthCompleteBody = z.strictObject({
   username: z.string().max(64),
   termsAccepted: z.literal(true), // "I am at least 15 and accept the Terms and Privacy policy" (US-01.7)
+  announcements: z.boolean().default(false), // T-57r
   locale: z.enum(['en', 'fr']).default('en'),
 })
 export type OAuthCompleteBody = z.infer<typeof OAuthCompleteBody>
@@ -201,6 +204,7 @@ export const MeUpdateBody = z
     bio: z.string().max(2000).optional(),
     locale: z.enum(['en', 'fr']).optional(),
     faction: z.enum(FACTIONS).optional(), // T-57p
+    announcements: z.boolean().optional(), // T-57r: give or withdraw the consent
     notificationPrefs: z
       .strictObject({
         likes: z.boolean().optional(),

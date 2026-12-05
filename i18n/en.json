@@ -97,7 +97,8 @@
       "submit": "Create my account",
       "note": "We'll send a link to verify your email. You can publish once it's verified.",
       "inboxTitle": "Check your inbox",
-      "inboxText": "We've sent you an email. Open the link inside within 24 hours to verify your address and sign in."
+      "inboxText": "We've sent you an email. Open the link inside within 24 hours to verify your address and sign in.",
+      "announcements": "I agree to receive announcement emails from Legendary Shots (optional, can be withdrawn in the settings)"
     },
     "waitlist": {
       "title": "Join the waiting list",
@@ -419,7 +420,8 @@
       "contests": "Contests and results",
       "moderation": "Moderation decisions and quality tiers (always on)",
       "grouped": "Likes are grouped: “Ysolde and 23 others liked…” to avoid flooding your log.",
-      "saved": "Saved"
+      "saved": "Saved",
+      "announcements": "Announcement emails"
     }
   },
   "quality": {

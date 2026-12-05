@@ -83,7 +83,7 @@ describe('updateProfile', () => {
       termsAcceptedAt: new Date('2026-11-01T00:00:00Z'),
       termsVersion: 'v',
     })
-    return { fake, run: updateProfile({ repo: fake.repo }) }
+    return { fake, run: updateProfile({ repo: fake.repo, clock: fixedClock('2026-12-05T08:00:00Z') }) }
   }
 
   it('US-07.1 saves the trimmed bio and the language of the member', async () => {

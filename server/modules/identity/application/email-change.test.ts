@@ -124,6 +124,7 @@ describe('getAccount', () => {
       providers: [],
       notificationPrefs: { likes: true, comments: true, followers: true, contests: true },
       faction: null,
+      announcements: false,
     })
   })
 })

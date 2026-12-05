@@ -74,6 +74,7 @@ export function inMemoryIdentityRepository() {
             locale: user.locale,
             notificationPrefs: notificationPrefs(user.notificationPrefs),
             faction: user.faction ?? null,
+            announcements: Boolean(user.announcementsAcceptedAt),
           }
         : null
     },
@@ -159,8 +160,9 @@ export function inMemoryIdentityRepository() {
     },
     async updateProfile(userId, fields) {
       const user = users.find((u) => u.id === userId)
-      const { notificationPrefs: prefs, ...rest } = fields
+      const { notificationPrefs: prefs, announcements, ...rest } = fields
       if (user) Object.assign(user, rest, prefs && { notificationPrefs: { ...user.notificationPrefs, ...prefs } })
+      if (user && announcements !== undefined) user.announcementsAcceptedAt = announcements?.at
     },
     async setSocialLinks(userId, links) {
       socials = [...socials.filter((l) => l.userId !== userId), ...links.map((link) => ({ userId, ...link }))]

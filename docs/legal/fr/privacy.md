@@ -17,6 +17,7 @@ Responsable du traitement : Adrien Leygues (Bootleygues), éditeur particulier �
 | Empreinte à clé (HMAC) de l'email et des identifiants de connexion d'un compte **banni** | Empêcher les utilisateurs bannis de se réinscrire | Intérêt légitime | 1 an |
 | Journal des actions de l'équipe (qui a fait quoi dans l'administration) | Responsabilité des modérateurs et administrateurs | Intérêt légitime | 2 ans |
 | Acceptation des conditions (date, version) | Prouver l'acceptation des Conditions d'utilisation | Contrat | Durée du compte |
+| Consentement aux emails d'annonce (date ; facultatif, non coché à l'inscription, retirable dans les réglages) | Vous envoyer les nouveautés du site | **Consentement** | Jusqu'au retrait ou à la suppression du compte |
 | Email de la liste d'attente (bêta sur invitation) | Vous inviter à l'ouverture du site | Consentement | Jusqu'à 3 mois après l'ouverture publique |
 | Invitation (empreinte à clé de l'email invité) | Permettre aux personnes invitées de s'inscrire pendant la bêta | Intérêt légitime | Jusqu'à son utilisation ou 14 jours |
 | Secrets de double authentification et codes de secours (équipe uniquement, chiffrés ou hachés) | Sécuriser les comptes de l'équipe | Intérêt légitime | Tant que dure le rôle |

@@ -13,6 +13,7 @@ const localePath = useLocalePath()
 const { data: pending, status } = await useAsyncData('oauth-pending', () => api.oauthPending(), { server: false })
 const username = ref('')
 const terms = ref(false)
+const announcements = ref(false)
 const error = ref<FormError>()
 const sending = ref(false)
 const waitlist = ref(false)
@@ -27,6 +28,7 @@ async function submit() {
     await api.completeOAuth({
       username: username.value,
       termsAccepted: true,
+      announcements: announcements.value,
       locale: locale.value === 'fr' ? 'fr' : 'en',
     })
     await refreshNuxtData('me')
@@ -69,7 +71,7 @@ async function submit() {
       autocomplete="username"
       maxlength="24"
     />
-    <TermsConsent v-model="terms" />
+    <TermsConsent v-model="terms" v-model:announcements="announcements" />
     <p v-if="error && !error.field" class="error" role="alert">{{ t(error.key) }}</p>
     <UiButton type="submit" size="lg" block :disabled="sending">{{ t('auth.signup.submit') }}</UiButton>
   </form>

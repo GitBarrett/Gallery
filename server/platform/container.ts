@@ -698,7 +698,7 @@ export function createContainer({
       revokeSession: (cmd) => revokeSession({ repo: drizzleIdentityRepository(db()), clock })(cmd),
       revokeOtherSessions: (cmd) => revokeOtherSessions({ repo: drizzleIdentityRepository(db()), clock })(cmd),
       getProfile: (cmd) => getProfile({ repo: drizzleIdentityRepository(db()), clock })(cmd),
-      updateProfile: (cmd) => updateProfile({ repo: drizzleIdentityRepository(db()) })(cmd),
+      updateProfile: (cmd) => updateProfile({ repo: drizzleIdentityRepository(db()), clock })(cmd),
       changeUsername: (cmd) => changeUsername({ uow: identityUow(), clock })(cmd),
       usernameAvailability: (cmd) => usernameAvailability({ repo: drizzleIdentityRepository(db()), clock })(cmd),
       resendVerification: (cmd) =>

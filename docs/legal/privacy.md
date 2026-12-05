@@ -17,6 +17,7 @@ Controller: Adrien Leygues (Bootleygues), individual publisher — privacy conta
 | Keyed fingerprint (HMAC) of the email and sign-in IDs of a **banned** account | Prevent banned users from signing up again | Legitimate interest | 1 year |
 | Staff action log (who did what in the back office) | Accountability of moderators and admins | Legitimate interest | 2 years |
 | Terms acceptance (date, version) | Prove consent to the Terms | Contract | Life of the account |
+| Consent to announcement emails (date; optional, unticked at sign-up, withdrawn in the settings) | Send you news about the site | **Consent** | Until you withdraw it or delete your account |
 | Waiting-list email (invite-only beta) | Invite you when the site opens | Consent | Until 3 months after public opening |
 | Invitation (keyed fingerprint of the invited email) | Let invited people sign up during the beta | Legitimate interest | 30 days after it is used or expires (an invitation is valid 14 days) |
 | Two-factor secrets and recovery codes (staff only, encrypted or hashed) | Secure staff accounts | Legitimate interest | While the staff role lasts |

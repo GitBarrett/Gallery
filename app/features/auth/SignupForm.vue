@@ -16,6 +16,7 @@ const username = ref('')
 const email = ref('')
 const password = ref('')
 const terms = ref(false)
+const announcements = ref(false)
 const turnstileToken = ref('')
 const turnstile = ref<InstanceType<typeof TurnstileCheck>>()
 const error = ref<FormError>()
@@ -37,6 +38,7 @@ async function submit() {
       username: username.value,
       password: password.value,
       termsAccepted: true,
+      announcements: announcements.value,
       turnstileToken: turnstileToken.value,
       locale: locale.value === 'fr' ? 'fr' : 'en',
       ...(typeof invite === 'string' && invite ? { inviteToken: invite } : {}),
@@ -88,7 +90,7 @@ async function submit() {
           autocomplete="new-password"
           maxlength="128"
         />
-        <TermsConsent v-model="terms" />
+        <TermsConsent v-model="terms" v-model:announcements="announcements" />
         <TurnstileCheck ref="turnstile" v-model="turnstileToken" action="signup" />
         <p v-if="fieldError('turnstileToken')" class="error" role="alert">{{ fieldError('turnstileToken') }}</p>
         <p v-if="error && !error.field" class="error" role="alert">{{ t(error.key) }}</p>

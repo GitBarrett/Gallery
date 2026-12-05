@@ -53,6 +53,8 @@ export interface NewUser {
   locale: Locale
   termsAcceptedAt: Date
   termsVersion: string
+  /** Consent to announcement emails, ticked at sign-up (T-57r); absent: none. */
+  announcementsAcceptedAt?: Date
 }
 
 export type OAuthProviderName = 'google' | 'battlenet'
@@ -178,6 +180,7 @@ export interface IdentityRepository {
     locale: Locale
     notificationPrefs: NotificationPrefs
     faction: Faction | null
+    announcements: boolean
   } | null>
   createEmailToken(token: Omit<EmailToken, 'usedAt' | 'newEmail'> & { newEmail?: string }): Promise<void>
   findEmailToken(tokenHash: string, type: EmailTokenType): Promise<EmailToken | null>
@@ -224,6 +227,8 @@ export interface IdentityRepository {
       locale?: Locale
       notificationPrefs?: Partial<NotificationPrefs>
       faction?: Faction
+      /** T-57r: consent given now (true) or withdrawn (false) */
+      announcements?: { at: Date } | null
     },
   ): Promise<void>
   /** Replaces all the social links of the account (US-82). */
