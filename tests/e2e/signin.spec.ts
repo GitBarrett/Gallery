@@ -26,7 +26,7 @@ async function member(page: Page) {
   const submit = page.getByRole('button', { name: 'Create my account' })
   await expect(submit).toBeEnabled({ timeout: 15_000 }) // hydrated, test Turnstile passed
   await page.getByLabel('Username').fill(ash.username)
-  await page.getByLabel('Email').fill(ash.email)
+  await page.getByLabel('Email', { exact: true }).fill(ash.email)
   await page.getByLabel('Password').fill(ash.password)
   await page.getByRole('checkbox', { name: /at least 15/ }).check()
   await submitAndWait(page, submit, '/api/auth/signup')
@@ -37,7 +37,7 @@ async function member(page: Page) {
 
 async function signIn(page: Page, { email, password }: { email: string; password: string }) {
   await hydrated(page)
-  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password').fill(password)
   await submitAndWait(page, page.getByRole('main').getByRole('button', { name: 'Sign in' }), '/api/auth/signin')
 }

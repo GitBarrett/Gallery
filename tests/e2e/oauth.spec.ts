@@ -37,7 +37,7 @@ test('US-02.1 US-02.2 US-07.4 a first Google sign-in asks for a username and the
   const { body } = await testRoute(page, '/__test/invite', 'POST')
   await page.goto(`/signup?invite=${body.token}`)
   await continueWithGoogle(page)
-  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
 
   await expect(page).toHaveURL('/oauth/complete')
@@ -52,7 +52,7 @@ test('US-02.1 US-02.2 US-07.4 a first Google sign-in asks for a username and the
   await context.clearCookies() // a new browser
   await page.goto('/signin')
   await continueWithGoogle(page)
-  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible()
