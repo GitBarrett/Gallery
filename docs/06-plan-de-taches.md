@@ -656,6 +656,11 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57t Anglais par défaut, langue dans le header** — demande d'Adrien du 05/12/2026. Plus de détection de la
+  langue du navigateur ni de cookie de langue : `/` est en anglais pour tous, la langue est celle de l'adresse
+  (`/fr/…`) ; lien vers l'autre langue (EN / FR) dans le header, à toutes les largeurs. US-62.1, US-62.2 et Q33 mis à
+  jour, politique cookies aussi. Tests : C, I, E.
+
 - [ ] **T-58a Domaine du site** (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
   05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@legendaryshots.cc`, CORS R2 de production, smoke test
   et ZAP du déploiement sur le domaine ; une preview n'utilise jamais le domaine. Adrien : domaine personnalisé du
