@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-_Dernière mise à jour : 05/12/2026_
+_Dernière mise à jour : 06/12/2026_
 
 Responsable du traitement : Adrien Leygues (Bootleygues), éditeur particulier — contact vie privée : aleygues@yahoo.fr.
 
@@ -30,7 +30,7 @@ Responsable du traitement : Adrien Leygues (Bootleygues), éditeur particulier �
 Les métadonnées des images (EXIF, qui peuvent contenir une localisation) sont supprimées à l'envoi. Nous ne vendons jamais vos données.
 
 ## Qui les traite (sous-traitants)
-Cloudflare (hébergement, images, sécurité — États-Unis/monde), Neon (base de données — AWS Europe Central, Francfort), Sightengine (modération automatique des images — France/UE), Resend (emails — États-Unis), PostHog (mesure d'usage — UE), Sentry (suivi des erreurs, sans donnée personnelle — région UE), GitHub (suivi des rapports de bug, sans email ni nom — États-Unis), Google et Blizzard (uniquement si vous vous connectez avec eux), et la régie publicitaire une fois choisie (cette politique la nommera).
+Cloudflare (hébergement, images, sécurité — États-Unis/monde), Neon (base de données — AWS Europe Central, Francfort), Sightengine (modération automatique des images — France/UE), Resend (emails — envoyés depuis sa région UE, société américaine), PostHog (mesure d'usage — UE), Sentry (suivi des erreurs, sans donnée personnelle — région UE), GitHub (suivi des rapports de bug, sans email ni nom — États-Unis), Google et Blizzard (uniquement si vous vous connectez avec eux), et la régie publicitaire une fois choisie (cette politique la nommera).
 Quand vous choisissez un mot de passe, nous le vérifions auprès de Have I Been Pwned à partir des 5 premiers caractères d'une empreinte de votre mot de passe seulement : votre mot de passe ne quitte jamais nos serveurs.
 Les transferts hors de l'UE reposent sur le Data Privacy Framework UE–États-Unis ou sur les clauses contractuelles types de la Commission européenne.
 

@@ -11,6 +11,6 @@ Brouillons rédigés pour un site édité en France, hébergé chez des prestata
 | privacy.md | `/privacy` | Politique de confidentialité : données, finalités, bases légales, durées, sous-traitants, transferts, droits |
 | cookies.md | `/cookies` | Politique cookies et contenu du panneau « Cookie settings » |
 
-À produire en plus de ces pages (obligations RGPD, hors site) : **registre des traitements** (un tableau par finalité, reprenant `privacy.md`) et **accords de sous-traitance (DPA)** acceptés chez chaque prestataire (Cloudflare, Neon, Sightengine, Resend, PostHog, Sentry, GitHub, régie publicitaire).
+À produire en plus de ces pages (obligations RGPD, hors site) : **registre des traitements** et **accords de sous-traitance (DPA)** acceptés chez chaque prestataire : `docs/gdpr-register.md`, hors de ce dossier car chaque `.md` d'ici est embarqué dans le site.
 
 Rendu (T-10b) : ces fichiers (anglais) et leurs traductions dans `fr/` sont affichés tels quels par `app/features/legal` ; une page non traduite s'affiche en anglais. Sous-ensemble Markdown accepté : titres `#` et `##`, une ligne = un paragraphe, listes `- `, tableaux, **gras**, _italique_ ; les commentaires HTML sont des notes de rédaction, jamais affichées. La première ligne sous le titre est la date de mise à jour. La version FR est une traduction à faire relire (le français prévaut pour les utilisateurs en France si une divergence existe — à confirmer).

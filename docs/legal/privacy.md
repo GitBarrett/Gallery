@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated: 05/12/2026_
+_Last updated: 06/12/2026_
 
 Controller: Adrien Leygues (Bootleygues), individual publisher — privacy contact: aleygues@yahoo.fr.
 
@@ -30,7 +30,7 @@ Controller: Adrien Leygues (Bootleygues), individual publisher — privacy conta
 Image metadata (EXIF, which may contain location) is removed at upload. We never sell your data.
 
 ## Who processes it (subprocessors)
-Cloudflare (hosting, images, security — USA/global), Neon (database — AWS Europe Central, Frankfurt), Sightengine (automated image moderation — France/EU), Resend (emails — USA), PostHog (analytics — EU), Sentry (error tracking, no personal data sent — EU region), GitHub (bug report tracking, no email or name sent — USA), Google and Blizzard (only if you sign in with them), and the advertising network once one is chosen (this policy will name it).
+Cloudflare (hosting, images, security — USA/global), Neon (database — AWS Europe Central, Frankfurt), Sightengine (automated image moderation — France/EU), Resend (emails — sent from its EU region, US company), PostHog (analytics — EU), Sentry (error tracking, no personal data sent — EU region), GitHub (bug report tracking, no email or name sent — USA), Google and Blizzard (only if you sign in with them), and the advertising network once one is chosen (this policy will name it).
 When you choose a password, we check it against known breaches with Have I Been Pwned using only the first 5 characters of a hash of your password: your password never leaves our servers.
 Transfers outside the EU rely on the EU–US Data Privacy Framework or the European Commission's standard contractual clauses.
 
