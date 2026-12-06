@@ -135,6 +135,7 @@ En tant que membre vérifié, je veux publier une capture afin de la partager.
 - US-10.7 Given un upload interrompu (fichier jamais complété), When 24 h passent, Then la capture `processing` orpheline et l'objet sont supprimés.
 - US-10.9 Given un TGA ou un PNG de plus de 20 Mo, When je le sélectionne, Then il est converti dans le navigateur en WebP sans perte, sans avertissement ; si le résultat dépasse encore 20 Mo, il est converti en JPEG qualité 95 (4:4:4) avec un avertissement qui indique la perte ; jamais en WebP avec perte.
 - US-10.10 Given une conversion qui échoue faute de mémoire (mobile), When elle s'interrompt, Then le message « Convert this file on a computer » s'affiche et l'onglet reste utilisable.
+- US-10.11 Given le formulaire d'envoi, When je dépose un fichier sur l'encart « Votre fichier » ou que je colle une image du presse-papiers (Ctrl+V, ⌘V) n'importe où sur la page, Then il est pris comme si je l'avais choisi (mêmes contrôles) ; un texte collé reste dans son champ (T-57aa).
 - US-10.8 Given une capture en traitement, When le traitement échoue de manière transitoire, Then il est réessayé 3 fois puis la capture passe en `failed` et l'auteur est invité à recommencer.
 - Tests : U (validation fichier, quotas), I (pipeline avec R2 et Queue simulés, fichiers piégés), E (upload JPEG et TGA réels).
 

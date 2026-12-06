@@ -712,7 +712,8 @@
         "webp": "✓ Plus de 20 Mo, converti en WebP sans perte",
         "jpeg": "✓ Converti en JPEG (qualité 95)"
       },
-      "lossy": "Même sans perte, ce fichier dépasse 20 Mo : il a été converti en JPEG qualité 95, avec une légère perte de détails."
+      "lossy": "Même sans perte, ce fichier dépasse 20 Mo : il a été converti en JPEG qualité 95, avec une légère perte de détails.",
+      "drop": "ou déposez-le ici, ou collez-le (Ctrl+V, ⌘V)"
     },
     "about": "À propos de cette capture",
     "fields": {

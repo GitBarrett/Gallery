@@ -57,6 +57,22 @@ const { zones, read: zoneFields } = useZoneSuggestions(toRef(form, 'zone'))
 
 const choose = (event: Event) => use((event.target as HTMLInputElement).files?.[0])
 
+// US-10.11: a file dropped on the file box, or an image pasted (Ctrl+V) anywhere on the page; a pasted text is left
+// to its field
+const dragging = ref(false)
+function drop(event: DragEvent) {
+  dragging.value = false
+  if (!converting.value) void use(event.dataTransfer?.files[0])
+}
+function paste(event: ClipboardEvent) {
+  const image = Array.from(event.clipboardData?.files ?? []).find((file) => file.type.startsWith('image/'))
+  if (!image || converting.value) return
+  event.preventDefault()
+  void use(image)
+}
+onMounted(() => document.addEventListener('paste', paste))
+onBeforeUnmount(() => document.removeEventListener('paste', paste))
+
 async function use(file: File | undefined) {
   if (!file) return
   if (chosen.value) URL.revokeObjectURL(chosen.value.preview)
@@ -154,7 +170,13 @@ const steps = computed(() => [
       <form class="form" novalidate @submit.prevent="submit">
         <section class="section" aria-labelledby="upload-file">
           <h2 id="upload-file" class="section-title">{{ t('upload.file.title') }}</h2>
-          <div class="file">
+          <div
+            class="file"
+            :class="{ dragging }"
+            @dragover.prevent="dragging = true"
+            @dragleave="dragging = false"
+            @drop.prevent="drop"
+          >
             <img v-if="chosen" :src="chosen.preview" alt="" class="thumbnail" />
             <div class="file-info">
               <label class="file-label">
@@ -168,6 +190,7 @@ const steps = computed(() => [
                   @change="choose"
                 />
               </label>
+              <p class="muted drop-hint">{{ t('upload.file.drop') }}</p>
               <p v-if="converting" class="muted" role="status">{{ t('upload.file.converting') }}</p>
               <template v-if="chosen">
                 <p class="file-name">{{ chosen.file.name }}</p>
@@ -390,6 +413,19 @@ const steps = computed(() => [
   border: var(--border-width) dashed var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+}
+
+/* US-10.11: the box a file is dragged over */
+.file.dragging {
+  border-color: var(--color-accent);
+  background: var(--color-surface-raised);
+}
+
+/* Dropping needs a mouse; pasting works with a keyboard */
+@media (pointer: coarse) {
+  .drop-hint {
+    display: none;
+  }
 }
 
 .thumbnail {
