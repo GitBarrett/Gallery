@@ -134,10 +134,12 @@ function openReply(threadId: string, to: CommentItem) {
   gap: var(--space-3);
 }
 
-/* One level of replies under their root comment: a line from its avatar (32 px), a short indent for 360 px */
-.replies {
+/* One level of replies under their root comment: a line under its avatar (32 px), the replies in line with its text;
+   `.list.replies` wins over `.list`, which empties the margins of every list */
+.list.replies,
+.form.replies {
   margin-left: var(--space-4);
-  padding-left: var(--space-4);
+  padding-left: var(--space-6);
   border-left: var(--border-width) solid var(--color-border-subtle);
 }
 
