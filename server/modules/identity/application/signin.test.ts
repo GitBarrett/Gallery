@@ -108,6 +108,14 @@ describe('signin', () => {
       expect(sent()).toHaveLength(1)
     })
 
+    it('US-03.3 Q119 counts every attempt before the password check: concurrent guesses cannot pass the 20', async () => {
+      const { run, hasher } = await setup()
+      const guesses = Array.from({ length: 30 }, () => run({ ...wrong, turnstileToken: 'human' }))
+      const results = await Promise.all(guesses)
+      expect(hasher.verify).toHaveBeenCalledTimes(20)
+      expect(results.filter((r) => !r.ok && r.error.kind === 'rate_limited')).toHaveLength(10)
+    })
+
     it('blocks an unknown email the same way, without any email', async () => {
       const { run, sent } = await setup()
       await fail(run, 20, { email: 'nobody@example.com' })

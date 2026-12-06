@@ -52,7 +52,7 @@ En tant que visiteur, je veux me connecter avec Google ou Battle.net afin de ne 
 En tant que membre, je veux me connecter et me déconnecter en sécurité.
 - US-03.1 Given des identifiants valides, When je me connecte, Then une session est créée (cookie `HttpOnly`, `Secure`, `SameSite=Lax`, durée 30 jours glissants) et un nouvel identifiant de session est émis.
 - US-03.2 Given des identifiants invalides, When je me connecte, Then le message est identique que l'email existe ou non.
-- US-03.3 Given 5 échecs en 15 min sur un compte ou une IP, When je retente, Then Turnstile est exigé ; après 20 échecs en 1 h, la connexion par mot de passe est bloquée 1 h pour ce compte (email d'alerte au titulaire).
+- US-03.3 Given 5 échecs en 15 min sur un compte ou une IP, When je retente, Then Turnstile est exigé ; après 20 tentatives en 1 h (Q119), la connexion par mot de passe est bloquée 1 h pour ce compte (email d'alerte au titulaire).
 - US-03.4 Given que je me déconnecte, When l'action aboutit, Then la session est révoquée côté serveur, le cookie supprimé et les caches utilisateur du service worker vidés.
 - US-03.5 Given un compte banni ou supprimé, When une requête arrive avec une session existante, Then elle est refusée (401) et la session révoquée.
 - US-03.6 Given le paramètre `redirect` après connexion, When il pointe hors du site, Then il est ignoré (redirection vers `/`).

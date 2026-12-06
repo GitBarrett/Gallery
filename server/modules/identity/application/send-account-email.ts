@@ -82,7 +82,7 @@ const TEMPLATES: Record<Locale, Record<AccountEmail['template'], Texts>> = {
     signin_locked: {
       subject: 'Sign-in to your account is paused',
       text: (name, link) =>
-        `Hello ${name},\n\nThere were 20 failed sign-in attempts on your Legendary Shots account within an hour, ` +
+        `Hello ${name},\n\nThere were 20 sign-in attempts on your Legendary Shots account within an hour, the last one failed, ` +
         `so signing in with your password is paused for up to an hour.\n\nIf it was you, wait a little and try ` +
         `again. If it was not, your password is still safe; you can change it from the sign-in page:\n${link}`,
     },
@@ -172,7 +172,7 @@ ${link}`,
     signin_locked: {
       subject: 'La connexion à votre compte est suspendue',
       text: (name, link) =>
-        `Bonjour ${name},\n\n20 tentatives de connexion ont échoué sur votre compte Legendary Shots en une heure : ` +
+        `Bonjour ${name},\n\n20 tentatives de connexion, la dernière en échec, ont eu lieu sur votre compte Legendary Shots en une heure : ` +
         `la connexion par mot de passe est suspendue pendant une heure au plus.\n\nSi c'était vous, patientez un ` +
         `peu avant de réessayer. Sinon, votre mot de passe reste protégé ; vous pouvez le changer depuis la page ` +
         `de connexion :\n${link}`,

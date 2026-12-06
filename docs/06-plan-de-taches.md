@@ -656,6 +656,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57ad Tentatives de connexion simultanées** — Q119 (US-03.3). Le blocage par compte compte chaque
+  tentative, réussie ou non, avant la vérification du mot de passe (compteur exact atomique) : des essais simultanés ne
+  dépassent plus 20 par heure. Turnstile après 5 échecs inchangé. Tests : U.
+
 - [x] **T-57ac Corrections de l'audit** — demande d'Adrien du 06/12/2026. Cache en bordure des images et avatars
   indexé sur le chemin seul (une query ne le contourne plus), code du cache partagé (`platform/edge-cache.ts`),
   `requiredSecret` unique (`platform/config.ts`), lecteur des réglages de modération gardé entre les lots (son cache de
