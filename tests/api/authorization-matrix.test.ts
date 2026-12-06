@@ -231,9 +231,9 @@ describe('authorization matrix', () => {
     'POST /api/me/avatar-upload-url',
     'POST /api/me/avatar/complete',
   ]
+  // Valid bodies, as for the suspended member: the validation answers 400 before the use case's policy
   it.each(verifiedRoutes)('US-08.1 %s as an unverified member: 403 email_unverified', async (route) => {
-    expect((await (await call(route, 'unverified')).json()).error.details).toMatchObject({
-      reason: 'email_unverified',
-    })
+    const response = await call(route, 'unverified', { id: crypto.randomUUID(), body: SUSPENDED_BODIES[route] })
+    expect((await response.json()).error.details).toMatchObject({ reason: 'email_unverified' })
   })
 })
