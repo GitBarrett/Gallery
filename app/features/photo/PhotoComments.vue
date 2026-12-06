@@ -23,10 +23,12 @@ const token = ref('')
 const replyingTo = ref<string>()
 const reply = ref('')
 
-const check = ref<InstanceType<typeof TurnstileCheck>>()
+const topCheck = ref<InstanceType<typeof TurnstileCheck>>()
+const replyChecks = ref<Array<InstanceType<typeof TurnstileCheck>>>([])
+const replyInputs = ref<HTMLTextAreaElement[]>([])
 async function submit() {
   if (await comments.post(draft.value, token.value || undefined)) draft.value = ''
-  check.value?.reset() // a token is single use
+  topCheck.value?.reset() // a token is single use
 }
 
 async function submitReply() {
@@ -34,7 +36,7 @@ async function submitReply() {
     reply.value = ''
     replyingTo.value = undefined
   }
-  check.value?.reset()
+  replyChecks.value[0]?.reset()
 }
 
 // The check the server asked for is solved: the comment or the reply leaves on its own
@@ -48,6 +50,7 @@ watch(token, (solved) => {
 function openReply(threadId: string, to: CommentItem) {
   replyingTo.value = threadId
   reply.value = to.id !== threadId && to.author ? `@${to.author.username} ` : ''
+  void nextTick(() => replyInputs.value[0]?.focus())
 }
 </script>
 
@@ -67,7 +70,7 @@ function openReply(threadId: string, to: CommentItem) {
         class="input"
         :placeholder="t('comments.placeholder')"
       ></textarea>
-      <TurnstileCheck v-if="turnstile && !replyingTo" ref="check" v-model="token" action="comment" />
+      <TurnstileCheck v-if="turnstile && !replyingTo" ref="topCheck" v-model="token" action="comment" />
       <div class="row">
         <span class="hint">{{ t('comments.hint') }}</span>
         <UiButton type="submit" :disabled="busy || !draft.trim()">{{ t('comments.post') }}</UiButton>
@@ -105,8 +108,15 @@ function openReply(threadId: string, to: CommentItem) {
         </ul>
         <form v-if="replyingTo === thread.id" class="form replies" @submit.prevent="submitReply">
           <label :for="`${id}-reply`" class="visually-hidden">{{ t('comments.replyLabel') }}</label>
-          <textarea :id="`${id}-reply`" v-model="reply" rows="2" maxlength="1000" class="input" autofocus></textarea>
-          <TurnstileCheck v-if="turnstile" ref="check" v-model="token" action="comment" />
+          <textarea
+            :id="`${id}-reply`"
+            ref="replyInputs"
+            v-model="reply"
+            rows="2"
+            maxlength="1000"
+            class="input"
+          ></textarea>
+          <TurnstileCheck v-if="turnstile" ref="replyChecks" v-model="token" action="comment" />
           <div class="row">
             <UiButton variant="ghost" @click="replyingTo = undefined">{{ t('comments.cancel') }}</UiButton>
             <UiButton type="submit" :disabled="busy || !reply.trim()">{{ t('comments.reply') }}</UiButton>

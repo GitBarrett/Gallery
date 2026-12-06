@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createDb } from '../../server/db/client'
 import { betaInvites, users } from '../../server/db/schema'
 import { TURNSTILE_DUMMY_TOKEN } from '../../server/modules/identity'
+import { totpAt } from '../../server/modules/identity/domain/totp'
 import { ROUTES } from '../authorization-matrix'
 
 // Authorization matrix generated from the route inventory (08-securite.md § 4 and annexe B, T-18a): each route as a
@@ -22,7 +23,7 @@ const account = (name: string) => ({
   username: `matrix_${name}_${run}`,
   password: `a long passphrase ${run}`,
 })
-const cookies = { member: '', staff: '', suspended: '' }
+const cookies = { member: '', unverified: '', staff: '', staffMfa: '', suspended: '' }
 
 // A valid body where the validation would answer 400 before the use case declares its policy
 const BODIES: Record<string, unknown> = {
@@ -121,8 +122,10 @@ beforeAll(async () => {
       },
       body: JSON.stringify(body),
     })
-  for (const as of ['member', 'staff', 'suspended'] as const) {
-    const { email, password, username } = account(as === 'suspended' ? 'susp' : as) // usernames: 24 at most
+  for (const as of ['member', 'unverified', 'staff', 'staffMfa', 'suspended'] as const) {
+    const { email, password, username } = account(
+      as === 'suspended' ? 'susp' : as === 'unverified' ? 'unver' : as === 'staffMfa' ? 'smfa' : as,
+    ) // usernames: 24 at most
     const token = crypto.randomUUID()
     const tokenHash = createHash('sha256').update(token).digest('hex')
     await db
@@ -136,12 +139,27 @@ beforeAll(async () => {
       turnstileToken: TURNSTILE_DUMMY_TOKEN,
       inviteToken: token,
     })
-    // Verified: posting a capture needs it (US-08.1), the unverified column is checked by tests/api/photos.test.ts
-    await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.email, email))
-    if (as === 'staff') await db.update(users).set({ role: 'moderator' }).where(eq(users.email, email))
+    if (as !== 'unverified') await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.email, email))
+    if (as === 'staff' || as === 'staffMfa')
+      await db.update(users).set({ role: 'moderator' }).where(eq(users.email, email))
     const signedIn = await post('/api/auth/signin', { email, password })
     cookies[as] = (signedIn.headers.get('set-cookie') ?? '').split(';')[0]!
     expect(cookies[as]).toMatch(/=/)
+    if (as === 'staffMfa') {
+      const setup = (await (
+        await fetch('/api/auth/mfa/setup', {
+          method: 'POST',
+          headers: { 'sec-fetch-site': 'same-origin', 'content-type': 'application/json', cookie: cookies[as] },
+          body: '{}',
+        })
+      ).json()) as { secret: string }
+      const verified = await fetch('/api/auth/mfa/verify', {
+        method: 'POST',
+        headers: { 'sec-fetch-site': 'same-origin', 'content-type': 'application/json', cookie: cookies[as] },
+        body: JSON.stringify({ code: await totpAt(setup.secret, Math.floor(Date.now() / 30_000) - 1) }),
+      })
+      cookies[as] = (verified.headers.get('set-cookie') ?? '').split(';')[0]!
+    }
     // Suspended once signed in: the session reads the status at each request (US-53.2)
     if (as === 'suspended')
       await db
@@ -198,5 +216,24 @@ describe('authorization matrix', () => {
   it.each(adminRoutes)('US-55.2 %s as a moderator before the TOTP: 403', async (route, { access }) => {
     const reason = access === 'admin' ? 'role' : 'mfa_required'
     expect((await (await call(route, 'staff')).json()).error.details).toMatchObject({ reason })
+  })
+
+  const adminOnlyRoutes = routes.filter(([, { access }]) => access === 'admin')
+  it.each(adminOnlyRoutes)('US-55 %s as a moderator after the TOTP: 403 role', async (route) => {
+    expect((await (await call(route, 'staffMfa')).json()).error.details).toMatchObject({ reason: 'role' })
+  })
+
+  const verifiedRoutes = [
+    'POST /api/reports',
+    'POST /api/photos/upload-url',
+    'POST /api/photos/[id]/complete',
+    'POST /api/photos/[id]/comments',
+    'POST /api/me/avatar-upload-url',
+    'POST /api/me/avatar/complete',
+  ]
+  it.each(verifiedRoutes)('US-08.1 %s as an unverified member: 403 email_unverified', async (route) => {
+    expect((await (await call(route, 'unverified')).json()).error.details).toMatchObject({
+      reason: 'email_unverified',
+    })
   })
 })

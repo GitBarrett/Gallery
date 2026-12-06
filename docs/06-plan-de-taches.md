@@ -656,6 +656,12 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57ae Finitions d'Adrien** — modifications du 06/12/2026 reprises de son stash. Upload : erreur de version
+  annoncée (`aria-describedby`), aperçu libéré au démontage ; ZoneField : erreur reliée au champ ; réponse aux
+  commentaires : focus sur le champ, Turnstile de la réponse distinct ; recherche : branche morte retirée. Matrice
+  d'autorisation : modérateur avec TOTP sur les routes admin (403 role), membre non vérifié (403 email_unverified).
+  Sauvegarde : secret manquant détecté. `POST /share-target` dans la matrice de 08. Tests : C, I.
+
 - [x] **T-57ad Tentatives de connexion simultanées** — Q119 (US-03.3). Le blocage par compte compte chaque
   tentative, réussie ou non, avant la vérification du mot de passe (compteur exact atomique) : des essais simultanés ne
   dépassent plus 20 par heure. Turnstile après 5 échecs inchangé. Tests : U.
