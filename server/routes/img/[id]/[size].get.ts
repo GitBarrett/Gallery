@@ -1,13 +1,6 @@
 import { z } from 'zod'
 import { getContext } from '../../../platform/auth-context'
-
-type EdgeCache = {
-  match(url: string): Promise<Response | undefined>
-  put(url: string, response: Response): Promise<void>
-}
-// API Cache of the Worker (03 § Pipeline image 6), keyed by the exact URL; absent in Node and inactive on workers.dev
-const edgeCache = () => (globalThis as { caches?: { default?: EdgeCache } }).caches?.default
-const notFound = () => new Response(null, { status: 404, headers: { 'cache-control': 'no-store' } })
+import { edgeCache, edgeCacheKey, imageNotFound as notFound } from '../../../platform/edge-cache'
 
 // Images of a capture (US-14.4, US-68.3): /img/{id}/{400|800|1200|2400} in WebP, /img/{id}/og.jpg. The session is
 // read only for `?preview=1`: a public image never touches the database's sessions.
@@ -15,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const id = z.uuid().safeParse(getRouterParam(event, 'id'))
   if (!id.success) return notFound()
   const preview = getQuery(event).preview === '1'
-  const url = getRequestURL(event).href
+  const url = edgeCacheKey(getRequestURL(event))
   const cache = preview ? undefined : edgeCache()
   const hit = await cache?.match(url)
   if (hit) return hit

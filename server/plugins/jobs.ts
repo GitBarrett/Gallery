@@ -62,14 +62,19 @@ import {
   type FeedbackGitHubClient,
 } from '../modules/feedback'
 import { drizzleSettingsRepository, settingsReader, waitlistOpenedAt } from '../modules/settings'
-import { EMAIL_FROM, FAKE_IP_HASH_KEY, loadConfig } from '../platform/config'
+import { EMAIL_FROM, FAKE_IP_HASH_KEY, loadConfig, requiredSecret as required } from '../platform/config'
 import { uuidV7Generator } from '../platform/ids'
 import { createLogger, type Logger } from '../platform/logger'
 
-const required = (value: string | undefined, name: string) => {
-  if (!value) throw new Error(`${name} is not configured`)
-  return value
-}
+// Thresholds read at each capture (60 s cache): an admin change applies without redeploy (US-50.5). Missing
+// Sightengine keys only send the captures to review (US-50.4, Q42).
+// Kept per isolate, so the cache lasts across batches; safe: the repository opens and closes its connection per read
+let settings: ReturnType<typeof settingsReader> | undefined
+const cachedSettings = (env: Bindings) =>
+  (settings ??= settingsReader({
+    repository: drizzleSettingsRepository(env.HYPERDRIVE?.connectionString),
+    clock: systemClock,
+  }))
 
 // Consumers per queue (name without preview suffix): each module adds its own with its task.
 function consumers(db: Db, logger: Logger, env: Bindings): Record<string, MessageHandler> {
@@ -143,10 +148,10 @@ function consumers(db: Db, logger: Logger, env: Bindings): Record<string, Messag
         : undefined,
     }),
   }
+  const purger = cloudflareCachePurger({ token: config.cfApiTokenPurge, zoneId: config.cfZoneId, fetch: fetcher })
   // Without R2 (local runs), purges wait in the queue. Key checked at purge time, as the mailer's.
   if (env.R2) {
     const storage = r2ObjectStorage({ bucket: env.R2, prefix: config.r2Prefix, now: systemClock.now })
-    const purger = cloudflareCachePurger({ token: config.cfApiTokenPurge, zoneId: config.cfZoneId, fetch: fetcher })
     const hashKey = () =>
       config.ipHashKey ?? (config.fakeProviders ? FAKE_IP_HASH_KEY : required(undefined, 'IP_HASH_KEY_CURRENT'))
     handlers['account-purge'] = accountPurgeConsumer({
@@ -183,7 +188,7 @@ function consumers(db: Db, logger: Logger, env: Bindings): Record<string, Messag
         storage,
         images,
         moderate,
-        purger: cloudflareCachePurger({ token: config.cfApiTokenPurge, zoneId: config.cfZoneId, fetch: fetcher }),
+        purger,
         siteUrl: config.siteUrl,
       },
     })
@@ -191,11 +196,8 @@ function consumers(db: Db, logger: Logger, env: Bindings): Record<string, Messag
   return handlers
 }
 
-// Thresholds read at each capture (60 s cache): an admin change applies without redeploy (US-50.5). Missing
-// Sightengine keys only send the captures to review (US-50.4, Q42).
 function autoModeration(db: Db, logger: Logger, config: ReturnType<typeof loadConfig>, env: Bindings) {
-  const repository = drizzleSettingsRepository(env.HYPERDRIVE?.connectionString)
-  const settings = settingsReader({ repository, clock: systemClock })
+  const settings = cachedSettings(env)
   const provider: ModerationProvider = config.fakeProviders
     ? fakeModerationProvider()
     : {

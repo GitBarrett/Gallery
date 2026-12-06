@@ -656,6 +656,11 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57ac Corrections de l'audit** — demande d'Adrien du 06/12/2026. Cache en bordure des images et avatars
+  indexé sur le chemin seul (une query ne le contourne plus), code du cache partagé (`platform/edge-cache.ts`),
+  `requiredSecret` unique (`platform/config.ts`), lecteur des réglages de modération gardé entre les lots (son cache de
+  60 s sert enfin). Tentatives de connexion simultanées : Q119. Tests : U.
+
 - [x] **T-57ab Zones de WoW Forever** — demande d'Adrien du 06/12/2026 (US-57.2, Q9). The Riverglades (Royaumes de
   l'Est), Shen'dralas et Mount Hyjal (Kalimdor) dans les listes du champ Zone ; Zephras Isle, île volante, sans
   continent (« Autre zone »). `docs/seed/zones.csv` et migration 0038 ; noms FR à relire (Q9). Tests : I.

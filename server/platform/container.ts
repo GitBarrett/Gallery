@@ -164,7 +164,7 @@ import {
   submitBugReport,
 } from '../modules/feedback'
 import { systemClock, type Clock } from './clock'
-import { EMAIL_FROM, FAKE_IP_HASH_KEY, type Config } from './config'
+import { EMAIL_FROM, FAKE_IP_HASH_KEY, requiredSecret as required, type Config } from './config'
 import { uuidV7Generator, type IdGenerator } from './ids'
 import { createLogger, type Logger } from './logger'
 
@@ -309,11 +309,6 @@ const FAKE_S3 = {
 }
 // Node test server and local runs without the R2 binding (fake providers only)
 const localBucket = memoryBucket()
-
-const required = (value: string | undefined, name: string) => {
-  if (!value) throw new Error(`${name} is not configured`)
-  return value
-}
 
 export function createContainer({
   config,

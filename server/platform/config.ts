@@ -91,6 +91,12 @@ export interface Config {
   githubFeedbackRepo?: string
 }
 
+/** Reads a required secret at use time so missing optional env vars only fail their own feature (Q42). */
+export function requiredSecret(value: string | undefined, name: string): string {
+  if (!value) throw new Error(`${name} is not configured`)
+  return value
+}
+
 /** Validates the environment; a missing or invalid variable fails the startup, without printing its value. */
 export function loadConfig(env: Record<string, string | undefined>): Config {
   const parsed = schema.safeParse(env)
