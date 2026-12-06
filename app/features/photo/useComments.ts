@@ -9,10 +9,10 @@ import { api, ApiError, errorMessageKey } from '~/services/api'
  */
 export async function useComments(photoId: string, initialCount: number) {
   const fetch = useRequestFetch() // during SSR, forwards the visitor's cookies (Cloudflare Access on previews)
+  const track = useAnalytics() // before the await: the Nuxt context is lost after it
   const { data } = await useAsyncData(`comments:${photoId}`, () =>
     api.comments(photoId, undefined, fetch).catch(() => ({ items: [], nextCursor: null })),
   )
-  const track = useAnalytics()
   const items = ref<CommentThread[]>([...(data.value?.items ?? [])])
   // Changes a comment, root or reply, wherever it is
   const patch = (id: string, change: (c: CommentItem) => CommentItem) => {
