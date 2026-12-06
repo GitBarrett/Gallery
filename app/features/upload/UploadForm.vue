@@ -71,7 +71,10 @@ function paste(event: ClipboardEvent) {
   void use(image)
 }
 onMounted(() => document.addEventListener('paste', paste))
-onBeforeUnmount(() => document.removeEventListener('paste', paste))
+onBeforeUnmount(() => {
+  document.removeEventListener('paste', paste)
+  if (chosen.value) URL.revokeObjectURL(chosen.value.preview)
+})
 
 async function use(file: File | undefined) {
   if (!file) return
@@ -226,10 +229,14 @@ const steps = computed(() => [
               required
               class="select"
               :aria-invalid="errors.gameVersion ? 'true' : undefined"
+              :aria-describedby="errors.gameVersion ? 'upload-version-error' : undefined"
             >
               <option value="" disabled>{{ t('upload.fields.versionPick') }}</option>
               <option v-for="v in versions" :key="v.slug" :value="v.slug">{{ nameOf(v) }}</option>
             </select>
+            <p v-if="errors.gameVersion" id="upload-version-error" class="error" role="alert">
+              {{ errors.gameVersion }}
+            </p>
           </div>
           <div class="grid">
             <ZoneField

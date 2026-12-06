@@ -78,6 +78,7 @@ function pickContinent(value: Choice) {
           class="select"
           :disabled="!continent"
           :aria-invalid="error ? 'true' : undefined"
+          :aria-describedby="error ? `${id}-zone-error` : undefined"
         >
           <option value="">{{ t('upload.fields.zonePick') }}</option>
           <option v-for="z in ofContinent" :key="z.slug" :value="z.slug">{{ nameOf(z) }}</option>
@@ -94,7 +95,7 @@ function pickContinent(value: Choice) {
         :error="error"
       />
     </div>
-    <p v-if="error && continent !== 'other'" class="error" role="alert">{{ error }}</p>
+    <p v-if="error && continent !== 'other'" :id="`${id}-zone-error`" class="error" role="alert">{{ error }}</p>
     <datalist :id="`${id}-zones`">
       <option v-for="z in suggestions" :key="z.slug" :value="nameOf(z)"></option>
     </datalist>

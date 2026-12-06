@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "typecheck": "nuxt typecheck",
     "test": "vitest run --project unit --project component",
+    "pretest:coverage": "node scripts/preflight.mjs",
     "test:coverage": "vitest run --coverage",
     "pretest:int": "node scripts/preflight.mjs",
     "test:int": "vitest run --project integration",

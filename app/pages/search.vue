@@ -33,8 +33,7 @@ usePageHead({
   <div class="search">
     <h1 class="title">{{ query ? t('search.resultsFor', { query }) : t('search.title') }}</h1>
     <SearchBox :query="search.q" @search="change({ ...search, q: $event })" />
-    <p v-if="results.failed.value" class="error" role="alert">{{ t('errors.INTERNAL') }}</p>
-    <template v-else-if="results.page.value">
+    <template v-if="results.page.value">
       <GalleryFilters v-slot="{ thresholds }">
         <SearchFilterFields :search="search" :versions="versions" :thresholds="thresholds" @change="change" />
       </GalleryFilters>
