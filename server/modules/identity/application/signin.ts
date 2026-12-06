@@ -21,7 +21,8 @@ export interface SigninCommand {
   oauthLink?: PendingOAuth
 }
 
-// Failures counted per email (existing or not: no enumeration) and per IP (08-securite.md § 3 and § 8).
+// Failures counted per email (existing or not: no enumeration) and per IP (08-securite.md § 3 and § 8); the block
+// counts every attempt before the password check (Q119), so concurrent guesses cannot pass it.
 // shortcut: fixed windows, so "blocked 1 h" lasts until the end of the current hour; sliding windows if it matters
 export const SIGNIN_FAILURES: RateLimitRule = { name: 'signin-failures', limit: 5, windowSeconds: 900 }
 export const SIGNIN_FAILURES_IP: RateLimitRule = { name: 'signin-failures-ip', limit: 5, windowSeconds: 900 }
@@ -41,9 +42,9 @@ type Deps = {
   ids: IdGenerator
 }
 
-/** Lockout before checking the password: blocked account, then Turnstile after 5 failures (US-03.3). */
+/** Lockout before checking the password: the attempt counted, blocked account, then Turnstile after 5 failures (US-03.3). */
 async function lockout(deps: Deps, cmd: SigninCommand, account: string): Promise<IdentityError | undefined> {
-  const blocked = await deps.limiter.peek(SIGNIN_BLOCK, account)
+  const blocked = await deps.limiter.consume(SIGNIN_BLOCK, account)
   if (!blocked.allowed) return { kind: 'rate_limited', retryAfterSeconds: blocked.retryAfterSeconds }
   const byAccount = await deps.limiter.peek(SIGNIN_FAILURES, account)
   const byIp = await deps.limiter.peek(SIGNIN_FAILURES_IP, cmd.ip ?? 'unknown')
@@ -57,7 +58,6 @@ async function lockout(deps: Deps, cmd: SigninCommand, account: string): Promise
 async function countFailure(deps: Deps, cmd: SigninCommand, account: string, userId: string | undefined) {
   await deps.limiter.consume(SIGNIN_FAILURES, account)
   await deps.limiter.consume(SIGNIN_FAILURES_IP, cmd.ip ?? 'unknown')
-  await deps.limiter.consume(SIGNIN_BLOCK, account)
   if (userId && !(await deps.limiter.peek(SIGNIN_BLOCK, account)).allowed)
     await deps.uow.run(async (_repo, publish) =>
       publish({ topic: 'emails', payload: { template: 'signin_locked', userId } }),

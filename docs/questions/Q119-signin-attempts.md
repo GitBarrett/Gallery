@@ -1,6 +1,6 @@
 # Q119 — Tentatives de connexion simultanées (T-57ac)
 
-- **Statut** : À valider — Adrien
+- **Statut** : Tranchée par Adrien le 06/12/2026 : option 1.
 - **Contexte** : audit du 06/12/2026. La connexion lit les compteurs d'échecs, vérifie le mot de passe (Argon2id,
   lent), puis compte l'échec (`signin.ts`). Des requêtes envoyées en même temps lisent toutes « 0 échec » avant qu'une
   seule soit comptée : les limites de US-03.3 (Turnstile après 5 échecs en 15 min, blocage après 20 en 1 h par compte)
@@ -13,4 +13,4 @@
      code, même effet.
   3. Ne rien changer : le TOTP protège déjà le staff ; seul un compte membre est exposé.
 - **Option proposée** : 1 (la plus simple ; les 5 échecs avant Turnstile restent comptés comme aujourd'hui).
-- **Appliqué** : rien tant que la question n'est pas tranchée.
+- **Appliqué** : T-57ad (`signin.ts` : `consume` du blocage avant la vérification ; l'email d'alerte part toujours une fois).
