@@ -144,11 +144,13 @@ const since = computed(() =>
   color: var(--color-danger);
 }
 
+/* Over the banner it overlaps, positioned like it (T-57z) */
 .identity {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4) var(--space-6);
   align-items: flex-end;
+  position: relative;
   margin-top: calc(-1 * var(--space-8) - var(--space-6));
   padding: 0 var(--space-4);
 }
