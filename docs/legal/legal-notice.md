@@ -1,10 +1,10 @@
 # Legal notice
 
-_Last updated: 22/11/2026_
+_Last updated: 06/12/2026_
 
 ## Publisher
 Legendary Shots is published by:
-- Bootleygues
+- Bootleygues (an individual, non-professional publisher)
 - Publisher details held by the host, Cloudflare, Inc.
 - Contact: aleygues@yahoo.fr
 

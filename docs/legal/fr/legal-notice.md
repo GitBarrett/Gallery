@@ -1,10 +1,10 @@
 # Mentions légales
 
-_Dernière mise à jour : 22/11/2026_
+_Dernière mise à jour : 06/12/2026_
 
 ## Éditeur
 Legendary Shots est édité par :
-- Bootleygues
+- Bootleygues (particulier, éditeur non professionnel)
 - Coordonnées de l'éditeur détenues par l'hébergeur, Cloudflare, Inc.
 - Contact : aleygues@yahoo.fr
 
