@@ -49,6 +49,22 @@ async function remove() {
   }
 }
 
+// T-57z: a published capture becomes the cover of the profile; the one chosen here is marked
+const cover = ref<string>()
+const covering = ref(false)
+async function setCover(c: Capture) {
+  covering.value = true
+  error.value = undefined
+  try {
+    await api.updateMe({ coverPhotoId: c.id })
+    cover.value = c.id
+  } catch (thrown) {
+    error.value = t(errorMessageKey(thrown))
+  } finally {
+    covering.value = false
+  }
+}
+
 const WITH_IMAGES = ['published', 'pending_review', 'hidden']
 // US-75.3: the zone joins the text when captures get one (T-26a)
 const alt = (c: Capture) => t('captures.alt', { title: c.title ?? t('captures.untitled'), author: props.username })
@@ -89,6 +105,18 @@ const alt = (c: Capture) => t('captures.alt', { title: c.title ?? t('captures.un
             >
               {{ t('captures.delete.action') }}
             </UiButton>
+            <template v-if="c.status === 'published'">
+              <p v-if="cover === c.id" class="cover-set" role="status">{{ t('captures.cover.done') }}</p>
+              <UiButton
+                v-else
+                variant="ghost"
+                :disabled="covering"
+                :aria-label="t('captures.cover.label', { title: c.title ?? t('captures.untitled') })"
+                @click="setCover(c)"
+              >
+                {{ t('captures.cover.action') }}
+              </UiButton>
+            </template>
           </div>
         </div>
       </li>
@@ -217,6 +245,17 @@ const alt = (c: Capture) => t('captures.alt', { title: c.title ?? t('captures.un
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  align-items: center;
+}
+
+/* T-57z: the cover chosen, in place of its button (44 px, US-67.5) */
+.cover-set {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-md);
+  margin: 0;
+  color: var(--color-success);
+  font-size: var(--text-sm);
 }
 
 .confirm,

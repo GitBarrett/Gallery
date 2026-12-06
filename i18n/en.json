@@ -344,7 +344,7 @@
     "discordCopied": "Discord username copied",
     "cover": {
       "remove": "Remove the cover",
-      "hint": "Add a cover: open one of your published captures in My captures."
+      "hint": "Add a cover: « Set as cover » on one of your captures, in My captures."
     }
   },
   "notifications": {
@@ -665,9 +665,7 @@
       "label": "Edit « {title} »",
       "save": "Save the changes",
       "saved": "Changes saved.",
-      "back": "Back to my captures",
-      "cover": "Use as my profile cover",
-      "coverSet": "Your profile now shows this capture as its cover."
+      "back": "Back to my captures"
     },
     "delete": {
       "action": "Delete",
@@ -677,6 +675,11 @@
       "yes": "Delete it",
       "cancel": "Cancel",
       "done": "The capture was deleted."
+    },
+    "cover": {
+      "action": "Set as cover",
+      "label": "Set as cover: « {title} »",
+      "done": "Profile cover ✓"
     }
   },
   "upload": {

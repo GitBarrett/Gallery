@@ -51,21 +51,6 @@ onMounted(async () => {
   }
 })
 
-const covering = ref(false)
-const covered = ref(false)
-async function useAsCover() {
-  covering.value = true
-  error.value = undefined
-  try {
-    await api.updateMe({ coverPhotoId: props.photoId })
-    covered.value = true
-  } catch (thrown) {
-    error.value = t(errorMessageKey(thrown))
-  } finally {
-    covering.value = false
-  }
-}
-
 // Images exist for these statuses only (T-25b); the others have nothing to point at
 const image = computed(() => {
   const status = capture.value?.status
@@ -145,28 +130,11 @@ async function save() {
         }}</UiButton>
       </div>
     </form>
-    <!-- T-57z: a published capture becomes the banner of the profile -->
-    <div v-if="capture?.status === 'published'" class="cover">
-      <UiButton variant="secondary" :disabled="covering" @click="useAsCover">{{ t('captures.edit.cover') }}</UiButton>
-      <p v-if="covered" role="status">{{ t('captures.edit.coverSet') }}</p>
-    </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </section>
 </template>
 
 <style scoped>
-.cover {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.cover p {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
 .edit,
 .form {
   display: flex;
