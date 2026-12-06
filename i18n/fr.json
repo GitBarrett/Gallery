@@ -344,7 +344,7 @@
     "discordCopied": "Pseudo Discord copié",
     "cover": {
       "remove": "Retirer la couverture",
-      "hint": "Ajoutez une couverture : ouvrez une de vos captures publiées dans Mes captures."
+      "hint": "Ajoutez une couverture : « Mettre en couverture » sur une de vos captures, dans Mes captures."
     }
   },
   "notifications": {
@@ -665,9 +665,7 @@
       "label": "Modifier « {title} »",
       "save": "Enregistrer les modifications",
       "saved": "Modifications enregistrées.",
-      "back": "Retour à mes captures",
-      "cover": "Utiliser comme couverture de mon profil",
-      "coverSet": "Votre profil affiche maintenant cette capture en couverture."
+      "back": "Retour à mes captures"
     },
     "delete": {
       "action": "Supprimer",
@@ -677,6 +675,11 @@
       "yes": "La supprimer",
       "cancel": "Annuler",
       "done": "La capture a été supprimée."
+    },
+    "cover": {
+      "action": "Mettre en couverture",
+      "label": "Mettre en couverture : « {title} »",
+      "done": "Couverture du profil ✓"
     }
   },
   "upload": {

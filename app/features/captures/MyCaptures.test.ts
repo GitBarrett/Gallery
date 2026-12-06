@@ -1,6 +1,6 @@
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
-import { getQuery } from 'h3'
+import { getQuery, readBody } from 'h3'
 import { axeViolations } from '../../../tests/axe'
 import MyCaptures from './MyCaptures.vue'
 
@@ -87,5 +87,25 @@ describe('MyCaptures', () => {
     await vi.waitFor(() => expect(wrapper.findAll('li')).toHaveLength(5))
     expect(deleted).toEqual([id(1)])
     expect(wrapper.get('[role="status"]').text()).toBe('The capture was deleted.')
+  })
+
+  it('US-05.5 offers « Set as cover » on each published capture, and marks the one chosen', async () => {
+    const covers: unknown[] = []
+    registerEndpoint('/api/me', {
+      method: 'PATCH',
+      handler: async (event) => {
+        covers.push((await readBody(event)).coverPhotoId)
+        return {}
+      },
+    })
+    const wrapper = await mountSuspended(MyCaptures, { props: { username: 'Lunelame' } })
+    await vi.waitFor(() => expect(wrapper.findAll('li').length).toBeGreaterThan(0))
+    const buttons = () => wrapper.findAll('button').filter((b) => b.text() === 'Set as cover')
+    expect(buttons().map((b) => b.attributes('aria-label'))).toEqual(['Set as cover: « Capture 1 »']) // published only
+    await buttons()[0]!.trigger('click')
+    await vi.waitFor(() => expect(wrapper.get('.cover-set').text()).toBe('Profile cover ✓'))
+    expect(covers).toEqual([id(1)])
+    expect(buttons()).toHaveLength(0)
+    expect(await axeViolations(wrapper.element)).toEqual([])
   })
 })
