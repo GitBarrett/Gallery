@@ -90,6 +90,7 @@ export function put(url: string, file: File, progress: (share: number) => void):
  */
 export function useUpload() {
   const progress = ref(0)
+  const track = useAnalytics()
   const inProgress = useUploadInProgress()
 
   async function send(chosen: ChosenFile, details: CompleteUploadBody): Promise<string> {
@@ -111,6 +112,7 @@ export function useUpload() {
         if (attempt === 1) throw new Error('upload failed')
       }
       await api.completeUpload(photoId, details)
+      track('photo_uploaded')
       progress.value = 1
       return photoId
     } finally {

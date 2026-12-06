@@ -12,6 +12,7 @@ export async function useComments(photoId: string, initialCount: number) {
   const { data } = await useAsyncData(`comments:${photoId}`, () =>
     api.comments(photoId, undefined, fetch).catch(() => ({ items: [], nextCursor: null })),
   )
+  const track = useAnalytics()
   const items = ref<CommentThread[]>([...(data.value?.items ?? [])])
   // Changes a comment, root or reply, wherever it is
   const patch = (id: string, change: (c: CommentItem) => CommentItem) => {
@@ -62,6 +63,7 @@ export async function useComments(photoId: string, initialCount: number) {
         : [{ ...comment, replies: [] }, ...items.value]
       count.value++
       turnstile.value = false
+      track('comment_posted', { reply: Boolean(parentId) })
       return comment
     })
 

@@ -30,8 +30,9 @@ export function useConsent() {
   return { consent, pending: computed(() => needsChoice(consent.value, Date.now())), panelOpen, choose }
 }
 
-/** Events of 03-architecture.md § Analytics, each sent by its own feature. */
+/** Events of 03-architecture.md § Analytics, each sent by its own feature; `$pageview` by the analytics plugin. */
 export type AnalyticsEvent =
+  | '$pageview'
   | 'signup'
   | 'login'
   | 'photo_uploaded'

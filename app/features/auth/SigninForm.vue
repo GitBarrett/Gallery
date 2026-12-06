@@ -10,6 +10,7 @@ import TurnstileCheck from './TurnstileCheck.vue'
 const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
+const track = useAnalytics()
 const email = ref('')
 const password = ref('')
 const needsTurnstile = ref(false)
@@ -38,6 +39,7 @@ async function submit() {
       password: password.value,
       ...(turnstileToken.value ? { turnstileToken: turnstileToken.value } : {}),
     })
+    track('login', { method: 'password' })
     await refreshNuxtData('me')
     const target = safeRedirect(route.query.redirect)
     await navigateTo(target === '/' ? localePath('/') : target)

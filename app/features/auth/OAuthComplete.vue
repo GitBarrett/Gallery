@@ -9,6 +9,7 @@ import WaitlistForm from './WaitlistForm.vue'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+const track = useAnalytics()
 // Client only: the sealed cookie of the flow is read by the API
 const { data: pending, status } = await useAsyncData('oauth-pending', () => api.oauthPending(), { server: false })
 const username = ref('')
@@ -31,6 +32,7 @@ async function submit() {
       announcements: announcements.value,
       locale: locale.value === 'fr' ? 'fr' : 'en',
     })
+    track('signup', { method: 'oauth' })
     await refreshNuxtData('me')
     await navigateTo(localePath('/'))
   } catch (thrown) {
