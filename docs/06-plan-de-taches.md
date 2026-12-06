@@ -656,6 +656,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57ab Zones de WoW Forever** — demande d'Adrien du 06/12/2026 (US-57.2, Q9). The Riverglades (Royaumes de
+  l'Est), Shen'dralas et Mount Hyjal (Kalimdor) dans les listes du champ Zone ; Zephras Isle, île volante, sans
+  continent (« Autre zone »). `docs/seed/zones.csv` et migration 0038 ; noms FR à relire (Q9). Tests : I.
+
 - [x] **T-57aa Glisser-déposer et coller une image** — demande d'Adrien du 06/12/2026 (US-10.11). Sur le formulaire
   d'envoi, un fichier déposé sur l'encart « Votre fichier » ou une image collée (Ctrl+V) n'importe où sur la page est
   pris comme un fichier choisi ; un texte collé reste dans son champ. Tests : C.

@@ -267,6 +267,13 @@
       "when": 1796494250298,
       "tag": "0037_profile_cover",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796587681020,
+      "tag": "0038_forever_zones",
+      "breakpoints": true
     }
   ]
 }
