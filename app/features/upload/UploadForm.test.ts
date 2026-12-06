@@ -248,4 +248,29 @@ describe('UploadForm', () => {
     await wrapper.get('button[aria-label="Remove the tag tag 0"]').trigger('click')
     expect(wrapper.findAll('.chip')).toHaveLength(9)
   })
+
+  it('US-10.11 takes a file dropped on the file box', async () => {
+    const wrapper = await mounted()
+    await wrapper.get('.file').trigger('dragover')
+    expect(wrapper.get('.file').classes()).toContain('dragging')
+    await wrapper.get('.file').trigger('drop', { dataTransfer: { files: [file] } })
+    await vi.waitFor(() => expect(wrapper.text()).toContain('dusk.jpg'))
+    expect(inspect).toHaveBeenCalledWith(file)
+    expect(wrapper.get('.file').classes()).not.toContain('dragging')
+  })
+
+  it('US-10.11 takes an image pasted on the page, and leaves a pasted text alone', async () => {
+    await mounted()
+    const paste = (files: File[]) => {
+      const event = new Event('paste', { cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: { files } })
+      document.dispatchEvent(event)
+      return event
+    }
+    expect(paste([]).defaultPrevented).toBe(false) // text: the field gets it
+    expect(inspect).not.toHaveBeenCalled()
+    const pasted = new File([new Uint8Array(10)], 'image.png', { type: 'image/png' })
+    expect(paste([pasted]).defaultPrevented).toBe(true)
+    await vi.waitFor(() => expect(inspect).toHaveBeenCalledWith(pasted))
+  })
 })
