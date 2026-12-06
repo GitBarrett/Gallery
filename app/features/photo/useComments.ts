@@ -9,6 +9,7 @@ import { api, ApiError, errorMessageKey } from '~/services/api'
  */
 export async function useComments(photoId: string, initialCount: number) {
   const fetch = useRequestFetch() // during SSR, forwards the visitor's cookies (Cloudflare Access on previews)
+  const track = useAnalytics() // before the await: the Nuxt context is lost after it
   const { data } = await useAsyncData(`comments:${photoId}`, () =>
     api.comments(photoId, undefined, fetch).catch(() => ({ items: [], nextCursor: null })),
   )
@@ -62,6 +63,7 @@ export async function useComments(photoId: string, initialCount: number) {
         : [{ ...comment, replies: [] }, ...items.value]
       count.value++
       turnstile.value = false
+      track('comment_posted', { reply: Boolean(parentId) })
       return comment
     })
 

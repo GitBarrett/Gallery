@@ -122,7 +122,7 @@ Voir `08-securite.md` (modèle de menaces, contrôles par couche, en-têtes, upl
 
 ## Analytics
 - Cloudflare Web Analytics : sans cookie, toujours actif.
-- PostHog EU, après consentement. Événements : `signup`, `login`, `photo_uploaded`, `photo_published`, `photo_liked`, `comment_posted`, `photo_shared`, `photo_downloaded`, `user_followed`, `collection_created`, `report_submitted`, `bug_reported`.
+- PostHog EU, après consentement. Événements : `signup`, `login`, `photo_uploaded`, `photo_published`, `photo_liked`, `comment_posted`, `photo_shared`, `photo_downloaded`, `user_followed`, `collection_created`, `report_submitted`, `bug_reported`, et `$pageview` (modèle de route seul, ex. `/u/[username]` : ni pseudo, ni identifiant, ni recherche ; Q120). `photo_published` (décidé par la modération, côté serveur) et la connexion OAuth (redirection serveur) ne sont pas mesurés : aucun consentement lisible côté serveur.
 
 ## PWA, cache et mobile
 

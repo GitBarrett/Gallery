@@ -7,6 +7,7 @@ import { api, ApiError, errorMessageKey } from '~/services/api'
 const props = defineProps<{ photoId: string; bytes: number }>()
 const { t, n } = useI18n()
 const route = useRoute()
+const track = useAnalytics()
 const localePath = useLocalePath()
 const busy = ref(false)
 const error = ref<string>()
@@ -18,6 +19,7 @@ async function download() {
   error.value = undefined
   try {
     const { url } = await api.download(props.photoId)
+    track('photo_downloaded')
     await navigateTo(url, { external: true })
   } catch (thrown) {
     if (thrown instanceof ApiError && thrown.code === 'UNAUTHENTICATED')

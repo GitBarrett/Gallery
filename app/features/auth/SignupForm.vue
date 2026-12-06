@@ -12,6 +12,7 @@ import TermsConsent from './TermsConsent.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const track = useAnalytics()
 const username = ref('')
 const email = ref('')
 const password = ref('')
@@ -43,6 +44,7 @@ async function submit() {
       locale: locale.value === 'fr' ? 'fr' : 'en',
       ...(typeof invite === 'string' && invite ? { inviteToken: invite } : {}),
     })
+    track('signup', { method: 'password' })
     step.value = 'inbox'
   } catch (thrown) {
     const refused = signupError(thrown)

@@ -12,6 +12,7 @@ const props = withDefaults(
 
 const { t } = useI18n()
 const localePath = useLocalePath()
+const track = useAnalytics()
 const route = useRoute()
 // The member that the layout loaded (`me`): read, not awaited, so the button stays a synchronous component that a
 // comment added after the page load mounts at once (an awaited setup would suspend the page again)
@@ -40,6 +41,7 @@ async function submit() {
       reason: reason.value,
       ...(comment.value.trim() ? { comment: comment.value.trim() } : {}),
     })
+    track('report_submitted', { target: props.targetType })
     sent.value = true
     comment.value = ''
   } catch (thrown) {

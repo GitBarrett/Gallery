@@ -656,6 +656,11 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57af Événements PostHog et pages vues** — demande d'Adrien du 06/12/2026, Q120 (US-72.1). Les événements
+  de 03 § Analytics branchés là où l'action réussit : `signup` (mot de passe, OAuth), `login`, `photo_uploaded`,
+  `photo_liked`, `comment_posted`, `photo_downloaded`, `report_submitted` (seuls `photo_shared` et `bug_reported`
+  l'étaient) ; `$pageview` à chaque page, modèle de route seul. Toujours après consentement. Tests : U, C.
+
 - [x] **T-57ae Finitions d'Adrien** — modifications du 06/12/2026 reprises de son stash. Upload : erreur de version
   annoncée (`aria-describedby`), aperçu libéré au démontage ; ZoneField : erreur reliée au champ ; réponse aux
   commentaires : focus sur le champ, Turnstile de la réponse distinct ; recherche : branche morte retirée. Matrice

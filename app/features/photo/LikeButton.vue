@@ -8,6 +8,7 @@ import { api, errorMessageKey } from '~/services/api'
 const props = defineProps<{ photoId: string; likes: number; author: string }>()
 const { t, n } = useI18n()
 const route = useRoute()
+const track = useAnalytics()
 const localePath = useLocalePath()
 const { me } = await useMe()
 const own = computed(() => me.value?.username.toLowerCase() === props.author.toLowerCase())
@@ -30,6 +31,7 @@ async function toggle() {
   try {
     const state = await (liked.value ? api.unlike(props.photoId) : api.like(props.photoId))
     ;({ liked: liked.value, likes: count.value } = state)
+    if (state.liked) track('photo_liked')
   } catch (thrown) {
     error.value = errorMessageKey(thrown)
   } finally {
