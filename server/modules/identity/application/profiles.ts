@@ -27,7 +27,7 @@ const LINKS_AFTER_MS = 7 * 24 * 60 * 60 * 1000 // anti-spam: no links on an acco
 
 /**
  * Public profile (US-05.3), open to everyone. A banned account or one being deleted is not found; a suspended one
- * stays visible. shortcut: no statistics until the photos exist (T-21+): every counter would be 0, hidden (US-70).
+ * stays visible. Its counters come from the gallery module (Q122).
  */
 export const getProfile =
   (deps: { repo: IdentityRepository; clock: Clock }) =>

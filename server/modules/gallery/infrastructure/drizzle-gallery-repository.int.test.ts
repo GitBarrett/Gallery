@@ -235,6 +235,24 @@ describe('drizzleGalleryRepository', () => {
     })
   })
 
+  it('US-05.3 Q122 counts the public captures of an author, their likes and the legendary ones', async () => {
+    await withRollback(async (tx) => {
+      const w = await world(tx)
+      await w.capture({ likesCount: 160 })
+      await w.capture({ likesCount: 150 })
+      await w.capture({ likesCount: 7 })
+      await w.capture({ status: 'pending_review', likesCount: 500 }) // never counted
+      await w.capture({ gameVersionId: w.archivedId, likesCount: 500 })
+      const repo = drizzleGalleryRepository(tx)
+      expect(await repo.authorStats(w.author.username.toUpperCase(), 150)).toEqual({
+        captures: 3,
+        likes: 317,
+        legendary: 2,
+      })
+      expect(await repo.authorStats('nobody_here', 150)).toEqual({ captures: 0, likes: 0, legendary: 0 })
+    })
+  })
+
   it('US-67.2 gives the context of a public capture and its neighbours in its version, newest first', async () => {
     await withRollback(async (tx) => {
       const w = await world(tx)

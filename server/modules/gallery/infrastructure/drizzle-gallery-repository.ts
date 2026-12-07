@@ -3,6 +3,7 @@ import { avatarPath } from '../../../../shared/domain/avatar-file'
 import { TIME_OF_DAY_RANGES } from '../../../../shared/domain/time-of-day'
 import type { Db, Transaction } from '../../../db/client'
 import { gameVersions, photoMetadata, photos, photoTags, tags, users, zones } from '../../../db/schema'
+import type { GalleryAuthorStats } from '../application/author'
 import type { GalleryRepository, GridFilter } from '../application/grid'
 import type { GalleryPhotos } from '../application/photo'
 import type { GalleryHome } from '../application/home'
@@ -85,7 +86,13 @@ async function neighbour(db: Db | Transaction, c: PhotoContext, older: boolean) 
 
 export const drizzleGalleryRepository = (
   db: Db | Transaction,
-): GalleryRepository & GalleryPhotos & GalleryRelated & GalleryHome & GallerySearch & GallerySitemap => ({
+): GalleryRepository &
+  GalleryAuthorStats &
+  GalleryPhotos &
+  GalleryRelated &
+  GalleryHome &
+  GallerySearch &
+  GallerySitemap => ({
   // shortcut: every URL in memory at once; fine up to some 100 000 captures, page by id beyond
   async sitemapEntries() {
     const versions = await db
@@ -171,6 +178,20 @@ export const drizzleGalleryRepository = (
       .orderBy(desc(photos.publishedAt), desc(photos.id))
       .limit(1)
     return row ? { ...row, title: row.title ?? '' } : null
+  },
+
+  async authorStats(username, legendaryLikes) {
+    const [row] = await db
+      .select({
+        captures: count(),
+        likes: sql<number>`coalesce(sum(${photos.likesCount}), 0)::int`,
+        legendary: sql<number>`(count(*) filter (where ${photos.likesCount} >= ${legendaryLikes}))::int`,
+      })
+      .from(photos)
+      .innerJoin(users, eq(users.id, photos.userId))
+      .innerJoin(gameVersions, eq(gameVersions.id, photos.gameVersionId))
+      .where(and(visible(), sql`lower(${users.username}) = lower(${username})`))
+    return row!
   },
 
   async grid(filter) {

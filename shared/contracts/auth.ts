@@ -248,5 +248,11 @@ export const ProfileResponse = z.strictObject({
     }),
   ),
   coverPhotoId: z.uuid().nullable(), // T-57z: the banner, one of its public captures; null: the default one
+  // Q122: over its public captures, raw; the page hides those under 10 (US-70.6)
+  stats: z.strictObject({
+    captures: z.int().nonnegative(),
+    likes: z.int().nonnegative(),
+    legendary: z.int().nonnegative(),
+  }),
 })
 export type ProfileResponse = z.infer<typeof ProfileResponse>
