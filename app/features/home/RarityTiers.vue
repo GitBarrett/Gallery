@@ -65,6 +65,13 @@ const rule = (quality: Quality) => {
   font-size: var(--text-md);
 }
 
+/* US-67.5: a 44 px touch target */
+.lead a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-md);
+}
+
 .tiers {
   display: grid;
   flex: 999 1 560px;
