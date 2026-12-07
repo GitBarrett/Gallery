@@ -345,6 +345,12 @@
     "cover": {
       "remove": "Retirer la couverture",
       "hint": "Ajoutez une couverture : « Mettre en couverture » sur une de vos captures, dans Mes captures."
+    },
+    "stats": {
+      "label": "Statistiques",
+      "captures": "Captures",
+      "likes": "J'aime reçus",
+      "legendary": "Captures légendaires"
     }
   },
   "notifications": {

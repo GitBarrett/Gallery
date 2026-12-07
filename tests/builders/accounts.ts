@@ -22,5 +22,6 @@ export const aProfile = (more: Partial<ProfileResponse> = {}): ProfileResponse =
   memberSince: '2026-11-01T10:00:00.000Z',
   socialLinks: [],
   coverPhotoId: null,
+  stats: { captures: 0, likes: 0, legendary: 0 },
   ...more,
 })

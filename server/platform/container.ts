@@ -98,6 +98,7 @@ import {
 import {
   browseGrid,
   authorCaptures,
+  authorStats,
   drizzleGalleryRepository,
   relatedPhotos,
   searchPhotos,
@@ -192,6 +193,7 @@ export interface Container {
   gallery: {
     browseGrid: UseCase<typeof browseGrid>
     authorCaptures: UseCase<typeof authorCaptures>
+    authorStats: UseCase<typeof authorStats>
     searchPhotos: UseCase<typeof searchPhotos>
     readSitemap: UseCase<typeof readSitemap>
     viewPhoto: UseCase<typeof viewPhoto>
@@ -414,6 +416,11 @@ export function createContainer({
       update: (cmd) => updateAdminSetting({ repo: drizzleAdminSettingsRepository(db()), clock })(cmd),
     },
     gallery: {
+      authorStats: (cmd) =>
+        authorStats({
+          repo: drizzleGalleryRepository(db()),
+          thresholds: async () => (await readSettings(logger))['quality.thresholds'],
+        })(cmd),
       authorCaptures: (cmd) =>
         authorCaptures({
           repo: drizzleGalleryRepository(db()),

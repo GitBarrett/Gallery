@@ -44,6 +44,7 @@ describe('GET /api/users/{username}', () => {
       bio: 'Moonwell watcher.',
       memberSince: '2026-11-01T10:00:00.000Z',
       coverPhotoId: null,
+      stats: { captures: 0, likes: 0, legendary: 0 },
       socialLinks: [
         { platform: 'twitch', label: 'Moonwell_tv', url: 'https://twitch.tv/Moonwell_tv' },
         { platform: 'discord', label: 'moonwell', url: null },

@@ -20,6 +20,17 @@ describe('PublicProfile', () => {
     expect(wrapper.find('a[href="/settings"]').exists()).toBe(false)
   })
 
+  it('US-05.3 Q122 shows the counters of 10 or more, the legendary one in its colour, none when all are under 10', async () => {
+    const stats = { captures: 12, likes: 1234, legendary: 3 }
+    const wrapper = await mountSuspended(PublicProfile, { props: { profile: { ...profile, stats }, own: false } })
+    expect(wrapper.findAll('.stat').map((s) => s.text())).toEqual(['Captures12', 'Likes received1,234'])
+    const legendary = { captures: 40, likes: 900, legendary: 10 }
+    const shown = await mountSuspended(PublicProfile, { props: { profile: { ...profile, stats: legendary }, own: false } })
+    expect(shown.get('.stat.legendary').text()).toBe('Legendary captures10')
+    const empty = await mountSuspended(PublicProfile, { props: { profile, own: false } })
+    expect(empty.find('dl.stats').exists()).toBe(false)
+  })
+
   it('US-82.4 shows the social links under the bio', async () => {
     const wrapper = await mountSuspended(PublicProfile, { props: { profile, own: false } })
     expect(wrapper.get('.about a[href="https://twitch.tv/Ash_Barrett"]').text()).toBe('Ash_Barrett')

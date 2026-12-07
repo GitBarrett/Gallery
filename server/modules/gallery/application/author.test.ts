@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { decodeCursor } from '../domain/cursor'
-import { authorCaptures } from './author'
+import { authorCaptures, authorStats } from './author'
 import type { GalleryRepository, GridFilter, GridRow } from './grid'
 
 const thresholds = { uncommon: 3, rare: 15, epic: 50, legendary: 150 }
@@ -41,5 +41,14 @@ describe('authorCaptures', () => {
       ok: false,
       error: { kind: 'invalid', field: 'cursor', reason: 'unknown' },
     })
+  })
+})
+
+describe('authorStats', () => {
+  it('US-05.3 Q122 counts the public captures of a profile, legendary from the threshold of the settings', async () => {
+    const authorStatsRepo = vi.fn(async () => ({ captures: 12, likes: 400, legendary: 1 }))
+    const stats = authorStats({ repo: { authorStats: authorStatsRepo }, thresholds: async () => thresholds })
+    expect(await stats({ username: 'ash' })).toEqual({ captures: 12, likes: 400, legendary: 1 })
+    expect(authorStatsRepo).toHaveBeenCalledWith('ash', 150)
   })
 })

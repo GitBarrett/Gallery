@@ -1,18 +1,20 @@
 <script setup lang="ts">
 // Public profile (US-05.3, Profile mockup): avatar, username, bio, membership date, then the public captures, newest
 // first (on one's own profile, the progress of each towards its next tier, 07 § Qualité). The avatar is the initial
-// when the member has none; statistics and the Follow / Share buttons come with the follows (v1.x). The member's own
+// when the member has none; its counters under 10 are hidden (US-70.6, Q122); the Follow / Share buttons, Followers and
+// Contest wins come with the follows and the contests (v1.x). The member's own
 // profile leads to « My captures » and the settings (sign-out).
 import type { ProfileResponse } from '~~/shared/contracts/auth'
 import GalleryGrid from '~/features/gallery/GalleryGrid.vue'
 import ReportButton from '~/features/moderation/ReportButton.vue'
+import { shownCount } from '~~/shared/domain/counters'
 import { api, errorMessageKey } from '~/services/api'
 import SocialLinks from './SocialLinks.vue'
 import { useProfileCaptures } from './useProfileCaptures'
 
 const props = defineProps<{ profile: ProfileResponse; own: boolean }>()
 const feed = await useProfileCaptures(props.profile.username)
-const { t, locale } = useI18n()
+const { t, n, locale } = useI18n()
 const localePath = useLocalePath()
 // The banner (T-57z): one of its public captures; the member removes theirs here, chooses it in My captures
 const cover = ref(props.profile.coverPhotoId)
@@ -29,6 +31,11 @@ async function removeCover() {
     busy.value = false
   }
 }
+const stats = computed(() =>
+  (['captures', 'likes', 'legendary'] as const)
+    .map((key) => ({ key, value: props.profile.stats[key] }))
+    .filter(({ value }) => shownCount(value)),
+)
 const since = computed(() =>
   new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(props.profile.memberSince),
@@ -69,6 +76,12 @@ const since = computed(() =>
       </div>
       <ReportButton v-else target-type="profile" :target-id="profile.id" variant="secondary" />
     </section>
+    <dl v-if="stats.length" class="stats" :aria-label="t('profile.stats.label')">
+      <div v-for="stat in stats" :key="stat.key" class="stat" :class="stat.key">
+        <dt class="stat-name">{{ t(`profile.stats.${stat.key}`) }}</dt>
+        <dd class="stat-value">{{ n(stat.value) }}</dd>
+      </div>
+    </dl>
     <section class="captures" aria-labelledby="profile-captures">
       <h2 id="profile-captures" class="section-title">{{ t('profile.captures') }}</h2>
       <GalleryGrid
@@ -181,6 +194,42 @@ const since = computed(() =>
   margin: 0;
   color: var(--color-text-faint);
   font-size: var(--text-sm);
+}
+
+/* Profile mockup: one tile per counter, the legendary one in its colour */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-4);
+}
+
+.stat {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.stat.legendary {
+  border-color: var(--quality-legendary);
+}
+
+.stat-name {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.stat-value {
+  margin: var(--space-1) 0 0;
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+}
+
+.legendary .stat-value {
+  color: var(--quality-legendary);
 }
 
 .captures {
