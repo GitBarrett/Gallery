@@ -399,7 +399,8 @@ T-32 (page d'accueil) est découpée le 26/11/2026 en T-32a (serveur), T-32b (é
   Hero avec voile et header transparent, « Capture of the week », onglets de version, dernières captures, bandeau de quête (masqué tant que `features.contests` est désactivé).
   Stories : US-24, US-70.4. Tests : composants, E.
 
-- [ ] **T-32c Captures d'écran du manifest PWA** (dép. T-32b) — action humaine (vraies captures du jeu)
+- [x] **T-32c Captures d'écran du manifest PWA** (dép. T-32b) — action humaine (vraies captures du jeu). Faite le
+  07/12/2026 sur la production : l'accueil (héros) et « Swimming by night » d'Adrien, choix d'Adrien.
   Home et PDP, 2 `narrow` et 2 `wide` (Q35), produites par un script Playwright sur une base garnie de vraies captures.
   Stories : aucune (l'installabilité est couverte par T-09a, Q35). Tests : —.
 
@@ -626,7 +627,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   Fait : `zap.yml` réutilisable (`workflow_call`), appelé par `deploy-production` ; premier essai réel au prochain
   déploiement.
 
-- [ ] **T-57n Réglages du site lisibles** — mise de côté par Adrien le 04/12/2026 : `/admin/settings` affiche les clés
+- [x] ~~**T-57n Réglages du site lisibles**~~ — abandonnée par Adrien le 07/12/2026. — mise de côté par Adrien le 04/12/2026 : `/admin/settings` affiche les clés
   et du JSON brut. Proposé : sections (qualité, modération, affichage, accueil, fonctionnalités), champs typés,
   interrupteurs avec confirmation pour `readonly` et `inviteOnly`, capture choisie par son lien pour le hero et
   l'Editor's pick, libellés EN/FR ; même validation serveur (US-56.1, US-56.2). Tests : C, E.
@@ -728,14 +729,15 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   pour que les deux versions disent la même chose ; textes échappés, version texte toujours envoyée ; libellé du
   bouton par modèle (EN, FR). Tests : U.
 
-- [ ] **T-58a Domaine du site** (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
+- [x] **T-58a Domaine du site** (code : #195 ; réglages d'Adrien faits, secrets du Worker vérifiés le 07/12/2026) (dép. T-57e) — **action humaine** : `legendaryshots.cc` acheté par Adrien le
   05/12/2026 (Q3). Code : URL du site, expéditeur `noreply@legendaryshots.cc`, CORS R2 de production, smoke test
   et ZAP du déploiement sur le domaine ; une preview n'utilise jamais le domaine. Adrien : domaine personnalisé du
   Worker, URI de redirection OAuth (Google, Battle.net), nom d'hôte Turnstile, CORS R2 appliqué, domaine d'envoi
   Resend (SPF, DKIM, DMARC) et `RESEND_API_KEY`, `CF_ZONE_ID` et `CF_API_TOKEN_PURGE` ; étapes dans la PR.
   Tests : U.
 
-- [ ] **T-58 Recette MVP et bêta fermée** (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11). Q6, Q7, Q8, Q13 tranchées (03/12/2026) ; reste Q11.
+- [x] **T-58 Recette MVP et bêta fermée** (recette faite par Adrien, corrections livrées en T-57ab à T-57ae ; Q11
+  tranchée le 06/12/2026 ; mode invitation désactivé en production, constaté le 07/12/2026) (dép. T-57e) — **action humaine** : validation de Q6, Q7, Q8, Q11, Q13 ; registre des traitements et accords de sous-traitance signés (Q11). Q6, Q7, Q8, Q13 tranchées (03/12/2026) ; reste Q11.
   Exécution de tous les parcours de `11-strategie-de-tests.md` § 5 sur la preview de release, puis **bêta en production** avec `features.inviteOnly` (20 à 30 photographes, ≥ 200 captures ; jamais sur une preview, protégée par Access), correction des retours. **Action humaine avant l'ouverture** : domaine (Q3) branché sur le Worker de production (API Cache de `/img` active), WAF, règle de limitation et Bot Fight Mode de la zone (`08-securite.md` § 2, Q24), domaine d'envoi Resend (SPF, DKIM, DMARC), Resend Pro et Neon Launch actifs (`05-finops.md`), décision sur le plan Cloudflare Pro.
 
 **Jalon : ouverture publique (désactivation du mode invitation).**
