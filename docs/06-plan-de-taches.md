@@ -657,7 +657,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
-- [ ] **T-57an Commentaires comme la maquette** — Q122 (US-31). Commentaires en cartes, avatar à côté du formulaire,
+- [x] **T-57an Commentaires comme la maquette** — Q122 (US-31). Commentaires en cartes, avatar à côté du formulaire,
   bordure de l'avatar et pseudo de l'auteur à la couleur de sa meilleure capture (exposée par l'API). Tests : U, C, I.
 
 - [ ] **T-57am Compteur de vues** — Q122 (US-20). `photos.views_count` (migration), balise client dédupliquée et
