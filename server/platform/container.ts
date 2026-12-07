@@ -551,7 +551,8 @@ export function createContainer({
         unlikePhoto({
           uow: drizzleUnitOfWork(db(), drizzleLikesRepository, outboxRelay(db(), queues, clock), logger),
         })(cmd),
-      listComments: (cmd) => listComments({ repo: drizzleCommentsRepository(db()), thresholds: commentThresholds })(cmd),
+      listComments: (cmd) =>
+        listComments({ repo: drizzleCommentsRepository(db()), thresholds: commentThresholds })(cmd),
       postComment: (cmd) =>
         postComment({
           repo: drizzleCommentsRepository(db()),

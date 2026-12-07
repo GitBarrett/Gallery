@@ -30,7 +30,9 @@ export const CommentItem = z.strictObject({
   deleted: z.boolean(),
   body: z.string(),
   // Q122: `quality` of the author's best public capture, the colour of their name
-  author: z.strictObject({ username: z.string(), avatarUrl: z.string().nullable(), quality: z.enum(QUALITIES) }).nullable(),
+  author: z
+    .strictObject({ username: z.string(), avatarUrl: z.string().nullable(), quality: z.enum(QUALITIES) })
+    .nullable(),
   createdAt: z.iso.datetime(),
   editedAt: z.iso.datetime().nullable(),
   /** Its likes, and whether the member reading the list gave one (false for a visitor, T-57x). */
