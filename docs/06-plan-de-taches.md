@@ -657,6 +657,26 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [ ] **T-57an Commentaires comme la maquette** — Q122 (US-31). Commentaires en cartes, avatar à côté du formulaire,
+  bordure de l'avatar et pseudo de l'auteur à la couleur de sa meilleure capture (exposée par l'API). Tests : U, C, I.
+
+- [ ] **T-57am Compteur de vues** — Q122 (US-20). `photos.views_count` (migration), balise client dédupliquée et
+  limitée en débit, affichée sur la page capture. Tests : U, I, C.
+
+- [ ] **T-57al Encart d'informations de la page capture** — Q122 (US-20, US-23). Titre Cinzel à la couleur de la
+  qualité, zone et heure du jeu, réglages, personnage, dimensions, « Utiliser » en vert, légende en citation,
+  publication, téléchargements et vues ; carte auteur ; étiquettes. Tests : C.
+
+- [ ] **T-57ak Compteurs du profil et onglet « Aimées »** — Q122 (US-05). Captures, J'aime reçus, Captures
+  légendaires ; Abonnés et Victoires derrière leurs drapeaux ; « Aimées » sur son propre profil seul. Tests : U, C, I.
+
+- [ ] **T-57aj Info-bulle de qualité des galeries** — Q122 (US-71). Le « ? » des filtres ouvre une info-bulle au
+  style des objets du jeu (titre Cinzel, qualité à gauche, seuil de j'aime à droite). Tests : C.
+
+- [x] **T-57ai Fond de la connexion** — demande d'Adrien du 07/12/2026, Q122. Les écrans d'authentification
+  (`AuthCard`) reprennent l'image du héros de l'accueil, assombrie, et la carte prend les couleurs des info-bulles.
+  Tests : C (existants).
+
 - [x] **T-57ah Encart des raretés de l'accueil** — demande d'Adrien du 07/12/2026 (Main mockup, Q90, US-71.1).
   « Captures earn their rarity » entre « Capture of the week » et les dernières captures : les cinq niveaux, leur forme,
   les likes requis lus dans les réglages publics, lien vers `/help/quality`. Tests : C.
