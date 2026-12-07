@@ -14,7 +14,11 @@ const comment = (id: string, username: string, body: string, minutes = 1) => ({
   deleted: false,
   replies: [] as unknown[],
   body,
-  author: { username, avatarUrl: null } as { username: string; avatarUrl: null } | null,
+  author: { username, avatarUrl: null, quality: username === 'Brook' ? 'legendary' : 'poor' } as {
+    username: string
+    avatarUrl: null
+    quality: string
+  } | null,
   createdAt: at(minutes),
   editedAt: null,
   likes: 0,
@@ -66,6 +70,15 @@ describe('PhotoComments', () => {
     expect(section.findAll('.body a')).toHaveLength(0)
     expect((window as { hacked?: number }).hacked).toBeUndefined()
     expect(await axeViolations(section.element)).toEqual([])
+  })
+
+  it('US-31.1 Q122 shows each comment as a card, its author in the colour of their best capture', async () => {
+    const section = await mount()
+    const [mine, brook] = section.findAll('article.comment')
+    expect(mine!.attributes('style')).toContain('--tier: var(--quality-poor)')
+    expect(brook!.attributes('style')).toContain('--tier: var(--quality-legendary)')
+    expect(brook!.get('a.author').text()).toBe('Brook')
+    expect(section.get('.compose .avatar').text()).toBe('A') // the member's own avatar beside the form
   })
 
   it('US-31.1 US-31.2 posts a comment at the top, and tells why an insult is blocked', async () => {

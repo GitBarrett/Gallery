@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, notInArray, sql, type SQL } from 'drizzle-orm'
 import type { Db, Transaction } from '../../../db/client'
 import { commentLikes, comments, photos, users } from '../../../db/schema'
 import type { CommentsRepository } from '../application/ports'
@@ -11,6 +11,11 @@ const counter = async (db: Db | Transaction, commentId: string) =>
 // A comment of a list: visible, by an author neither banned nor leaving
 const shownRule = and(eq(comments.status, 'visible'), notInArray(users.status, ['banned', 'pending_deletion']))
 
+// Q122: the most likes of one of the author's public captures, the colour of their name
+const bestLikes = (userId: SQL | typeof comments.userId) => sql<number | null>`(select max(p.likes_count)::int
+  from photos p join game_versions v on v.id = p.game_version_id
+  where p.user_id = ${userId} and p.status = 'published' and not v.archived)`
+
 const columns = (viewerId?: string) => ({
   id: comments.id,
   parentId: comments.parentId,
@@ -19,6 +24,7 @@ const columns = (viewerId?: string) => ({
   userId: comments.userId,
   username: users.username,
   avatarKey: users.avatarKey,
+  authorBestLikes: bestLikes(comments.userId),
   createdAt: comments.createdAt,
   editedAt: comments.editedAt,
   likes: comments.likesCount,
@@ -35,7 +41,7 @@ export const drizzleCommentsRepository = (db: Db | Transaction): CommentsReposit
     return row?.at ?? null
   },
   async add({ photoId, userId, body, parentId }) {
-    const rows = await db.execute<{ id: string; created_at: string }>(sql`
+    const rows = await db.execute<{ id: string; created_at: string; best_likes: number | null }>(sql`
       with added as (
         insert into ${comments} (photo_id, user_id, body, parent_id)
         values (${photoId}::uuid, ${userId}::uuid, ${body}, ${parentId ?? null}::uuid)
@@ -43,9 +49,9 @@ export const drizzleCommentsRepository = (db: Db | Transaction): CommentsReposit
       ), counted as (
         update ${photos} set comments_count = comments_count + 1 where ${photos.id} in (select photo_id from added)
       )
-      select id, created_at from added`)
+      select id, created_at, ${bestLikes(sql`${userId}::uuid`)} as best_likes from added`)
     const [row] = Array.from(rows)
-    return { id: row!.id, createdAt: new Date(row!.created_at) }
+    return { id: row!.id, createdAt: new Date(row!.created_at), authorBestLikes: row!.best_likes }
   },
   async find(id) {
     const [row] = await db

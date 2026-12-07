@@ -29,6 +29,8 @@ export interface CommentRow {
   userId: string
   username: string
   avatarKey: string | null
+  /** Most likes of one of the author's public captures, null without any (Q122: the colour of their name). */
+  authorBestLikes: number | null
   createdAt: Date
   editedAt: Date | null
   likes: number
@@ -47,7 +49,7 @@ export interface CommentsRepository {
     userId: string
     body: string
     parentId?: string | null
-  }): Promise<{ id: string; createdAt: Date }>
+  }): Promise<{ id: string; createdAt: Date; authorBestLikes: number | null }>
   find(id: string): Promise<StoredComment | null>
   edit(id: string, body: string, at: Date): Promise<void>
   /** Deletes the comment for good (its replies with it) and takes it from the counter; false if it was gone. */

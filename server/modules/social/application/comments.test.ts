@@ -18,11 +18,13 @@ function setup(accounts: Record<string, Date> = {}) {
     clock,
     { [P]: { authorId: AUTHOR }, hidden: { authorId: AUTHOR, public: false } },
     accounts,
+    { [ash.id]: 60 }, // Q122: Ash's best capture is Epic; Brook has none
   )
   const { uow, sent } = inMemoryUnitOfWork(store.repo)
   const humans: string[] = []
   const human = async (token: string) => (humans.push(token), token === 'good')
-  const deps = { repo: store.repo, uow, limiter: inMemoryRateLimiter(clock), human, clock }
+  const thresholds = async () => ({ uncommon: 3, rare: 15, epic: 50, legendary: 150 })
+  const deps = { repo: store.repo, uow, limiter: inMemoryRateLimiter(clock), human, clock, thresholds }
   return {
     ...store,
     sent,
@@ -52,7 +54,7 @@ describe('postComment', () => {
       parentId: null,
       deleted: false,
       body: '<b>Lovely</b> [link](https://x.y)',
-      author: { username: 'Ash', avatarUrl: `/avatar/${ash.id}/v1` },
+      author: { username: 'Ash', avatarUrl: `/avatar/${ash.id}/v1`, quality: 'epic' },
       createdAt: s.clock.now(),
       editedAt: null,
       likes: 0,
@@ -212,6 +214,19 @@ describe('listComments', () => {
       error: { kind: 'invalid', field: 'cursor', reason: 'unknown' },
     })
     expect(await s.list({ photoId: 'hidden', limit: 2 })).toEqual({ ok: false, error: { kind: 'not_found' } })
+  })
+
+  it('US-31.1 Q122 gives each author the quality of their best public capture, Poor without any', async () => {
+    const s = setup()
+    await posted(s, ash, 'From Ash')
+    s.advance(MIN)
+    await posted(s, brook, 'From Brook')
+    const page = await s.list({ photoId: P, limit: 5 })
+    if (!page.ok) throw new Error('refused')
+    expect(page.value.items.map((c) => [c.author?.username, c.author?.quality])).toEqual([
+      ['name-of-' + brook.id, 'poor'],
+      ['name-of-' + ash.id, 'epic'],
+    ])
   })
 })
 

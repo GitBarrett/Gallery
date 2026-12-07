@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { QUALITIES } from '../domain/quality'
 
 /** GET /api/photos/{id}/comments (US-31.1): newest first, `cursor` the `nextCursor` of the previous page. */
 export const CommentsQuery = z.strictObject({
@@ -28,7 +29,8 @@ export const CommentItem = z.strictObject({
   /** « [deleted] », kept for its replies: empty text, no author (Q117). */
   deleted: z.boolean(),
   body: z.string(),
-  author: z.strictObject({ username: z.string(), avatarUrl: z.string().nullable() }).nullable(),
+  // Q122: `quality` of the author's best public capture, the colour of their name
+  author: z.strictObject({ username: z.string(), avatarUrl: z.string().nullable(), quality: z.enum(QUALITIES) }).nullable(),
   createdAt: z.iso.datetime(),
   editedAt: z.iso.datetime().nullable(),
   /** Its likes, and whether the member reading the list gave one (false for a visitor, T-57x). */
