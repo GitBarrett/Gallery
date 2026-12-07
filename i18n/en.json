@@ -453,6 +453,13 @@
       "all": "All-time favourite",
       "pick": "Editor's pick"
     },
+    "rarity": {
+      "title": "Captures earn their rarity",
+      "lead": "Every capture starts at Poor and climbs with community likes.",
+      "help": "How quality works",
+      "start": "Starting tier",
+      "from": "{count}+ likes"
+    },
     "latest": {
       "title": "Latest captures",
       "all": "Browse all"

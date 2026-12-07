@@ -37,6 +37,8 @@
   --quality-rare: #3d9bff;
   --quality-epic: #c77dff;
   --quality-legendary: #ff8000;
+  --quality-legendary-border: rgb(255 128 0 / 55%);
+  --quality-legendary-glow: 0 0 18px rgb(255 128 0 / 18%);
 
   /* Text on image (07-design.md § Texte sur image): a veil of --color-bg, strong on the text side, faint on the
      image side; max level for bright photos (luma > 0.6). Contrast checked by ImageScrim.test.ts. */

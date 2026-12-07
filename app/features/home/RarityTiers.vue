@@ -1,0 +1,109 @@
+<script setup lang="ts">
+// « Captures earn their rarity » of the home (Main mockup, T-57ah): the five tiers and the likes each needs, read in
+// the public settings (the admin's thresholds, US-71.5), linked to the help. Before the settings are known, the tiers
+// alone (07 § Aucun bloc vide: never an empty rule).
+import { QUALITIES, type Quality } from '~~/shared/domain/quality'
+
+const { t, n } = useI18n()
+const localePath = useLocalePath()
+const settings = usePublicSettings()
+// Shapes of the mockup, so a tier is never told by its colour alone (US-75.5)
+const MARKS: Record<Quality, string> = { poor: '○', uncommon: '●', rare: '■', epic: '★', legendary: '◆' }
+const rule = (quality: Quality) => {
+  if (quality === 'poor') return t('home.rarity.start')
+  const likes = settings.value?.qualityThresholds[quality]
+  return likes === undefined ? '' : t('home.rarity.from', { count: n(likes) })
+}
+</script>
+
+<template>
+  <section class="rarity" aria-labelledby="rarity-title">
+    <div class="intro">
+      <h2 id="rarity-title" class="title">{{ t('home.rarity.title') }}</h2>
+      <p class="lead">
+        {{ t('home.rarity.lead') }}
+        <NuxtLink :to="localePath('/help/quality')">{{ t('home.rarity.help') }}</NuxtLink>
+      </p>
+    </div>
+    <ol class="tiers">
+      <li v-for="quality in QUALITIES" :key="quality" class="tier" :class="quality">
+        <p class="name" :style="{ '--tier': `var(--quality-${quality})` }">
+          <span aria-hidden="true">{{ MARKS[quality] }}</span>{{ t(`quality.${quality}`) }}
+        </p>
+        <p v-if="rule(quality)" class="rule">{{ rule(quality) }}</p>
+      </li>
+    </ol>
+  </section>
+</template>
+
+<style scoped>
+.rarity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-8);
+  align-items: center;
+  padding: var(--space-5) var(--space-6);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.intro {
+  flex: 1 1 240px;
+  max-width: 300px;
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.tiers {
+  display: grid;
+  flex: 999 1 560px;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-2-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier {
+  padding: var(--space-3) var(--space-3);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.tier.legendary {
+  border-color: var(--quality-legendary-border);
+  box-shadow: var(--quality-legendary-glow);
+}
+
+.name,
+.rule {
+  margin: 0;
+}
+
+.name {
+  display: flex;
+  gap: var(--space-1-5);
+  align-items: center;
+  margin-bottom: var(--space-1);
+  color: var(--tier);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.rule {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+</style>

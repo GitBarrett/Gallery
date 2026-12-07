@@ -1,13 +1,15 @@
 <script setup lang="ts">
 // Home (US-24, US-70.4, Main mockup), rendered by the server: the hero under the transparent header, the quest banner
 // (only with features.contests and an open contest: T-64), the version tabs, « Capture of the week » and the latest
-// captures of every version. A block without content is left out, never shown empty (07 § Aucun bloc vide).
+// captures of every version, with the quality tiers between them (T-57ah). A block without content is left out, never
+// shown empty (07 § Aucun bloc vide).
 import GalleryMasonry from '~/features/gallery/GalleryMasonry.vue'
 import { useGameVersions } from '~/features/gallery/useGameVersions'
 import VersionNav from '~/features/gallery/VersionNav.vue'
 import CaptureOfTheWeek from '~/features/home/CaptureOfTheWeek.vue'
 import HomeHero from '~/features/home/HomeHero.vue'
 import QuestBanner from '~/features/home/QuestBanner.vue'
+import RarityTiers from '~/features/home/RarityTiers.vue'
 import { useHome } from '~/features/home/useHome'
 
 const { t } = useI18n()
@@ -23,6 +25,7 @@ usePageHead({ title: () => 'Legendary Shots', description: () => t('home.descrip
     <QuestBanner :enabled="flags.contests" :contest="null" />
     <VersionNav :versions="versions" />
     <CaptureOfTheWeek v-if="home?.week" :week="home.week" />
+    <RarityTiers />
     <section v-if="home?.latest.length" class="latest" aria-labelledby="latest-title">
       <div class="heading">
         <h2 id="latest-title" class="title">{{ t('home.latest.title') }}</h2>

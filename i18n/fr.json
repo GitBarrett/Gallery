@@ -453,6 +453,13 @@
       "all": "La préférée de tous les temps",
       "pick": "Le choix de la rédaction"
     },
+    "rarity": {
+      "title": "Chaque capture gagne sa rareté",
+      "lead": "Toute capture commence en Médiocre et monte avec les likes de la communauté.",
+      "help": "Comment marche la qualité",
+      "start": "Niveau de départ",
+      "from": "{count} likes et plus"
+    },
     "latest": {
       "title": "Dernières captures",
       "all": "Tout voir"

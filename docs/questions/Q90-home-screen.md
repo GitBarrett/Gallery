@@ -18,4 +18,5 @@
   - **Bandeau de quête** : prêt, affiché seulement avec `features.contests` et un concours ouvert ; aucun concours
     avant T-64, donc jamais affiché d'ici là.
   - **Hors périmètre** : le bloc « Captures earn their rarity » de la maquette (aucune story de T-32 ne le cite ; la
-    pédagogie de la qualité est T-43).
+    pédagogie de la qualité est T-43). Ajouté par T-57ah à la demande d'Adrien (07/12/2026), entre « Capture of the
+    week » et les dernières captures, seuils lus dans les réglages.
