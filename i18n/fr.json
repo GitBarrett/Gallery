@@ -641,8 +641,10 @@
       "graphics": "Graphismes : {value}",
       "size": "{width} × {height} · {format}",
       "published": "Publiée le {date}",
-      "downloads": "{count} téléchargements"
-    }
+      "downloads": "{count} téléchargements",
+      "use": "Utiliser : téléchargez l'original en fond d'écran."
+    },
+    "authorCaptures": "{count} captures"
   },
   "captures": {
     "title": "Mes captures",

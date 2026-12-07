@@ -21,10 +21,11 @@ import { usePhotoHead } from '~/features/photo/usePhotoHead'
 import { usePhotoNavigation } from '~/features/photo/usePhotoNavigation'
 import { useRelated } from '~/features/photo/useRelated'
 import type { PhotoResponse } from '~~/shared/contracts/photos'
+import { shownCount } from '~~/shared/domain/counters'
 
 definePageMeta({ key: (route) => route.path })
 const route = useRoute()
-const { t, locale } = useI18n()
+const { t, n, locale } = useI18n()
 const { me } = await useMe()
 const localePath = useLocalePath()
 const id = String(route.params.id)
@@ -80,12 +81,25 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
         </div>
         <PhotoDetails :photo="photo" />
         <p v-if="photo.description" class="description">{{ photo.description }}</p>
-        <NuxtLink :to="localePath(`/u/${photo.author.username}`)" class="author">
-          <UiAvatar :src="photo.author.avatarUrl" :name="photo.author.username" />
-          <span>{{ t('photo.by', { author: photo.author.username }) }}</span>
-        </NuxtLink>
+        <!-- T-57al: the author card of the Photo mockup; the Follow button comes with the follows (T-60) -->
+        <div class="author">
+          <UiAvatar :src="photo.author.avatarUrl" :name="photo.author.username" size="lg" class="author-avatar" />
+          <div class="author-text">
+            <NuxtLink
+              :to="localePath(`/u/${photo.author.username}`)"
+              :aria-label="t('photo.by', { author: photo.author.username })"
+              class="author-name"
+              >{{ photo.author.username }}</NuxtLink
+            >
+            <p v-if="shownCount(photo.author.captures)" class="author-meta">
+              {{ t('photo.authorCaptures', { count: n(photo.author.captures) }) }}
+            </p>
+          </div>
+        </div>
         <ul v-if="photo.tags.length" class="tags" :aria-label="t('photo.tags')">
-          <li v-for="tag in photo.tags" :key="tag" class="tag">#{{ tag }}</li>
+          <li v-for="tag in photo.tags" :key="tag">
+            <NuxtLink :to="localePath({ path: '/search', query: { q: tag } })" class="tag">#{{ tag }}</NuxtLink>
+          </li>
         </ul>
         <RelatedBlock v-if="related?.sections.length" :sections="related.sections" :photo="photo" />
       </aside>
@@ -237,12 +251,42 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
 }
 
 .author {
-  display: inline-flex;
-  gap: var(--space-2);
+  display: flex;
+  gap: var(--space-3);
   align-items: center;
-  align-self: flex-start;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.author-avatar {
+  width: 56px;
+  height: 56px;
+  border-width: 2px;
+  font-size: var(--text-xl);
+}
+
+.author-text {
+  min-width: 0;
+}
+
+.author-name {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--control-md);
-  color: var(--color-text);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.author-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .tags {
@@ -255,10 +299,18 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
 }
 
 .tag {
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-border-subtle);
-  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-md);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
   color: var(--color-text-soft);
   font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.tag:hover {
+  color: var(--color-text);
 }
 </style>

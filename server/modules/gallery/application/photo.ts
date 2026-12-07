@@ -18,7 +18,8 @@ export interface PhotoRow {
   graphicsSettings: string | null
   characterName: string | null
   tags: string[]
-  author: { username: string; avatarUrl: string | null }
+  /** `captures`: its public captures, for the author card (Q122). */
+  author: { username: string; avatarUrl: string | null; captures: number }
   likes: number
   downloads: number
   comments: number

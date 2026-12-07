@@ -641,8 +641,10 @@
       "graphics": "Graphics: {value}",
       "size": "{width} × {height} · {format}",
       "published": "Published {date}",
-      "downloads": "{count} downloads"
-    }
+      "downloads": "{count} downloads",
+      "use": "Use: download the original as a wallpaper."
+    },
+    "authorCaptures": "{count} captures"
   },
   "captures": {
     "title": "My captures",
