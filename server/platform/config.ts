@@ -31,6 +31,7 @@ const schema = z
     CF_API_TOKEN_PURGE: z.string().trim().min(1).optional(),
     CF_ZONE_ID: z.string().trim().min(1).optional(),
     IP_HASH_KEY_CURRENT: z.string().min(32).optional(),
+    CONTEST_IP_KEY: z.string().min(1).optional(),
     MFA_ENCRYPTION_KEY: z.string().min(32).optional(),
     NUXT_OAUTH_GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     NUXT_OAUTH_GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
@@ -75,6 +76,7 @@ export interface Config {
   cfApiTokenPurge?: string
   cfZoneId?: string
   ipHashKey?: string
+  contestIpKey?: string
   mfaKey?: string
   googleClientId?: string
   googleClientSecret?: string
@@ -116,6 +118,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     cfApiTokenPurge: parsed.data.CF_API_TOKEN_PURGE,
     cfZoneId: parsed.data.CF_ZONE_ID,
     ipHashKey: parsed.data.IP_HASH_KEY_CURRENT,
+    contestIpKey: parsed.data.CONTEST_IP_KEY,
     mfaKey: parsed.data.MFA_ENCRYPTION_KEY,
     googleClientId: parsed.data.NUXT_OAUTH_GOOGLE_CLIENT_ID,
     googleClientSecret: parsed.data.NUXT_OAUTH_GOOGLE_CLIENT_SECRET,

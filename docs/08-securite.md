@@ -137,7 +137,7 @@ Une ligne par groupe de routes de `03-architecture.md` § Inventaire ; le test d
 | Auth sans session : `signup`, `signin`, `password/*`, `verify-email`, `email/confirm`, `deletion/cancel`, `GET /auth/*`, `oauth/pending`, `oauth/complete`, `POST /api/waitlist` | ✓ (Turnstile, § 8) | ✓ | ✓ | — | ✓ (banni : refusé) | ✓ | ✓ |
 | `signout`, `resend-verification`, `reauth` | 401 | ✓ | ✓ | — | ✓ | ✓ | ✓ |
 | `POST /api/auth/mfa/*` | 401 | 403 | 403 | — | 403 | ✓ | ✓ |
-| Compte : `GET/PATCH /api/me`, `GET /api/me/account`, `/api/me/sessions*`, `email`, `password`, `oauth/*`, `terms/accept` (v1.x, T-70), `decisions`, `GET /api/me/photos`, `POST /api/me/deletion` | 401 | ✓ | ✓ | — | ✓ (PATCH bio : 403) | ✓ | ✓ (dernier admin : suppression 409) |
+| Compte : `GET/PATCH /api/me`, `GET /api/me/account`, `/api/me/sessions*`, `email`, `password`, `oauth/*`, `terms/accept` (v1.x, T-70), `decisions`, `GET /api/me/photos`, `GET /api/me/likes`, `POST /api/me/deletion` | 401 | ✓ | ✓ | — | ✓ (PATCH bio : 403) | ✓ | ✓ (dernier admin : suppression 409) |
 | `POST /api/me/avatar-upload-url`, `avatar/complete` | 401 | 403 | ✓ | — | 403 | ✓ | ✓ |
 | `GET/PUT /api/me/social-links` (sa propre ressource ; liens masqués sur le profil d'un compte sanctionné ou de moins de 7 jours, US-82.5) | 401 | ✓ | ✓ | — | ✓ | ✓ | ✓ |
 | `POST /api/secrets/{slug}/attempt` (v1.x, T-73 ; flag désactivé ou aucune quête active → 404) | ✓ (indice affiché, progression non enregistrée, US-81.5) | ✓ | ✓ | — | ✓ | ✓ | ✓ |
@@ -152,7 +152,10 @@ Une ligne par groupe de routes de `03-architecture.md` § Inventaire ; le test d
 | `PATCH /api/comments/{id}` | 401 | 403 | 403 | ✓ (auteur, < 15 min) | 403 | 403 | 403 |
 | `DELETE /api/comments/{id}` | 401 | 403 | 403 | ✓ (auteur du commentaire ou de la capture) | ✓ (idem) | 403 (passer par la modération) | 403 (idem) |
 | `PUT/DELETE /api/comments/{id}/like` (T-57x, Q116) | 401 | ✓ | ✓ | 403 (son propre commentaire) | 403 | ✓ | ✓ |
+| Follows (v1.x, T-60) : `PUT/DELETE /api/users/{username}/follow`, `GET /api/feed` (flag désactivé → 404) | 401 | 403 (`follow`) | ✓ | 403 (`self_follow`) | 403 (`follow`) | ✓ | ✓ |
+| Collections (v1.x, T-61) : `/api/collections*` (flag désactivé → 404 ; privée → 404 hors propriétaire) | 401 (`GET /api/collections`, écritures) | 403 (écritures) | ✓ | ✓ | 403 (écritures) | ✓ | ✓ |
 | `/api/notifications*` (liste, compteur, lecture) | 401 | ✓ | ✓ | — | ✓ | ✓ | ✓ |
+| Notifications digest (v1.x, T-62) : `GET/POST /api/notifications/digest/unsubscribe` (jeton HMAC signé) | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ |
 | `POST /api/reports` | 401 | 403 | ✓ | 403 (son propre contenu) | 403 | ✓ | ✓ |
 | `POST /api/appeals` (v1.x, T-71) | 401 | ✓ | ✓ | ✓ (décision le concernant, sinon 404) | ✓ | ✓ | ✓ |
 | `GET /api/bug-reports/status`, `POST /api/bug-reports` | ✓ (« I can't sign in » seule) | ✓ (« I can't sign in » seule) | ✓ | — | ✓ | ✓ | ✓ |
@@ -161,4 +164,7 @@ Une ligne par groupe de routes de `03-architecture.md` § Inventaire ; le test d
 | `/api/admin/users/{id}/role`, `/settings`, `/legal` (v1.x, T-70) | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA + réauth) |
 | `/api/admin/secrets/*` (v1.x, T-74 ; actions auditées) | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA ; réauth < 5 min pour créer ou modifier une réponse) |
 | `/api/admin/game-versions/*`, `/zones/*`, `/invites/*`, `/waitlist`, `/audit`, `/bug-reports/*` | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA) |
+| Contests admin (v1.x, T-64a) : `/api/admin/contests*` | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA) |
+| Concours participation (v1.x, T-64b) : `/api/contests/{slug}/eligibility`, `POST/DELETE /entries` | 401 | 403 | ✓ (compte ≥ 7 j) | 403 (capture d’un autre) | 403 | ✓ | ✓ |
+| Dons (v1.1, T-68) : `POST /api/donations/checkout`, `POST /api/donations/webhook` (HMAC signé, flag désactivé → 404) | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ |
 | `/__test/*` | 404 en production pour tous ; preview uniquement (derrière Access) | | | | | | |

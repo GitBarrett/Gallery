@@ -7,5 +7,11 @@ import { requireContext } from '../../../platform/auth-context'
 export default defineEventHandler(async (event): Promise<LikeResponse> => {
   const { container, actor } = await requireContext(event)
   const { id } = await getValidatedRouterParams(event, PhotoParams.parse)
-  return orThrow(await container.social.likePhoto({ actor, photoId: id }))
+  const result = orThrow(await container.social.likePhoto({ actor, photoId: id }))
+  await container.contests.recordLikeSignal({
+    photoId: id,
+    userId: actor.id,
+    ip: getRequestIP(event, { xForwardedFor: true }) ?? '0.0.0.0',
+  })
+  return result
 })

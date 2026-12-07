@@ -117,6 +117,7 @@ describe('updateProfile', () => {
       comments: true,
       followers: true,
       contests: true,
+      weeklyDigest: true,
     })
   })
 

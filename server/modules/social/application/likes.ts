@@ -13,7 +13,7 @@ export type SocialError =
   | { kind: 'rate_limited'; retryAfterSeconds: number }
   | { kind: 'invalid'; field: string; reason: string }
   /** A comment of another member (US-31.3, US-31.4), or older than its 15 minutes of edition. */
-  | { kind: 'forbidden'; reason: 'not_author' | 'edit_window' }
+  | { kind: 'forbidden'; reason: 'not_author' | 'edit_window' | 'self_follow' }
 type Deps = { uow: UnitOfWork<LikesRepository>; limiter: RateLimiter; thresholds: () => Promise<QualityThresholds> }
 type Liked = { liked: boolean; likes: number }
 

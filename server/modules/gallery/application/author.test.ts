@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { decodeCursor } from '../domain/cursor'
-import { authorCaptures } from './author'
+import { authorCaptures, myLikedCaptures } from './author'
 import type { GalleryRepository, GridFilter, GridRow } from './grid'
 
 const thresholds = { uncommon: 3, rare: 15, epic: 50, legendary: 150 }
@@ -41,5 +41,23 @@ describe('authorCaptures', () => {
       ok: false,
       error: { kind: 'invalid', field: 'cursor', reason: 'unknown' },
     })
+  })
+})
+
+describe('myLikedCaptures', () => {
+  it('Q122 lists public captures liked by the member, newest first, by pages', async () => {
+    const rows = [row(3), row(2), row(1)]
+    const grid = vi.fn<GalleryRepository['grid']>(async (f: GridFilter) => rows.slice(0, f.limit))
+    const list = myLikedCaptures({ repo: { grid }, thresholds: async () => thresholds })
+    const first = await list({ userId: 'u-1', limit: 2 })
+    if (!first.ok) throw new Error('refused')
+    expect(grid).toHaveBeenCalledWith({
+      likedByUserId: 'u-1',
+      minLikes: 0,
+      sort: 'recent',
+      after: undefined,
+      limit: 3,
+    })
+    expect(first.value.items).toHaveLength(2)
   })
 })

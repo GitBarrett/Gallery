@@ -1,6 +1,6 @@
 // Notification preferences (US-35.4): the types a member may turn off. Moderation decisions and quality tiers
 // cannot be turned off, so they have no preference.
-export const NOTIFICATION_PREFS = ['likes', 'comments', 'followers', 'contests'] as const
+export const NOTIFICATION_PREFS = ['likes', 'comments', 'followers', 'contests', 'weeklyDigest'] as const
 export type NotificationPref = (typeof NOTIFICATION_PREFS)[number]
 export type NotificationPrefs = Record<NotificationPref, boolean>
 

@@ -2,7 +2,7 @@ import { and, asc, count, desc, eq, gte, lt, lte, notInArray, or, sql, type SQL 
 import { avatarPath } from '../../../../shared/domain/avatar-file'
 import { TIME_OF_DAY_RANGES } from '../../../../shared/domain/time-of-day'
 import type { Db, Transaction } from '../../../db/client'
-import { gameVersions, photoMetadata, photos, photoTags, tags, users, zones } from '../../../db/schema'
+import { follows, gameVersions, likes, photoMetadata, photos, photoTags, tags, users, zones } from '../../../db/schema'
 import type { GalleryRepository, GridFilter } from '../application/grid'
 import type { GalleryPhotos } from '../application/photo'
 import type { GalleryHome } from '../application/home'
@@ -207,6 +207,12 @@ export const drizzleGalleryRepository = (
           filter.zoneId ? eq(photoMetadata.zoneId, filter.zoneId) : undefined,
           filter.authorId ? eq(photos.userId, filter.authorId) : undefined,
           filter.authorUsername ? sql`lower(${users.username}) = lower(${filter.authorUsername})` : undefined,
+          filter.likedByUserId
+            ? sql`exists (select 1 from ${likes} where ${likes.photoId} = ${photos.id} and ${likes.userId} = ${filter.likedByUserId}::uuid)`
+            : undefined,
+          filter.followedByUserId
+            ? sql`exists (select 1 from ${follows} where ${follows.followedId} = ${photos.userId} and ${follows.followerId} = ${filter.followedByUserId}::uuid)`
+            : undefined,
           filter.exclude?.length ? notInArray(photos.id, filter.exclude) : undefined,
           filter.publishedSince ? gte(photos.publishedAt, filter.publishedSince) : undefined,
           timeOfDay(filter.timeOfDay),

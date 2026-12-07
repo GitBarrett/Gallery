@@ -17,6 +17,10 @@ export interface GridFilter {
   authorId?: string
   /** The author by their username, any case (the profile, US-05.3). */
   authorUsername?: string
+  /** Captures liked by this member (Q122, T-57ao: own profile "Liked" tab). */
+  likedByUserId?: string
+  /** Captures from photographers followed by this member (US-33.1, T-60: /following feed). */
+  followedByUserId?: string
   exclude?: string[] // capture ids left out (the page shown, those already picked)
   publishedSince?: Date
   /** A search (US-21, ADR-007): the text, the zone it names, the tags it may name. */

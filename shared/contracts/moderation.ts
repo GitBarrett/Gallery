@@ -88,3 +88,27 @@ export type LiftBody = z.infer<typeof LiftBody>
 /** POST /api/admin/moderation/ban (US-53.3, US-53.4): an admin after the TOTP and a reauthentication < 5 min. */
 export const BanBody = z.strictObject({ userId: z.uuid(), reason, rule })
 export type BanBody = z.infer<typeof BanBody>
+
+/** POST /api/appeals (US-52.5, v1.x, T-71): 20..2000 chars, 1 appeal per decision within 6 months. */
+export const CreateAppealBody = z.strictObject({
+  decisionId: z.uuid(),
+  message: z.string().trim().min(20).max(2000),
+})
+export type CreateAppealBody = z.infer<typeof CreateAppealBody>
+
+/** POST /api/admin/appeals/{id}/resolve (US-52.4, v1.x, T-71): handled by another moderator. */
+export const ResolveAppealBody = z.strictObject({
+  outcome: z.enum(['upheld', 'overturned']),
+  reason: z.string().trim().min(5).max(500),
+})
+export type ResolveAppealBody = z.infer<typeof ResolveAppealBody>
+
+export const AppealItem = z.strictObject({
+  id: z.uuid(),
+  decisionId: z.uuid(),
+  userId: z.uuid(),
+  message: z.string(),
+  status: z.enum(['pending', 'upheld', 'overturned']),
+  createdAt: z.iso.datetime(),
+})
+export type AppealItem = z.infer<typeof AppealItem>

@@ -225,8 +225,122 @@
       "cancel": "Annuler"
     }
   },
+  "ads": {
+    "label": "Publicité"
+  },
+  "achievements": {
+    "title": "Hauts faits",
+    "earned": "Haut fait accompli",
+    "summary": "{unlocked} / {total} débloqués",
+    "points": "Points de hauts faits",
+    "pts": "pts",
+    "categoriesLabel": "Catégories de hauts faits",
+    "unlocked": "Débloqué",
+    "empty": "Aucun haut fait débloqué pour l’instant.",
+    "viewAll": "Voir tous les hauts faits",
+    "profileSummary": "{points} pts de hauts faits · {count} débloqués",
+    "categories": {
+      "all": "Tous",
+      "exploration": "Exploration",
+      "rarity": "Rareté",
+      "social": "Social",
+      "contests": "Concours",
+      "feats": "Tours de force"
+    },
+    "items": {
+      "first_shot": { "title": "Première lueur", "desc": "Publier votre première capture." },
+      "chronicler": { "title": "Chroniqueur d’Azeroth", "desc": "Publier 10 captures." },
+      "archivist": { "title": "Grand archiviste", "desc": "Publier 50 captures." },
+      "uncommon_eye": { "title": "Œil attentif", "desc": "Atteindre la qualité Inhabituelle sur une capture." },
+      "epic_eye": { "title": "Cadrage épique", "desc": "Atteindre la qualité Épique sur une capture." },
+      "legendary_shot": { "title": "Capture légendaire", "desc": "Atteindre la qualité Légendaire sur une capture." },
+      "crowd_pleaser": { "title": "Apprécié du public", "desc": "Recevoir 25 j’aime sur vos captures." },
+      "renowned_photographer": { "title": "Photographe renommé", "desc": "Recevoir 150 j’aime sur vos captures." },
+      "curator": { "title": "Conservateur", "desc": "Créer une collection publique." },
+      "contest_participant": { "title": "Compétiteur", "desc": "Participer à un concours de captures." },
+      "contest_podium": { "title": "Sur le podium", "desc": "Monter sur le podium d’un concours." },
+      "contest_champion": { "title": "Grand champion", "desc": "Remporter la 1re place d’un concours." },
+      "ninja_looter": { "title": "Ninja Looter", "desc": "Cliquer sur Besoin lors d’un tirage secret." },
+      "supporter": { "title": "Mécène d’Azeroth", "desc": "Soutenir Legendary Shots par un don." },
+      "secret_keeper": { "title": "Gardien de la Capture Perdue", "desc": "Terminer une quête secrète." }
+    }
+  },
+  "secrets": {
+    "trigger": "Ouvrir le terminal secret",
+    "terminalTitle": "Terminal secret",
+    "promptPlaceholder": "Tapez une réponse et appuyez sur Entrée…",
+    "submit": "Valider",
+    "close": "Fermer",
+    "wrong": "Rien ne répond dans l’ombre.",
+    "signInPrompt": "Connectez-vous pour sauvegarder votre progression.",
+    "completed": "Quête terminée ! Badge et titre débloqués.",
+    "hallTitle": "Hall des Chercheurs",
+    "hallEmpty": "Aucun chercheur pour l’instant.",
+    "withdraw": "Me retirer",
+    "withdrawn": "Retiré du Hall des Chercheurs.",
+    "hallToggle": "Hall des Chercheurs"
+  },
+  "secretsAdmin": {
+    "title": "Quêtes secrètes",
+    "slug": "Slug",
+    "titleEn": "Titre anglais",
+    "titleFr": "Titre français",
+    "badgeKey": "Clé du badge",
+    "create": "Créer la quête",
+    "activate": "Activer",
+    "close": "Clôturer",
+    "steps": "{count} étapes",
+    "stepOrder": "Étape n°",
+    "answer": "Réponse (stockée en HMAC seul)",
+    "clueEn": "Indice anglais",
+    "clueFr": "Indice français",
+    "addStep": "Enregistrer l’étape"
+  },
+  "easterEggs": {
+    "lootTitle": "Tirage de butin légendaire",
+    "wonLegendary": "Vous avez gagné : [Legendary Shot]",
+    "need": "Besoin",
+    "greed": "Cupidité",
+    "pass": "Passer",
+    "stopPoking": "Arrêtez de me cliquer dessus !",
+    "mrglEmpty": "Mrgl mrgl, aucune capture trouvée",
+    "anniversary": "Joyeux anniversaire, Azeroth"
+  },
+  "appeals": {
+    "title": "Contester cette décision",
+    "hint": "Expliquez pourquoi cette décision devrait être réexaminée (20 à 2000 caractères).",
+    "submit": "Envoyer le recours",
+    "sent": "Votre recours a été enregistré et sera examiné par un autre modérateur."
+  },
+  "termsUpdate": {
+    "title": "Mise à jour des Conditions ({version})",
+    "text": "Nos conditions d’utilisation ont été mises à jour. Acceptez la nouvelle version pour continuer.",
+    "accept": "Accepter les conditions",
+    "deleteAccount": "Supprimer mon compte"
+  },
+  "donations": {
+    "title": "Soutenir le site",
+    "subtitle": "Les dons ponctuels aident à financer l’hébergement. Aucun avantage sur le classement, les concours ou la modération.",
+    "custom": "Montant libre (€)",
+    "minError": "Le montant minimum est de 2 €.",
+    "badgeOptIn": "Afficher le badge Supporter sur mon profil",
+    "submit": "Faire un don",
+    "thankYouTitle": "Merci pour votre soutien !",
+    "thankYouText": "Votre don est confirmé.",
+    "pendingText": "Votre paiement est en attente de confirmation.",
+    "cancelTitle": "Don annulé",
+    "cancelText": "Aucun paiement n’a été effectué. Vous pouvez revenir sur la page de soutien à tout moment.",
+    "backToSupport": "Retour au soutien",
+    "historyTitle": "Historique des dons"
+  },
   "settings": {
     "title": "Réglages",
+    "export": {
+      "title": "Exporter mes données",
+      "hint": "Demandez une archive de vos données et originaux (au plus une fois tous les 7 jours).",
+      "button": "Demander l’export",
+      "sent": "Votre export est prêt : un lien signé valable 7 jours vous a été envoyé par email."
+    },
     "avatar": {
       "title": "Avatar",
       "choose": "Choisir une image",
@@ -335,8 +449,11 @@
       "top": "Légendaire : le plus haut palier"
     },
     "settings": "Réglages",
+    "tabsLabel": "Sections du profil",
     "captures": "Captures",
+    "liked": "Aimées",
     "empty": "Aucune capture pour le moment",
+    "emptyLiked": "Aucune capture aimée pour le moment",
     "emptyOwn": "Vous n'avez encore publié aucune capture",
     "emptyOwnText": "Vos captures publiées apparaîtront ici, visibles de tous.",
     "website": "Site web",
@@ -345,6 +462,113 @@
     "cover": {
       "remove": "Retirer la couverture",
       "hint": "Ajoutez une couverture : « Mettre en couverture » sur une de vos captures, dans Mes captures."
+    }
+  },
+  "follow": {
+    "follow": "Suivre",
+    "following": "Suivi",
+    "unfollow": "Ne plus suivre",
+    "followers": "{count} abonné | {count} abonnés"
+  },
+  "following": {
+    "title": "Abonnements",
+    "description": "Captures récentes des photographes que vous suivez.",
+    "gridLabel": "Fil des abonnements",
+    "emptyTitle": "Votre fil d’abonnements est vide",
+    "emptyText": "Suivez des photographes pour voir leurs nouvelles captures ici. Voici quelques suggestions pour commencer :",
+    "explore": "Explorer la galerie",
+    "capturesCount": "{count} capture | {count} captures"
+  },
+  "collections": {
+    "title": "Collections",
+    "addTitle": "Enregistrer dans une collection",
+    "addAction": "Enregistrer",
+    "added": "Enregistrée dans {name}",
+    "createTitle": "Nouvelle collection",
+    "nameLabel": "Nom",
+    "namePlaceholder": "ex. Couchers de soleil en Pandarie",
+    "descriptionLabel": "Description",
+    "publicLabel": "Collection publique",
+    "privateBadge": "Privée",
+    "publicBadge": "Publique",
+    "createSubmit": "Créer et enregistrer",
+    "addToExisting": "Ajouter",
+    "empty": "Aucune collection pour le moment",
+    "emptyCaptures": "Aucune capture dans cette collection pour le moment",
+    "byAuthor": "par {username}",
+    "count": "{count} capture | {count} captures",
+    "delete": "Supprimer la collection",
+    "removePhoto": "Retirer de la collection",
+    "close": "Fermer"
+  },
+  "leaderboard": {
+    "title": "Classement",
+    "description": "Captures les plus aimées, actualisé toutes les 5 minutes.",
+    "periodLabel": "Période",
+    "periods": {
+      "week": "Cette semaine",
+      "month": "Ce mois-ci",
+      "all": "Tout temps"
+    },
+    "versionLabel": "Version",
+    "allVersions": "Toutes les versions",
+    "showMore": "Afficher les rangs 11 – 50",
+    "browseAll": "Parcourir les {count} par likes",
+    "yourBest": "Votre meilleure : #{rank} — {title}",
+    "nextMilestone": "À {count} place du #{target} | À {count} places du #{target}",
+    "topTen": "Dans le top 10 !",
+    "lowCount": "{count} sur 10 captures sur cette période — publiez la vôtre pour compléter le classement !",
+    "uploadCta": "Publier une capture",
+    "empty": "Aucune capture classée sur cette période pour le moment."
+  },
+  "contests": {
+    "title": "Concours",
+    "cancelledBadge": "Annulé",
+    "cancelReason": "Annulé : {reason}",
+    "emptyTitle": "Aucun concours pour le moment",
+    "emptyText": "Les quêtes photo saisonnières avec thème et podium communautaire apparaîtront ici.",
+    "current": "Quête en cours",
+    "upcoming": "À venir",
+    "archives": "Archives",
+    "podium": "Podium",
+    "winnerOf": "Gagnant : {title} par {username}",
+    "winnerBanner": "Gagnante du concours — {title}",
+    "acceptQuest": "Accepter la quête",
+    "withdraw": "Retirer ma participation",
+    "submitted": "Participation enregistrée !",
+    "captureRemoved": "capture supprimée",
+    "chooseCapture": "Choisir une capture éligible",
+    "submit": "Participer",
+    "close": "Fermer",
+    "memberReasons": {
+      "unverified": "Vérifiez votre email pour participer aux concours.",
+      "account_too_new": "Votre compte doit avoir au moins 7 jours pour participer.",
+      "suspended": "Les comptes suspendus ne peuvent pas participer aux concours.",
+      "contest_banned": "Votre compte est actuellement exclu des concours."
+    },
+    "captureReasons": {
+      "not_published": "Non publiée",
+      "zone": "Zone non éligible",
+      "version": "Version du jeu non éligible",
+      "date": "Hors dates du concours",
+      "already_entered": "Déjà inscrite à un concours"
+    },
+    "admin": {
+      "title": "Gérer les concours",
+      "create": "Créer un concours",
+      "publish": "Publier",
+      "cancel": "Annuler",
+      "cancelPrompt": "Motif d’annulation",
+      "slug": "Slug",
+      "titleEn": "Titre anglais",
+      "titleFr": "Titre français",
+      "descriptionEn": "Description anglaise",
+      "descriptionFr": "Description française",
+      "theme": "Thème",
+      "startsAt": "Début",
+      "endsAt": "Fin",
+      "blindVote": "Vote à l’aveugle",
+      "entries": "{count} participations"
     }
   },
   "notifications": {
@@ -418,6 +642,7 @@
     },
     "prefs": {
       "title": "Réglages des notifications",
+      "weeklyDigest": "Récapitulatif hebdomadaire par email (notifications non lues)",
       "legend": "Dans l'application",
       "likes": "Mentions J'aime sur mes captures",
       "comments": "Commentaires",

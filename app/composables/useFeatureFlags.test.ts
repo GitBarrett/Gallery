@@ -20,7 +20,13 @@ registerEndpoint('/api/settings/public', () => ({
 describe('useFeatureFlags', () => {
   it('US-56.3 shows the navigation entries of the flags enabled in the settings, hidden until known', async () => {
     const flags = useFeatureFlags()
-    expect(flags.value).toEqual({ leaderboard: false, contests: false, collections: false })
+    expect(flags.value).toEqual({
+      leaderboard: false,
+      contests: false,
+      collections: false,
+      ads: false,
+      donations: false,
+    })
     await vi.waitFor(() => expect(flags.value).toMatchObject({ leaderboard: true, contests: true, collections: false }))
   })
 })

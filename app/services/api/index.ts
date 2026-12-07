@@ -40,6 +40,44 @@ import type {
 import type { CommentBody, CommentEdited, CommentItem, CommentsResponse } from '~~/shared/contracts/comments'
 import type { PublicSettings } from '~~/shared/contracts/settings'
 import type {
+  CreateDonationBody,
+  DonationCheckoutResponse,
+  DonationStatusResponse,
+  MyDonationsResponse,
+} from '~~/shared/contracts/donations'
+import type { LeaderboardQuery, LeaderboardResponse } from '~~/shared/contracts/leaderboard'
+import type { AchievementsResponse } from '~~/shared/contracts/achievements'
+import type {
+  AddSecretStepBody,
+  AdminSecretQuestView,
+  CreateSecretQuestBody,
+  HallOfSeekersResponse,
+  SecretAttemptBody,
+  SecretAttemptResponse,
+  SetSecretQuestStatusBody,
+} from '~~/shared/contracts/secrets'
+import type {
+  CancelContestBody,
+  ContestEligibilityResponse,
+  ContestEntriesResponse,
+  ContestSummary,
+  ContestWinnerForPhotoResponse,
+  ContestsListResponse,
+  CreateContestBody,
+  SubmitContestEntryBody,
+  UpdateContestBody,
+} from '~~/shared/contracts/contests'
+import type {
+  AddCollectionPhotoBody,
+  CollectionDetailResponse,
+  CollectionsResponse,
+  CollectionSummary,
+  CreateCollectionBody,
+  FollowingFeedResponse,
+  FollowStateResponse,
+  UpdateCollectionBody,
+} from '~~/shared/contracts/social'
+import type {
   AccountResponse,
   EmailChangeBody,
   ForgotPasswordBody,
@@ -75,11 +113,13 @@ import type {
   WaitlistListResponse,
 } from '~~/shared/contracts/admin'
 import type {
+  AppealItem,
+  BanBody,
+  CreateAppealBody,
+  DecisionBody,
+  LiftBody,
   QueueItem,
   QueueResponse,
-  DecisionBody,
-  BanBody,
-  LiftBody,
   RemoveLinkBody,
   SanctionBody,
   UndoBody,
@@ -191,6 +231,74 @@ export const api = {
       { query: cursor ? { cursor } : {} },
       fetch,
     ),
+  // Captures liked by the signed-in member (Q122, T-57ao): own profile "Liked" tab
+  myLikes: (cursor?: string, fetch?: typeof $fetch) =>
+    call<PhotosResponse>('/api/me/likes', { query: cursor ? { cursor } : {} }, fetch),
+  // Data export (US-06, v1.x, T-65): 1 export per 7 days
+  requestDataExport: () => call<{ id: string; expiresAt: string }>('/api/me/export', { method: 'POST' }),
+  // Donations (US-76, US-77, US-78, v1.1, T-68, T-69)
+  createDonation: (body: CreateDonationBody) =>
+    call<DonationCheckoutResponse>('/api/donations/checkout', { method: 'POST', body }),
+  donationStatus: (ref: string, fetch?: typeof $fetch) =>
+    call<DonationStatusResponse>('/api/donations/status', { query: { ref } }, fetch),
+  myDonations: (fetch?: typeof $fetch) => call<MyDonationsResponse>('/api/me/donations', {}, fetch),
+  // Legal / Terms versions (US-74.2, US-74.3, v1.x, T-70)
+  legalStatus: (fetch?: typeof $fetch) =>
+    call<{
+      currentVersion: string
+      upcoming: { version: string; summaryEn: string; summaryFr: string; effectiveAt: string } | null
+    }>('/api/legal/status', {}, fetch),
+  acceptTerms: () => call<{ version: string }>('/api/me/terms/accept', { method: 'POST' }),
+  // Appeals (US-52.4, US-52.5, v1.x, T-71)
+  submitAppeal: (body: CreateAppealBody) => call<AppealItem>('/api/appeals', { method: 'POST', body }),
+  // Easter eggs (US-80.2, v1.x, T-72)
+  claimNinjaLooter: () => call<{ badge: 'ninja_looter' }>('/api/me/badges/ninja-looter', { method: 'POST' }),
+  // Secret quests player (US-81.1, US-81.4, v1.x, T-73)
+  attemptSecret: (slug: string, body: SecretAttemptBody) =>
+    call<SecretAttemptResponse>(`/api/secrets/${encodeURIComponent(slug)}/attempt`, { method: 'POST', body }),
+  secretHall: (slug: string, fetch?: typeof $fetch) =>
+    call<HallOfSeekersResponse>(`/api/secrets/${encodeURIComponent(slug)}/hall`, {}, fetch),
+  withdrawSecretHall: (slug: string) =>
+    call<{ ok: boolean }>(`/api/secrets/${encodeURIComponent(slug)}/hall`, { method: 'DELETE' }),
+  // Achievements (Hauts faits)
+  achievements: (fetch?: typeof $fetch) => call<AchievementsResponse>('/api/achievements', {}, fetch),
+  userAchievements: (username: string, fetch?: typeof $fetch) =>
+    call<AchievementsResponse>(`/api/users/${encodeURIComponent(username)}/achievements`, {}, fetch),
+  // Secret quests admin (US-81.6, v1.x, T-74)
+  adminSecrets: (fetch?: typeof $fetch) => call<{ items: AdminSecretQuestView[] }>('/api/admin/secrets', {}, fetch),
+  createSecretQuest: (body: CreateSecretQuestBody) =>
+    call<AdminSecretQuestView>('/api/admin/secrets', { method: 'POST', body }),
+  addSecretStep: (id: string, body: AddSecretStepBody) =>
+    call<{ ok: boolean }>(`/api/admin/secrets/${id}/steps`, { method: 'POST', body }),
+  setSecretQuestStatus: (id: string, body: SetSecretQuestStatusBody) =>
+    call<AdminSecretQuestView>(`/api/admin/secrets/${id}/status`, { method: 'POST', body }),
+  // Follows and following feed (US-33, v1.x, T-60)
+  followState: (username: string, fetch?: typeof $fetch) =>
+    call<FollowStateResponse>(`/api/users/${encodeURIComponent(username)}/follow`, {}, fetch),
+  followUser: (username: string) =>
+    call<FollowStateResponse>(`/api/users/${encodeURIComponent(username)}/follow`, { method: 'PUT' }),
+  unfollowUser: (username: string) =>
+    call<FollowStateResponse>(`/api/users/${encodeURIComponent(username)}/follow`, { method: 'DELETE' }),
+  followingFeed: (cursor?: string, fetch?: typeof $fetch) =>
+    call<FollowingFeedResponse>('/api/feed', { query: cursor ? { cursor } : {} }, fetch),
+  // Collections (US-34, v1.x, T-61)
+  myCollections: (fetch?: typeof $fetch) => call<CollectionsResponse>('/api/collections', {}, fetch),
+  userCollections: (username: string, fetch?: typeof $fetch) =>
+    call<CollectionsResponse>(`/api/users/${encodeURIComponent(username)}/collections`, {}, fetch),
+  createCollection: (body: CreateCollectionBody) =>
+    call<CollectionSummary>('/api/collections', { method: 'POST', body }),
+  collection: (id: string, cursor?: string, fetch?: typeof $fetch) =>
+    call<CollectionDetailResponse>(`/api/collections/${id}`, { query: cursor ? { cursor } : {} }, fetch),
+  updateCollection: (id: string, body: UpdateCollectionBody) =>
+    call<{ id: string; name: string; description: string | null; isPublic: boolean }>(`/api/collections/${id}`, {
+      method: 'PATCH',
+      body,
+    }),
+  deleteCollection: (id: string) => call<unknown>(`/api/collections/${id}`, { method: 'DELETE' }),
+  addToCollection: (id: string, body: AddCollectionPhotoBody) =>
+    call<unknown>(`/api/collections/${id}/photos`, { method: 'POST', body }),
+  removeFromCollection: (id: string, photoId: string) =>
+    call<unknown>(`/api/collections/${id}/photos/${photoId}`, { method: 'DELETE' }),
   // Comments (US-31): newest first by pages; 400 text out of the rules or Turnstile asked, 403, 429
   comments: (photoId: string, cursor?: string, fetch?: typeof $fetch) =>
     call<CommentsResponse>(`/api/photos/${photoId}/comments`, { query: cursor ? { cursor } : {} }, fetch),
@@ -210,6 +318,30 @@ export const api = {
   download: (photoId: string) => call<DownloadResponse>(`/api/photos/${photoId}/download`, { method: 'POST' }),
   // The home (US-24, US-70.4): hero, capture of the week, latest captures
   home: (fetch?: typeof $fetch) => call<HomeResponse>('/api/home', {}, fetch),
+  // Leaderboard (US-22, US-70.3, v1.x, T-63)
+  leaderboard: (query: LeaderboardQuery, fetch?: typeof $fetch) =>
+    call<LeaderboardResponse>('/api/leaderboard', { query }, fetch),
+  // Contests (US-40, US-46, v1.x, T-64a)
+  contests: (fetch?: typeof $fetch) => call<ContestsListResponse>('/api/contests', {}, fetch),
+  contest: (slug: string, fetch?: typeof $fetch) =>
+    call<ContestSummary>(`/api/contests/${encodeURIComponent(slug)}`, {}, fetch),
+  contestWinner: (photoId: string, fetch?: typeof $fetch) =>
+    call<ContestWinnerForPhotoResponse>('/api/contests/winner', { query: { photoId } }, fetch),
+  adminContests: (fetch?: typeof $fetch) => call<ContestsListResponse>('/api/admin/contests', {}, fetch),
+  createContest: (body: CreateContestBody) => call<ContestSummary>('/api/admin/contests', { method: 'POST', body }),
+  publishContest: (id: string) => call<ContestSummary>(`/api/admin/contests/${id}/publish`, { method: 'POST' }),
+  updateContest: (id: string, body: UpdateContestBody) =>
+    call<ContestSummary>(`/api/admin/contests/${id}`, { method: 'PATCH', body }),
+  cancelContest: (id: string, body: CancelContestBody) =>
+    call<ContestSummary>(`/api/admin/contests/${id}/cancel`, { method: 'POST', body }),
+  contestEligibility: (slug: string, fetch?: typeof $fetch) =>
+    call<ContestEligibilityResponse>(`/api/contests/${encodeURIComponent(slug)}/eligibility`, {}, fetch),
+  contestEntries: (slug: string, fetch?: typeof $fetch) =>
+    call<ContestEntriesResponse>(`/api/contests/${encodeURIComponent(slug)}/entries`, {}, fetch),
+  submitContestEntry: (slug: string, body: SubmitContestEntryBody) =>
+    call<unknown>(`/api/contests/${encodeURIComponent(slug)}/entries`, { method: 'POST', body }),
+  withdrawContestEntry: (slug: string) =>
+    call<unknown>(`/api/contests/${encodeURIComponent(slug)}/entries`, { method: 'DELETE' }),
   // Upload form (US-10, US-11): catalogue reads, then the presigned URL and the completion (03 § Pipeline image)
   gameVersions: (fetch?: typeof $fetch) => call<GameVersionsResponse>('/api/game-versions', {}, fetch),
   suggestTags: (q: string) => call<TagSuggestResponse>('/api/tags/suggest', { query: { q } }),

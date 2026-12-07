@@ -1,8 +1,11 @@
 import type { Result } from '../../../../shared/domain/result'
 import { AppError } from '../../../platform/http-errors'
+import type { AppealError } from '../application/appeals'
 import type { ModerationError } from '../application/reports'
 
-export function orThrow<R extends Result<unknown, ModerationError>>(result: R): Extract<R, { ok: true }>['value'] {
+export function orThrow<R extends Result<unknown, ModerationError | AppealError>>(
+  result: R,
+): Extract<R, { ok: true }>['value'] {
   if (result.ok) return result.value as Extract<R, { ok: true }>['value']
   const error = result.error
   if (error.kind === 'rate_limited')

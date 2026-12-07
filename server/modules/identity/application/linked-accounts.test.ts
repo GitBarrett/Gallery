@@ -80,7 +80,7 @@ describe('getAccount', () => {
       email: 'ash@example.com',
       hasPassword: false,
       providers: ['google', 'battlenet'],
-      notificationPrefs: { likes: true, comments: true, followers: true, contests: true },
+      notificationPrefs: { likes: true, comments: true, followers: true, contests: true, weeklyDigest: true },
       faction: null,
       announcements: false,
     })

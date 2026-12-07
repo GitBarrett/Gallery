@@ -2,6 +2,7 @@
 // Grid of the PLP: the masonry of tiles, then infinite scroll (US-20.2): the next page loads when the end of the grid
 // comes near; the « Load more » button does the same from the keyboard or without IntersectionObserver. After the
 // last page: « You've seen everything ».
+import AdSlot from '~/features/ads/AdSlot.vue'
 import GalleryMasonry from './GalleryMasonry.vue'
 import type { GridCapture } from './useGalleryFeed'
 
@@ -16,6 +17,13 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ more: [] }>()
 const { t } = useI18n()
+const flags = useFeatureFlags()
+const chunks = computed(() => {
+  if (!flags.value.ads || props.captures.length <= 24) return [props.captures]
+  const out: GridCapture[][] = []
+  for (let i = 0; i < props.captures.length; i += 24) out.push(props.captures.slice(i, i + 24))
+  return out
+})
 
 const end = ref<HTMLElement>()
 let observer: IntersectionObserver | undefined
@@ -43,7 +51,10 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <div class="gallery">
-    <GalleryMasonry :captures="captures" :label="label" :progress="progress" />
+    <template v-for="(chunk, idx) in chunks" :key="idx">
+      <GalleryMasonry :captures="chunk" :label="label" :progress="progress" />
+      <AdSlot v-if="flags.ads && idx < chunks.length - 1" placement="grid" />
+    </template>
     <div ref="end" class="end">
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <p v-if="done" class="done">{{ t('gallery.end') }}</p>

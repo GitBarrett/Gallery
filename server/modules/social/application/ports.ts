@@ -88,3 +88,79 @@ export interface LikesRepository {
   /** Records that the author was told of `tier` (0–4); false when they already were of it or a higher one. */
   raiseNotifiedTier(photoId: string, tier: number): Promise<boolean>
 }
+
+export interface FollowTarget {
+  id: string
+  username: string
+}
+
+export interface SuggestedAuthor {
+  username: string
+  avatarKey: string | null
+  capturesCount: number
+}
+
+/** Port: photographer follows (US-33, T-60). */
+export interface FollowsRepository {
+  findTarget(username: string): Promise<FollowTarget | null>
+  follow(followerId: string, followedId: string): Promise<{ changed: boolean; followers: number }>
+  unfollow(followerId: string, followedId: string): Promise<{ followers: number }>
+  state(followerId: string | null, followedId: string): Promise<{ following: boolean; followers: number }>
+  suggestedPhotographers(viewerId: string, limit: number): Promise<SuggestedAuthor[]>
+}
+
+export interface StoredCollection {
+  id: string
+  userId: string
+  ownerUsername: string
+  name: string
+  description: string | null
+  isPublic: boolean
+  createdAt: Date
+}
+
+export interface CollectionSummaryRow {
+  id: string
+  name: string
+  description: string | null
+  isPublic: boolean
+  photoCount: number
+  coverPhotoId: string | null
+  createdAt: Date
+}
+
+export interface CollectionPhotoRow {
+  id: string
+  title: string
+  width: number
+  height: number
+  author: { username: string }
+  zone: { slug: string; nameEn: string; nameFr: string } | null
+  likes: number
+  publishedAt: Date
+  addedAt: Date
+}
+
+/** Port: member collections (US-34, US-12.2, T-61). */
+export interface CollectionsRepository {
+  countByUser(userId: string): Promise<number>
+  listByUser(userId: string, publicOnly: boolean): Promise<CollectionSummaryRow[]>
+  findOwnerByUsername(username: string): Promise<{ id: string; username: string } | null>
+  create(input: {
+    userId: string
+    name: string
+    description: string | null
+    isPublic: boolean
+  }): Promise<StoredCollection>
+  findById(id: string): Promise<StoredCollection | null>
+  update(
+    id: string,
+    patch: { name?: string; description?: string | null; isPublic?: boolean },
+  ): Promise<StoredCollection | null>
+  delete(id: string): Promise<boolean>
+  countPhotos(collectionId: string): Promise<number>
+  isPublicPhoto(photoId: string): Promise<boolean>
+  addPhoto(collectionId: string, photoId: string): Promise<void>
+  removePhoto(collectionId: string, photoId: string): Promise<boolean>
+  listPhotos(collectionId: string, query: { after?: Date; limit: number }): Promise<CollectionPhotoRow[]>
+}

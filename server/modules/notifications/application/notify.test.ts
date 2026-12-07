@@ -4,7 +4,7 @@ import { inMemoryNotificationsRepository } from '../../../../tests/fakes/in-memo
 import type { NotificationPrefs } from '../../../../shared/domain/notification-prefs'
 import { notify, purgeNotifications } from './notify'
 
-const all: NotificationPrefs = { likes: true, comments: true, followers: true, contests: true }
+const all: NotificationPrefs = { likes: true, comments: true, followers: true, contests: true, weeklyDigest: true }
 const [author, ash, tyrande, photoId] = [
   crypto.randomUUID(),
   crypto.randomUUID(),
@@ -54,7 +54,13 @@ describe('notify', () => {
   })
 
   it('US-35.4 creates nothing for a type the recipient turned off, but always a moderation decision', async () => {
-    const { rows, at } = setup({ likes: false, comments: false, followers: false, contests: false })
+    const { rows, at } = setup({
+      likes: false,
+      comments: false,
+      followers: false,
+      contests: false,
+      weeklyDigest: false,
+    })
     const run = at('2026-11-24T10:00:00Z')
     await run({ type: 'like', userId: author, photoId, actorId: ash })
     await run({ type: 'comment', userId: author, photoId, commentId: tyrande, actorId: ash })

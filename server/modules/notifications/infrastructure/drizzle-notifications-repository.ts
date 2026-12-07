@@ -1,7 +1,7 @@
-import { and, count, desc, eq, gte, isNull, lt, sql } from 'drizzle-orm'
+import { and, count, desc, eq, gte, isNotNull, isNull, lt, sql } from 'drizzle-orm'
 import type { Db, Transaction } from '../../../db/client'
-import { notifications } from '../../../db/schema'
-import type { NotificationsRepository } from '../application/ports'
+import { notifications, users } from '../../../db/schema'
+import type { DigestCandidate, DigestRepository, NotificationsRepository } from '../application/ports'
 import type { NotificationType } from '../domain/notifications'
 
 export const drizzleNotificationsRepository = (db: Db | Transaction): NotificationsRepository => ({
@@ -71,5 +71,59 @@ export const drizzleNotificationsRepository = (db: Db | Transaction): Notificati
   },
   async purgeBefore(before) {
     await db.delete(notifications).where(lt(notifications.createdAt, before))
+  },
+})
+
+export const drizzleDigestRepository = (db: Db | Transaction): DigestRepository => ({
+  async digestCandidates(since) {
+    const rows = await db
+      .select({
+        userId: users.id,
+        email: users.email,
+        username: users.username,
+        locale: users.locale,
+        type: notifications.type,
+        n: count(),
+      })
+      .from(notifications)
+      .innerJoin(users, eq(notifications.userId, users.id))
+      .where(
+        and(
+          isNull(notifications.readAt),
+          gte(notifications.createdAt, since),
+          eq(users.status, 'active'),
+          isNotNull(users.emailVerifiedAt),
+          isNotNull(users.email),
+          sql`coalesce((${users.notificationPrefs}->>'weeklyDigest')::boolean, true) = true`,
+        ),
+      )
+      .groupBy(users.id, users.email, users.username, users.locale, notifications.type)
+
+    const grouped = new Map<string, DigestCandidate>()
+    for (const row of rows) {
+      if (!row.email) continue
+      const existing = grouped.get(row.userId) ?? {
+        userId: row.userId,
+        email: row.email,
+        username: row.username,
+        locale: row.locale === 'fr' ? 'fr' : 'en',
+        totalUnread: 0,
+        byType: {},
+      }
+      const type = row.type as NotificationType
+      existing.totalUnread += row.n
+      existing.byType[type] = (existing.byType[type] ?? 0) + row.n
+      grouped.set(row.userId, existing)
+    }
+    return [...grouped.values()]
+  },
+
+  async disableWeeklyDigest(userId) {
+    await db
+      .update(users)
+      .set({
+        notificationPrefs: sql`coalesce(${users.notificationPrefs}, '{}'::jsonb) || '{"weeklyDigest":false}'::jsonb`,
+      })
+      .where(eq(users.id, userId))
   },
 })

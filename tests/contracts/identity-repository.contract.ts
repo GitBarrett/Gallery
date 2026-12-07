@@ -37,7 +37,7 @@ export function identityRepositoryContract(name: string, make: () => Promise<Ide
         email: ash.email,
         username: ash.username,
         locale: 'fr',
-        notificationPrefs: { likes: true, comments: true, followers: true, contests: true },
+        notificationPrefs: { likes: true, comments: true, followers: true, contests: true, weeklyDigest: true },
         faction: null,
         announcements: false,
       })
@@ -217,6 +217,7 @@ export function identityRepositoryContract(name: string, make: () => Promise<Ide
         comments: true,
         followers: false,
         contests: true,
+        weeklyDigest: true,
       })
     })
 

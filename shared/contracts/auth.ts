@@ -133,6 +133,7 @@ export const AccountResponse = z.strictObject({
     comments: z.boolean(),
     followers: z.boolean(),
     contests: z.boolean(),
+    weeklyDigest: z.boolean(),
   } satisfies Record<NotificationPref, unknown>),
   faction: z.enum(FACTIONS).nullable(), // T-57p: the continent offered first at upload
   announcements: z.boolean(), // T-57r: consent to announcement emails
@@ -212,6 +213,7 @@ export const MeUpdateBody = z
         comments: z.boolean().optional(),
         followers: z.boolean().optional(),
         contests: z.boolean().optional(),
+        weeklyDigest: z.boolean().optional(),
       } satisfies Record<NotificationPref, unknown>)
       .optional(),
   })
