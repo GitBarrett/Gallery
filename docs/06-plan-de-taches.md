@@ -667,8 +667,12 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   qualité, zone et heure du jeu, réglages, personnage, dimensions, « Utiliser » en vert, légende en citation,
   publication, téléchargements et vues ; carte auteur ; étiquettes. Tests : C.
 
-- [ ] **T-57ak Compteurs du profil et onglet « Aimées »** — Q122 (US-05). Captures, J'aime reçus, Captures
-  légendaires ; Abonnés et Victoires derrière leurs drapeaux ; « Aimées » sur son propre profil seul. Tests : U, C, I.
+- [ ] **T-57ao Onglet « Aimées » du profil** — Q122 (US-05). Les captures aimées par le membre, sur son propre
+  profil seul (onglets Captures / Aimées de la maquette). Tests : U, C, I.
+
+- [x] **T-57ak Compteurs du profil** — Q122 (US-05.3). Captures, J'aime reçus, Captures légendaires, sur les captures
+  publiques et sous 10 masqués ; Abonnés et Victoires viendront avec T-60 et T-64 ; l'onglet « Aimées » passe en
+  T-57ao. Tests : U, C, I.
 
 - [ ] **T-57aj Info-bulle de qualité des galeries** — Q122 (US-71). Le « ? » des filtres ouvre une info-bulle au
   style des objets du jeu (titre Cinzel, qualité à gauche, seuil de j'aime à droite). Tests : C.
