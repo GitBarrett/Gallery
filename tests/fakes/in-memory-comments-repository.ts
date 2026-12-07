@@ -21,6 +21,8 @@ export function inMemoryCommentsRepository(
   clock: Clock,
   captures: Record<string, { authorId: string; public?: boolean }>,
   accounts: Record<string, Date> = {},
+  /** The most likes of a public capture by author (Q122); none: null. */
+  bestLikes: Record<string, number> = {},
 ) {
   const comments = new Map<string, Stored>()
   const row = ({ likedBy, deletedAt, ...c }: Stored, viewerId?: string) => ({
@@ -28,6 +30,7 @@ export function inMemoryCommentsRepository(
     deleted: deletedAt !== null,
     username: `name-of-${c.userId}`,
     avatarKey: null,
+    authorBestLikes: bestLikes[c.userId] ?? null,
     likes: likedBy.size,
     liked: viewerId !== undefined && likedBy.has(viewerId),
   })
@@ -47,7 +50,7 @@ export function inMemoryCommentsRepository(
       const fresh = { editedAt: null, likedBy: new Set<string>(), parentId: parentId ?? null, deletedAt: null }
       comments.set(id, { id, photoId, userId, body, createdAt, ...fresh })
       counts.set(photoId, counts.get(photoId)! + 1)
-      return { id, createdAt }
+      return { id, createdAt, authorBestLikes: bestLikes[userId] ?? null }
     },
     async find(id) {
       const c = comments.get(id)

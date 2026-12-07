@@ -37,6 +37,22 @@ async function world(tx: Transaction) {
 }
 
 describe('drizzleCommentsRepository', () => {
+  it('US-31.1 Q122 gives the most likes of a public capture of the author, on adding and listing', async () => {
+    await withRollback(async (tx) => {
+      const repo = drizzleCommentsRepository(tx)
+      const w = await world(tx)
+      const [version] = await tx.select().from(gameVersions).where(eq(gameVersions.slug, 'wow-forever'))
+      const own = { userId: w.fan.id, gameVersionId: version!.id, mime: 'image/png', bytes: 1, width: 1, height: 1 }
+      await tx.insert(photos).values([
+        { ...own, status: 'published', likesCount: 40 },
+        { ...own, status: 'published', likesCount: 12 },
+        { ...own, status: 'hidden', likesCount: 500 }, // never counted
+      ])
+      expect((await repo.add({ photoId: w.photoId, userId: w.fan.id, body: 'Nice' })).authorBestLikes).toBe(40)
+      expect((await repo.list(w.photoId, undefined, 5)).map((c) => c.authorBestLikes)).toEqual([40])
+    })
+  })
+
   it('US-31.1 US-31.3 US-31.4 adds, finds, edits and deletes a comment, the counter following', async () => {
     await withRollback(async (tx) => {
       const repo = drizzleCommentsRepository(tx)
@@ -64,6 +80,7 @@ describe('drizzleCommentsRepository', () => {
           userId: w.fan.id,
           username: w.fan.username,
           avatarKey: 'v1',
+          authorBestLikes: null, // no capture of their own
           createdAt,
           editedAt,
           likes: 0,

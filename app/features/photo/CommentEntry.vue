@@ -2,6 +2,7 @@
 // One comment of the photo page, root or reply (US-31, T-57y): as plain text (US-31.1); its author edits it for 15
 // minutes (US-31.3), its author or the capture's deletes it (US-31.4); a heart likes the comment of another member
 // (US-31.7); « Reply » opens the form of its thread (US-31.8). A deleted root kept for its replies: « [deleted] » only.
+// T-57an (Photo mockup, Q122): a card, the avatar border and the name in the colour of the author's best capture.
 import type { CommentItem } from '~~/shared/contracts/comments'
 import { canEditComment } from '~~/shared/domain/comments'
 import ReportButton from '~/features/moderation/ReportButton.vue'
@@ -50,11 +51,11 @@ async function like() {
   <article v-if="comment.deleted" class="comment deleted">
     <p class="body">{{ t('comments.deleted') }}</p>
   </article>
-  <article v-else class="comment">
-    <UiAvatar :src="comment.author!.avatarUrl" :name="author" />
+  <article v-else class="comment" :style="{ '--tier': `var(--quality-${comment.author!.quality})` }">
+    <UiAvatar :src="comment.author!.avatarUrl" :name="author" class="author-avatar" />
     <div class="content">
       <p class="meta">
-        <NuxtLink :to="localePath(`/u/${author}`)">{{ author }}</NuxtLink>
+        <NuxtLink :to="localePath(`/u/${author}`)" class="author">{{ author }}</NuxtLink>
         · <time :datetime="comment.createdAt">{{ when(comment.createdAt) }}</time>
         <span v-if="comment.editedAt"> · {{ t('comments.edited') }}</span>
       </p>
@@ -100,6 +101,22 @@ async function like() {
 .comment {
   display: flex;
   gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.author-avatar {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--tier);
+}
+
+.author {
+  color: var(--tier);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
 }
 
 .content,

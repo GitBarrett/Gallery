@@ -334,6 +334,8 @@ export function createContainer({
   const ids = uuidV7Generator(clock)
   const fetcher = (url: string, init?: RequestInit) => fetch(url, init)
   const identityUow = () => drizzleUnitOfWork(db(), drizzleIdentityRepository, outboxRelay(db(), queues, clock), logger)
+  // Q122: the colour of a comment author's name
+  const commentThresholds = async () => (await readSettings(logger))['quality.thresholds']
   const ipHashKey = () =>
     config.ipHashKey ?? (config.fakeProviders ? FAKE_IP_HASH_KEY : required(undefined, 'IP_HASH_KEY_CURRENT'))
   const human = () =>
@@ -549,7 +551,7 @@ export function createContainer({
         unlikePhoto({
           uow: drizzleUnitOfWork(db(), drizzleLikesRepository, outboxRelay(db(), queues, clock), logger),
         })(cmd),
-      listComments: (cmd) => listComments({ repo: drizzleCommentsRepository(db()) })(cmd),
+      listComments: (cmd) => listComments({ repo: drizzleCommentsRepository(db()), thresholds: commentThresholds })(cmd),
       postComment: (cmd) =>
         postComment({
           repo: drizzleCommentsRepository(db()),
@@ -557,6 +559,7 @@ export function createContainer({
           limiter: dbRateLimiter(db(), ipHashKey(), clock),
           human: (token, ip) => human().verify(token, ip, 'comment'),
           clock,
+          thresholds: commentThresholds,
         })(cmd),
       editComment: (cmd) => editComment({ repo: drizzleCommentsRepository(db()), clock })(cmd),
       deleteComment: (cmd) => deleteComment({ repo: drizzleCommentsRepository(db()), clock })(cmd),
