@@ -656,6 +656,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57ag Vérifications de production par workers.dev** — Q121. Le Bot Fight Mode de la zone bloque les
+  runners GitHub (403) : smoke test, retour arrière et ZAP visent `legendary-shots.aleygues.workers.dev` (même
+  Worker). Le déploiement du 06/12 avait été annulé pour cette raison.
+
 - [x] **T-57af Événements PostHog et pages vues** — demande d'Adrien du 06/12/2026, Q120 (US-72.1). Les événements
   de 03 § Analytics branchés là où l'action réussit : `signup` (mot de passe, OAuth), `login`, `photo_uploaded`,
   `photo_liked`, `comment_posted`, `photo_downloaded`, `report_submitted` (seuls `photo_shared` et `bug_reported`
