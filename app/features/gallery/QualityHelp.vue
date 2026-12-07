@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // « ? » next to « Minimum quality » (US-71.1, Category mockup, 07 § Expliquer la qualité): the five tiers with the
 // current thresholds of site_settings, never written here, and a link to /help/quality (T-43). A disclosure on every
-// screen size (Q84): the button opens and closes it, Escape closes it.
+// screen size (Q84): the button opens and closes it, Escape closes it. Styled as an in-game item tooltip (T-57aj).
 import { QUALITIES, type QualityThresholds } from '~~/shared/domain/quality'
 
 const props = defineProps<{ thresholds: QualityThresholds | null }>()
@@ -103,11 +103,12 @@ const tiers = computed(() =>
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  width: min(320px, calc(100vw - 2 * var(--space-4)));
+  width: min(340px, calc(100vw - 2 * var(--space-4)));
   padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-tooltip-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
+  background: var(--color-tooltip-bg-solid);
+  box-shadow: var(--shadow-tooltip);
   font-weight: var(--weight-regular);
 }
 
@@ -118,14 +119,19 @@ const tiers = computed(() =>
 }
 
 .title {
+  color: var(--color-white);
   font-family: var(--font-display);
   font-weight: var(--weight-bold);
 }
 
-.text,
-.note {
+.text {
   color: var(--color-text-soft);
   font-size: var(--text-sm);
+}
+
+.note {
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
 }
 
 .tiers {
@@ -144,8 +150,12 @@ const tiers = computed(() =>
   font-size: var(--text-sm);
 }
 
+.name {
+  font-weight: var(--weight-semibold);
+}
+
 .rule {
-  color: var(--color-text-faint);
+  color: var(--color-text-soft);
 }
 
 .name.poor {
