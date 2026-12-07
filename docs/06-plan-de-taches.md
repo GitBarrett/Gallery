@@ -670,7 +670,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [ ] **T-57ak Compteurs du profil et onglet « Aimées »** — Q122 (US-05). Captures, J'aime reçus, Captures
   légendaires ; Abonnés et Victoires derrière leurs drapeaux ; « Aimées » sur son propre profil seul. Tests : U, C, I.
 
-- [ ] **T-57aj Info-bulle de qualité des galeries** — Q122 (US-71). Le « ? » des filtres ouvre une info-bulle au
+- [x] **T-57aj Info-bulle de qualité des galeries** — Q122 (US-71). Le « ? » des filtres ouvre une info-bulle au
   style des objets du jeu (titre Cinzel, qualité à gauche, seuil de j'aime à droite). Tests : C.
 
 - [x] **T-57ai Fond de la connexion** — demande d'Adrien du 07/12/2026, Q122. Les écrans d'authentification
