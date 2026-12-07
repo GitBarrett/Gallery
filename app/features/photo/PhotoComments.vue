@@ -60,22 +60,26 @@ function openReply(threadId: string, to: CommentItem) {
       {{ shownCount(count) ? t('comments.title', { count }) : t('comments.heading') }}
     </h2>
 
-    <form v-if="me?.emailVerified" class="form" @submit.prevent="submit">
-      <label :for="`${id}-new`" class="visually-hidden">{{ t('comments.add') }}</label>
-      <textarea
-        :id="`${id}-new`"
-        v-model="draft"
-        rows="3"
-        maxlength="1000"
-        class="input"
-        :placeholder="t('comments.placeholder')"
-      ></textarea>
-      <TurnstileCheck v-if="turnstile && !replyingTo" ref="topCheck" v-model="token" action="comment" />
-      <div class="row">
-        <span class="hint">{{ t('comments.hint') }}</span>
-        <UiButton type="submit" :disabled="busy || !draft.trim()">{{ t('comments.post') }}</UiButton>
-      </div>
-    </form>
+    <!-- T-57an, Photo mockup: the member's avatar beside the form -->
+    <div v-if="me?.emailVerified" class="compose">
+      <UiAvatar :src="me.avatarUrl" :name="me.username" class="compose-avatar" />
+      <form class="form" @submit.prevent="submit">
+        <label :for="`${id}-new`" class="visually-hidden">{{ t('comments.add') }}</label>
+        <textarea
+          :id="`${id}-new`"
+          v-model="draft"
+          rows="3"
+          maxlength="1000"
+          class="input"
+          :placeholder="t('comments.placeholder')"
+        ></textarea>
+        <TurnstileCheck v-if="turnstile && !replyingTo" ref="topCheck" v-model="token" action="comment" />
+        <div class="row">
+          <span class="hint">{{ t('comments.hint') }}</span>
+          <UiButton type="submit" :disabled="busy || !draft.trim()">{{ t('comments.post') }}</UiButton>
+        </div>
+      </form>
+    </div>
     <p v-else-if="me" class="notice" role="status">
       {{ t('comments.verify') }}
       <NuxtLink :to="localePath('/verify-email')">{{ t('upload.verifyResend') }}</NuxtLink>
@@ -140,11 +144,28 @@ function openReply(threadId: string, to: CommentItem) {
   gap: var(--space-4);
 }
 
+.compose {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.compose .form {
+  flex: 1;
+  min-width: 0;
+}
+
+.compose-avatar {
+  width: 40px;
+  height: 40px;
+  border-width: 2px;
+}
+
 .thread {
   gap: var(--space-3);
 }
 
-/* One level of replies under their root comment: a line under its avatar (32 px), the replies in line with its text;
+/* One level of replies under their root comment: a line under its avatar, the replies in line with its text;
    `.list.replies` wins over `.list`, which empties the margins of every list */
 .list.replies,
 .form.replies {

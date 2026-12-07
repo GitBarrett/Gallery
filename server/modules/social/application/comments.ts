@@ -1,5 +1,6 @@
 import { avatarPath } from '../../../../shared/domain/avatar-file'
 import { canEditComment, validateComment } from '../../../../shared/domain/comments'
+import { qualityFromLikes, type Quality, type QualityThresholds } from '../../../../shared/domain/quality'
 import { err, ok, type Result } from '../../../../shared/domain/result'
 import type { Clock } from '../../../platform/clock'
 import type { RateLimiter, RateLimitRule } from '../../../platform/rate-limiter'
@@ -21,6 +22,7 @@ type Deps = {
   /** The Turnstile check of the identity module, for the form `comment`. */
   human: (token: string, ip: string | undefined) => Promise<boolean>
   clock: Clock
+  thresholds: () => Promise<QualityThresholds>
 }
 
 export interface CommentView {
@@ -30,7 +32,8 @@ export interface CommentView {
   /** « [deleted] », kept for its replies: no text, no author (Q117). */
   deleted: boolean
   body: string
-  author: { username: string; avatarUrl: string | null } | null
+  /** `quality`: of the author's best public capture, Poor without any (Q122: the colour of their name). */
+  author: { username: string; avatarUrl: string | null; quality: Quality } | null
   createdAt: Date
   editedAt: Date | null
   likes: number
@@ -40,17 +43,25 @@ export interface CommentView {
 /** A root comment and its replies, oldest first, all shown (Q117). */
 export type CommentThread = CommentView & { replies: CommentView[] }
 
-const toView = (row: CommentRow): CommentView => ({
-  id: row.id,
-  parentId: row.parentId,
-  deleted: row.deleted,
-  body: row.deleted ? '' : row.body,
-  author: row.deleted ? null : { username: row.username, avatarUrl: avatarPath(row.userId, row.avatarKey) },
-  createdAt: row.createdAt,
-  editedAt: row.editedAt,
-  likes: row.likes,
-  liked: row.liked,
-})
+const toView =
+  (thresholds: QualityThresholds) =>
+  (row: CommentRow): CommentView => ({
+    id: row.id,
+    parentId: row.parentId,
+    deleted: row.deleted,
+    body: row.deleted ? '' : row.body,
+    author: row.deleted
+      ? null
+      : {
+          username: row.username,
+          avatarUrl: avatarPath(row.userId, row.avatarKey),
+          quality: qualityFromLikes(row.authorBestLikes ?? 0, thresholds),
+        },
+    createdAt: row.createdAt,
+    editedAt: row.editedAt,
+    likes: row.likes,
+    liked: row.liked,
+  })
 
 const mayComment = (actor: Actor) => {
   const verified = requireVerified(actor) // US-08.1
@@ -123,7 +134,7 @@ export const postComment =
     })
     const { id, username, avatar } = cmd.actor
     return ok(
-      toView({
+      toView(await deps.thresholds())({
         ...added,
         parentId,
         deleted: false,
@@ -181,7 +192,7 @@ export const deleteComment =
  * replies oldest first (T-57y); with the likes the member reading it gave (T-57x).
  */
 export const listComments =
-  (deps: Pick<Deps, 'repo'>) =>
+  (deps: Pick<Deps, 'repo' | 'thresholds'>) =>
   async (cmd: {
     photoId: string
     cursor?: string
@@ -199,10 +210,11 @@ export const listComments =
       page.map((row) => row.id),
       cmd.viewerId,
     )
+    const view = toView(await deps.thresholds())
     return ok({
       items: page.map((row) => ({
-        ...toView(row),
-        replies: replies.filter((reply) => reply.parentId === row.id).map(toView),
+        ...view(row),
+        replies: replies.filter((reply) => reply.parentId === row.id).map(view),
       })),
       nextCursor: rows.length > cmd.limit && last ? encodeCommentCursor(last) : null,
     })
