@@ -656,6 +656,10 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
+- [x] **T-57ah Encart des raretés de l'accueil** — demande d'Adrien du 07/12/2026 (Main mockup, Q90, US-71.1).
+  « Captures earn their rarity » entre « Capture of the week » et les dernières captures : les cinq niveaux, leur forme,
+  les likes requis lus dans les réglages publics, lien vers `/help/quality`. Tests : C.
+
 - [x] **T-57ag Vérifications de production par workers.dev** — Q121. Le Bot Fight Mode de la zone bloque les
   runners GitHub (403) : smoke test, retour arrière et ZAP visent `legendary-shots.aleygues.workers.dev` (même
   Worker). Le déploiement du 06/12 avait été annulé pour cette raison.

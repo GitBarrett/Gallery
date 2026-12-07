@@ -1,10 +1,11 @@
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
 import { aCapture } from '../../../tests/builders/captures'
 import CaptureOfTheWeek from './CaptureOfTheWeek.vue'
 import HomeHero from './HomeHero.vue'
 import QuestBanner from './QuestBanner.vue'
+import RarityTiers from './RarityTiers.vue'
 import { useHome } from './useHome'
 
 const HERO = '0193a000-0000-7000-8000-0000000000e1'
@@ -18,6 +19,19 @@ const hero = {
   author: { username: 'Lunelame' },
 }
 registerEndpoint('/api/home', () => ({ hero, week: null, latest: [aCapture()] }))
+registerEndpoint('/api/settings/public', () => ({
+  qualityThresholds: { uncommon: 3, rare: 15, epic: 50, legendary: 150 },
+  features: {
+    contests: false,
+    follows: false,
+    collections: false,
+    leaderboard: false,
+    ads: false,
+    donations: false,
+    readonly: false,
+    inviteOnly: true,
+  },
+}))
 
 describe('HomeHero', () => {
   // Static hero (Q99): the same screenshot whatever capture the API gives, or none
@@ -75,6 +89,23 @@ describe('QuestBanner', () => {
       const hidden = await mountSuspended(QuestBanner, { props })
       expect(hidden.find('aside').exists(), JSON.stringify(props)).toBe(false)
     }
+  })
+})
+
+describe('RarityTiers', () => {
+  it('US-71.1 T-57ah shows the five tiers with the thresholds of the settings, each marked by a shape, linked to the help', async () => {
+    const block = await mountSuspended(RarityTiers)
+    await vi.waitFor(() => expect(block.text()).toContain('150+ likes'))
+    const tiers = block.findAll('li').map((li) => li.text())
+    expect(tiers).toEqual([
+      '○PoorStarting tier',
+      '●Uncommon3+ likes',
+      '■Rare15+ likes',
+      '★Epic50+ likes',
+      '◆Legendary150+ likes',
+    ])
+    expect(block.get('a').attributes('href')).toBe('/help/quality')
+    expect(await axeViolations(block.element)).toEqual([])
   })
 })
 
