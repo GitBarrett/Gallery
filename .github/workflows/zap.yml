@@ -9,7 +9,7 @@ on:
     inputs:
       target:
         type: string
-        default: https://legendaryshots.cc
+        default: https://legendary-shots.aleygues.workers.dev
   schedule:
     - cron: '0 5 * * 1' # Mondays 05:00 UTC
   pull_request:
@@ -17,8 +17,8 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: URL to scan (production by default, or https://ls-pr-<n>.aleygues.workers.dev)
-        default: https://legendaryshots.cc
+        description: URL to scan (production through workers.dev by default, or https://ls-pr-<n>.aleygues.workers.dev)
+        default: https://legendary-shots.aleygues.workers.dev
         type: string
 
 permissions:
@@ -29,19 +29,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TARGET: ${{ inputs.target || 'https://legendaryshots.cc' }}
+      # Production through workers.dev: the zone's Bot Fight Mode blocks GitHub's runners (Q121)
+      TARGET: ${{ inputs.target || 'https://legendary-shots.aleygues.workers.dev' }}
       ACCESS_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
       ACCESS_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
     steps:
       - name: Scan
         run: |
           case "$TARGET" in
-            https://legendaryshots.cc | https://ls-pr-*.aleygues.workers.dev) ;;
+            https://legendary-shots.aleygues.workers.dev | https://ls-pr-*.aleygues.workers.dev) ;;
             *) echo "::error::Only production and the previews may be scanned"; exit 1 ;;
           esac
           mkdir -p zap && chmod 777 zap
           args=(-t "$TARGET" -J report.json -m 2 -I)
-          if [ "$TARGET" != "https://legendaryshots.cc" ]; then
+          if [ "$TARGET" != "https://legendary-shots.aleygues.workers.dev" ]; then
             header() {
               printf -- '-config replacer.full_list(%s).description=%s -config replacer.full_list(%s).enabled=true ' "$1" "$2" "$1" "$1"
               printf -- '-config replacer.full_list(%s).matchtype=REQ_HEADER -config replacer.full_list(%s).matchstr=%s ' "$1" "$1" "$2"
