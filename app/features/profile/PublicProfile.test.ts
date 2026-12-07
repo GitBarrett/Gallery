@@ -25,7 +25,9 @@ describe('PublicProfile', () => {
     const wrapper = await mountSuspended(PublicProfile, { props: { profile: { ...profile, stats }, own: false } })
     expect(wrapper.findAll('.stat').map((s) => s.text())).toEqual(['Captures12', 'Likes received1,234'])
     const legendary = { captures: 40, likes: 900, legendary: 10 }
-    const shown = await mountSuspended(PublicProfile, { props: { profile: { ...profile, stats: legendary }, own: false } })
+    const shown = await mountSuspended(PublicProfile, {
+      props: { profile: { ...profile, stats: legendary }, own: false },
+    })
     expect(shown.get('.stat.legendary').text()).toBe('Legendary captures10')
     const empty = await mountSuspended(PublicProfile, { props: { profile, own: false } })
     expect(empty.find('dl.stats').exists()).toBe(false)
