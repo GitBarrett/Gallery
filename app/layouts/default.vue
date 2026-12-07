@@ -41,7 +41,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   <div class="layout">
     <a href="#content" class="skip-link">{{ $t('layout.skipToContent') }}</a>
     <BugReportModal />
-    <AppHeader :flags="flags" :username="username" :avatar-url="me?.avatarUrl ?? null" :over-hero="overHero" />
+    <AppHeader
+      :flags="flags"
+      :username="username"
+      :avatar-url="me?.avatarUrl ?? null"
+      :staff="me?.role === 'admin' || me?.role === 'moderator'"
+      :over-hero="overHero"
+    />
     <OfflineBanner />
     <main id="content" tabindex="-1" class="content"><slot /></main>
     <InstallBanner />

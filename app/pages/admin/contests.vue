@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Admin contests (/admin/contests, US-40, US-46, v1.x, T-64a).
 import AdminContests from '~/features/admin/AdminContests.vue'
+import AdminNav from '~/features/admin/AdminNav.vue'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -13,5 +14,8 @@ else if (me.value.role !== 'admin') throw createError({ statusCode: 403, statusM
 </script>
 
 <template>
-  <AdminContests v-if="me?.role === 'admin'" />
+  <div v-if="me?.role === 'admin'" class="admin-page">
+    <AdminNav />
+    <AdminContests />
+  </div>
 </template>

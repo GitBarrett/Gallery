@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Administration (US-55): staff whose session passed the TOTP (the mfa-guard middleware leads the others to it).
+import AdminNav from '~/features/admin/AdminNav.vue'
 import StaffAccounts from '~/features/admin/StaffAccounts.vue'
 
 const { t } = useI18n()
@@ -14,16 +15,9 @@ else if (me.value.role === 'user') await navigateTo(localePath('/'))
 
 <template>
   <section v-if="me && me.role !== 'user'" class="admin" aria-labelledby="admin-title">
+    <AdminNav />
     <h1 id="admin-title" class="title">{{ t('admin.title') }}</h1>
     <p class="meta">{{ t('admin.signedInAs', { username: me.username, role: t(`admin.roles.${me.role}`) }) }}</p>
-    <NuxtLink :to="localePath('/admin/moderation')">{{ t('admin.moderationLink') }}</NuxtLink>
-    <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/catalog')">{{ t('admin.catalogLink') }}</NuxtLink>
-    <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/settings')">{{ t('admin.settingsLink') }}</NuxtLink>
-    <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/audit')">{{ t('admin.auditLink') }}</NuxtLink>
-    <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/invites')">{{ t('admin.invitesLink') }}</NuxtLink>
-    <NuxtLink v-if="me.role === 'admin'" :to="localePath('/admin/bug-reports')">{{
-      t('admin.bugReportsLink')
-    }}</NuxtLink>
     <StaffAccounts :my-id="me.id" :admin="me.role === 'admin'" />
   </section>
 </template>

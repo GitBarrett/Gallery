@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminInvites from '~/features/admin/AdminInvites.vue'
+import AdminNav from '~/features/admin/AdminNav.vue'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -12,5 +13,8 @@ else if (me.value.role !== 'admin') await navigateTo(localePath('/'))
 </script>
 
 <template>
-  <AdminInvites v-if="me && me.role === 'admin'" />
+  <div v-if="me && me.role === 'admin'" class="admin-page">
+    <AdminNav />
+    <AdminInvites />
+  </div>
 </template>

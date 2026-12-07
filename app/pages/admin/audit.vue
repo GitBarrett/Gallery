@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminAudit from '~/features/admin/AdminAudit.vue'
+import AdminNav from '~/features/admin/AdminNav.vue'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -12,5 +13,8 @@ else if (me.value.role !== 'admin') await navigateTo(localePath('/'))
 </script>
 
 <template>
-  <AdminAudit v-if="me && me.role === 'admin'" />
+  <div v-if="me && me.role === 'admin'" class="admin-page">
+    <AdminNav />
+    <AdminAudit />
+  </div>
 </template>

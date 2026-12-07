@@ -123,6 +123,9 @@ const since = computed(() =>
         <SocialLinks :links="profile.socialLinks" />
       </div>
       <div v-if="own" class="own-links">
+        <UiButton v-if="me?.role === 'admin' || me?.role === 'moderator'" :to="localePath('/admin')" variant="primary">
+          {{ t('admin.title') }}
+        </UiButton>
         <UiButton :to="localePath('/my-captures')" variant="secondary">{{ t('captures.title') }}</UiButton>
         <UiButton :to="localePath('/settings')" variant="secondary">{{ t('profile.settings') }}</UiButton>
       </div>

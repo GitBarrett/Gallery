@@ -129,4 +129,13 @@ describe('AppFooter', () => {
     expect(open.value).toBe(true)
     open.value = false
   })
+
+  it('shows an Administration link in the header only for staff members', async () => {
+    const flags = { leaderboard: false, contests: false, collections: false }
+    const member = await mountSuspended(AppHeader, { props: { flags, username: 'Thrall', staff: false } })
+    expect(member.find('a[href="/admin"]').exists()).toBe(false)
+
+    const admin = await mountSuspended(AppHeader, { props: { flags, username: 'Thrall', staff: true } })
+    expect(admin.get('a[href="/admin"]').text()).toContain('Administration')
+  })
 })

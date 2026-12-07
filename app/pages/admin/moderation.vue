@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Moderation queue (US-52.1): moderators and admins after the TOTP (the mfa-guard middleware leads the others to it).
+import AdminNav from '~/features/admin/AdminNav.vue'
 import ModerationQueue from '~/features/moderation/ModerationQueue.vue'
 import UndoDecision from '~/features/moderation/UndoDecision.vue'
 
@@ -15,6 +16,7 @@ else if (me.value.role === 'user') await navigateTo(localePath('/'))
 
 <template>
   <div v-if="me && me.role !== 'user'" class="page">
+    <AdminNav />
     <ModerationQueue :admin="me.role === 'admin'" />
     <UndoDecision />
   </div>

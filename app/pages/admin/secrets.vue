@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Secret quests admin (/admin/secrets, US-81.6, v1.x, T-74).
+import AdminNav from '~/features/admin/AdminNav.vue'
 import AdminSecrets from '~/features/admin/AdminSecrets.vue'
 
 const { t } = useI18n()
@@ -13,5 +14,8 @@ else if (me.value.role !== 'admin') throw createError({ statusCode: 403, statusM
 </script>
 
 <template>
-  <AdminSecrets v-if="me?.role === 'admin'" />
+  <div v-if="me?.role === 'admin'" class="admin-page">
+    <AdminNav />
+    <AdminSecrets />
+  </div>
 </template>

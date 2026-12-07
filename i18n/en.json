@@ -1041,6 +1041,8 @@
     "moderationLink": "Moderation queue",
     "catalogLink": "Catalogue",
     "settingsLink": "Site settings",
+    "contestsLink": "Contests",
+    "secretsLink": "Secret quests",
     "auditLink": "Audit log",
     "invitesLink": "Invitations & waiting list",
     "bugReportsLink": "Bug reports"
@@ -1053,6 +1055,8 @@
   },
   "adminSettings": {
     "title": "Site settings",
+    "featuresTitle": "Feature flags",
+    "generalTitle": "Thresholds & configuration",
     "save": "Save",
     "saved": "Setting saved."
   },

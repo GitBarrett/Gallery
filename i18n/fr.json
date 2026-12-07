@@ -1041,6 +1041,8 @@
     "moderationLink": "File de modération",
     "catalogLink": "Catalogue",
     "settingsLink": "Réglages du site",
+    "contestsLink": "Concours",
+    "secretsLink": "Quêtes secrètes",
     "auditLink": "Journal d'audit",
     "invitesLink": "Invitations et liste d'attente",
     "bugReportsLink": "Signalements de bugs"
@@ -1053,6 +1055,8 @@
   },
   "adminSettings": {
     "title": "Réglages du site",
+    "featuresTitle": "Fonctionnalités (feature flags)",
+    "generalTitle": "Seuils & configuration",
     "save": "Enregistrer",
     "saved": "Réglage enregistré."
   },
