@@ -46,22 +46,22 @@ export type CommentThread = CommentView & { replies: CommentView[] }
 const toView =
   (thresholds: QualityThresholds) =>
   (row: CommentRow): CommentView => ({
-  id: row.id,
-  parentId: row.parentId,
-  deleted: row.deleted,
-  body: row.deleted ? '' : row.body,
-  author: row.deleted
-    ? null
-    : {
-        username: row.username,
-        avatarUrl: avatarPath(row.userId, row.avatarKey),
-        quality: qualityFromLikes(row.authorBestLikes ?? 0, thresholds),
-      },
-  createdAt: row.createdAt,
-  editedAt: row.editedAt,
-  likes: row.likes,
-  liked: row.liked,
-})
+    id: row.id,
+    parentId: row.parentId,
+    deleted: row.deleted,
+    body: row.deleted ? '' : row.body,
+    author: row.deleted
+      ? null
+      : {
+          username: row.username,
+          avatarUrl: avatarPath(row.userId, row.avatarKey),
+          quality: qualityFromLikes(row.authorBestLikes ?? 0, thresholds),
+        },
+    createdAt: row.createdAt,
+    editedAt: row.editedAt,
+    likes: row.likes,
+    liked: row.liked,
+  })
 
 const mayComment = (actor: Actor) => {
   const verified = requireVerified(actor) // US-08.1
