@@ -28,7 +28,9 @@ registerEndpoint('/api/auth/reauth', {
 
 const refuse = (event: H3Event) => {
   setResponseStatus(event, 403)
-  return { error: { code: 'FORBIDDEN', message: 'Forbidden', details: { reason: 'reauth_required' }, correlationId: 'c' } }
+  return {
+    error: { code: 'FORBIDDEN', message: 'Forbidden', details: { reason: 'reauth_required' }, correlationId: 'c' },
+  }
 }
 
 beforeEach(() => {

@@ -16,10 +16,19 @@ let pending: (() => Promise<void>) | undefined
 
 // Readable names and hints for the configuration cards; keys stay internal.
 const GENERAL_TEXT: Record<string, { label: string; hint: string }> = {
-  'quality.thresholds': { label: 'adminSettings.labels.qualityThresholds', hint: 'adminSettings.hints.qualityThresholds' },
+  'quality.thresholds': {
+    label: 'adminSettings.labels.qualityThresholds',
+    hint: 'adminSettings.hints.qualityThresholds',
+  },
   'moderation.scores': { label: 'adminSettings.labels.moderationScores', hint: 'adminSettings.hints.moderationScores' },
-  'moderation.reportsToHide': { label: 'adminSettings.labels.reportsToHide', hint: 'adminSettings.hints.reportsToHide' },
-  'display.minVisibleCount': { label: 'adminSettings.labels.minVisibleCount', hint: 'adminSettings.hints.minVisibleCount' },
+  'moderation.reportsToHide': {
+    label: 'adminSettings.labels.reportsToHide',
+    hint: 'adminSettings.hints.reportsToHide',
+  },
+  'display.minVisibleCount': {
+    label: 'adminSettings.labels.minVisibleCount',
+    hint: 'adminSettings.hints.minVisibleCount',
+  },
   'display.captureOfWeekMinLikes': {
     label: 'adminSettings.labels.captureOfWeekMinLikes',
     hint: 'adminSettings.hints.captureOfWeekMinLikes',
