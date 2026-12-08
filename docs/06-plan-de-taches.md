@@ -657,7 +657,9 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
   notifications (`PATCH /api/me` `announcements`, lue par `GET /api/me/account`). Politique de confidentialité
   complétée (EN, FR). L'envoi des annonces viendra avec Resend (domaine). Tests : U, C, I.
 
-- [ ] **T-57an Commentaires comme la maquette** — Q122 (US-31). Commentaires en cartes, avatar à côté du formulaire,
+- [x] **T-57ao Onglet « Aimées » du profil** — Q122 (US-05). Onglet « Aimées » visible du membre seul sur son propre profil (`GET /api/me/likes`). Tests : U, C.
+
+- [x] **T-57an Commentaires comme la maquette** — Q122 (US-31). Commentaires en cartes, avatar à côté du formulaire,
   bordure de l'avatar et pseudo de l'auteur à la couleur de sa meilleure capture (exposée par l'API). Tests : U, C, I.
 
 - [ ] **T-57am Compteur de vues** — Q122 (US-20). `photos.views_count` (migration), balise client dédupliquée et
@@ -768,21 +770,21 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 
 ## Phase 6 — v1.x (chaque tâche livrée derrière son flag)
 
-- [ ] **T-60 Abonnements et fil** (dép. T-58) — US-33. Tests : U, I, E.
-- [ ] **T-61 Collections** (dép. T-58) — US-34 ; une capture supprimée quitte les collections (US-12.2). Tests : U, I, E.
-- [ ] **T-62 Récap email hebdomadaire** (dép. T-58) — US-36. Tests : U, I.
-- [ ] **T-63 Classement** (dép. T-58) — `leaderboard_snapshots`, cron 5 min, « Your best ». US-22, US-70.3. Tests : U, I, E.
-- [ ] **T-64a Concours : modèle et cycle de vie** (dép. T-63) — machine à états, cron idempotent, back-office. US-40, US-44, US-46. Tests : U (horloge simulée), I.
-- [ ] **T-64b Concours : participation** (dép. T-64a) — US-41, US-12.4 (capture supprimée : participation retirée, mention « capture removed »). Tests : U, I, E.
-- [ ] **T-64c Concours : score et anti-triche** (dép. T-64b) — table `contest_like_signals` alimentée seulement pour les likes sur une participation d'un concours ouvert, `ip_hash` = HMAC par concours (clé dérivée de `CONTEST_IP_KEY` et de l'id du concours), préfixe `/64` en IPv6, alerte seulement au-delà de 10 likes comptés, purge 30 jours après `closed`. US-42, US-43. Tests : U, I.
-- [ ] **T-64d Concours : résultats et archives** (dép. T-64c) — badges, hero, bandeau de quête. US-45, US-47. Tests : U, I, E.
-- [ ] **T-65 Export de données** (dép. T-58) — US-06. Tests : U, I.
+- [x] **T-60 Abonnements et fil** (dép. T-58) — US-33. Tests : U, I, E.
+- [x] **T-61 Collections** (dép. T-58) — US-34 ; une capture supprimée quitte les collections (US-12.2). Tests : U, I, E.
+- [x] **T-62 Récap email hebdomadaire** (dép. T-58) — US-36. Tests : U, I.
+- [x] **T-63 Classement** (dép. T-58) — `leaderboard_snapshots`, cron 5 min, « Your best ». US-22, US-70.3. Tests : U, I, E.
+- [x] **T-64a Concours : modèle et cycle de vie** (dép. T-63) — machine à états, cron idempotent, back-office. US-40, US-44, US-46. Tests : U (horloge simulée), I.
+- [x] **T-64b Concours : participation** (dép. T-64a) — US-41, US-12.4 (capture supprimée : participation retirée, mention « capture removed »). Tests : U, I, E.
+- [x] **T-64c Concours : score et anti-triche** (dép. T-64b) — table `contest_like_signals` alimentée seulement pour les likes sur une participation d'un concours ouvert, `ip_hash` = HMAC par concours (clé dérivée de `CONTEST_IP_KEY` et de l'id du concours), préfixe `/64` en IPv6, alerte seulement au-delà de 10 likes comptés, purge 30 jours après `closed`. US-42, US-43. Tests : U, I.
+- [x] **T-64d Concours : résultats et archives** (dép. T-64c) — badges, hero, bandeau de quête. US-45, US-47. Tests : U, I, E.
+- [x] **T-65 Export de données** (dép. T-58) — US-06. Tests : U, I.
 - [x] **T-66 Partage depuis Android** (dép. T-26a) — US-66. Tests : E.
-- [ ] **T-67 Publicité** (dép. T-58, Q2) — US-73, CSP conditionnelle. Tests : E.
-- [ ] **T-68 Soutien : dons ponctuels** (dép. T-58, Q20, Q21) — US-76, table `donations` créée en T-05a avec le flag désactivé. Tests : U, I, E.
-- [ ] **T-69 Soutien : badge et historique** (dép. T-68) — US-77, US-78. Tests : U, E.
-- [ ] **T-70 Versions des Terms** (dép. T-58) — publication d'une nouvelle version avec date d'effet à J+15 minimum, notification in-app et email, écran de réacceptation (`/api/admin/legal`, `/api/me/terms/accept`). Au MVP : version acceptée enregistrée à l'inscription, changements annoncés à la main par email (20/11/2026). US-74.2–3. Tests : U, I, E.
-- [ ] **T-71 Recours dans l'application** (dép. T-58) — table `appeals`, bouton « Appeal » sur la notification (6 mois, 20 à 2000 caractères, un recours par décision), traitement par un autre modérateur. Au MVP : recours par email, traités à la main (20/11/2026). US-52.4–5. Tests : U, I, E.
-- [ ] **T-72 Easter eggs** (dép. T-58) — composable de détection de séquence (sans bloquer les touches), commandes de recherche, logo, AFK, dates, badge « Ninja Looter » (`user_badges`). US-80. Tests : U, E.
-- [ ] **T-73 Quête secrète : moteur** (dép. T-58, T-18c, T-05c) — module `secrets`, tables, `attempt` avec HMAC et limites, attribution badge et titre, Hall of Seekers. US-81.1–5, US-81.7. Tests : U, I, E.
+- [x] **T-67 Publicité** (dép. T-58, Q2) — US-73, CSP conditionnelle. Tests : E.
+- [x] **T-68 Soutien : dons ponctuels** (dép. T-58, Q20, Q21) — US-76, table `donations` créée en T-05a avec le flag désactivé. Tests : U, I, E.
+- [x] **T-69 Soutien : badge et historique** (dép. T-68) — US-77, US-78. Tests : U, E.
+- [x] **T-70 Versions des Terms** (dép. T-58) — publication d'une nouvelle version avec date d'effet à J+15 minimum, notification in-app et email, écran de réacceptation (`/api/admin/legal`, `/api/me/terms/accept`). Au MVP : version acceptée enregistrée à l'inscription, changements annoncés à la main par email (20/11/2026). US-74.2–3. Tests : U, I, E.
+- [x] **T-71 Recours dans l'application** (dép. T-58) — table `appeals`, bouton « Appeal » sur la notification (6 mois, 20 à 2000 caractères, un recours par décision), traitement par un autre modérateur. Au MVP : recours par email, traités à la main (20/11/2026). US-52.4–5. Tests : U, I, E.
+- [x] **T-72 Easter eggs** (dép. T-58) — composable de détection de séquence (sans bloquer les touches), commandes de recherche, logo, AFK, dates, badge « Ninja Looter » (`user_badges`). US-80. Tests : U, E.
+- [x] **T-73 Quête secrète : moteur** (dép. T-58, T-18c, T-05c) — module `secrets`, tables, `attempt` avec HMAC et limites, attribution badge et titre, Hall of Seekers. US-81.1–5, US-81.7. Tests : U, I, E.
 - [ ] **T-74 Quête secrète : back-office** (dép. T-73, T-53b) — **action humaine** : textes des indices et réponses de la première quête « The Lost Shot », rédigés avec Adrien. `/admin/secrets`, audit. US-81.6. Tests : I, E.

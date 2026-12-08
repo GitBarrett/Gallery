@@ -11,6 +11,8 @@ const links = computed(() => [
   { to: localePath('/terms'), label: t('layout.terms') },
   { to: localePath('/privacy'), label: t('layout.privacy') },
 ])
+const flags = useFeatureFlags()
+const emit = defineEmits<{ openSecret: [] }>()
 const { panelOpen } = useConsent()
 const { openModal: openBugReport } = useBugReportModal()
 // shortcut: before hydration (or without JS), going from /fr to / is sent back to /fr by the cookie; add a server
@@ -44,7 +46,18 @@ const other = computed(() => locales.value.find((l) => l.code !== locale.value)!
         {{ other.name }}
       </NuxtLink>
     </nav>
-    <p class="brand">© Legendary Shots</p>
+    <p class="brand">
+      © Legendary Shots
+      <button
+        v-if="flags.secrets"
+        type="button"
+        class="secret-trigger"
+        :aria-label="t('secrets.trigger')"
+        @click="emit('openSecret')"
+      >
+        ✦
+      </button>
+    </p>
   </footer>
 </template>
 
@@ -96,5 +109,21 @@ const other = computed(() => locales.value.find((l) => l.code !== locale.value)!
 
 .report-link {
   gap: var(--space-1-5);
+}
+
+.secret-trigger {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  opacity: 0.45;
+  cursor: pointer;
+}
+
+.secret-trigger:hover {
+  color: var(--color-gold);
+  opacity: 1;
 }
 </style>

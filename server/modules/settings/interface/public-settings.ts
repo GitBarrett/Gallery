@@ -13,5 +13,8 @@ export const toPublicSettings = (s: SiteSettings): PublicSettings => ({
     donations: s['features.donations'],
     readonly: s['features.readonly'],
     inviteOnly: s['features.inviteOnly'],
+    easterEggs: s['features.easterEggs'],
+    secrets: s['features.secrets'],
+    achievements: s['features.achievements'],
   },
 })

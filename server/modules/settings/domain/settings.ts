@@ -16,11 +16,15 @@ export interface SiteSettings {
   'features.contests': boolean
   'features.follows': boolean
   'features.collections': boolean
+  'features.weeklyDigest': boolean
   'features.leaderboard': boolean
   'features.ads': boolean
   'features.donations': boolean
   'features.readonly': boolean
   'features.inviteOnly': boolean
+  'features.easterEggs': boolean
+  'features.secrets': boolean
+  'features.achievements': boolean
 }
 export type SettingKey = keyof SiteSettings
 export type SettingProblem = 'unknown_key' | 'invalid_value' | 'thresholds_not_ascending' | 'hero_too_bright'
@@ -37,11 +41,15 @@ export const LAUNCH_SETTINGS: SiteSettings = {
   'features.contests': false,
   'features.follows': false,
   'features.collections': false,
+  'features.weeklyDigest': false,
   'features.leaderboard': false,
   'features.ads': false,
   'features.donations': false,
   'features.readonly': false,
   'features.inviteOnly': true, // until the public opening
+  'features.easterEggs': false,
+  'features.secrets': false,
+  'features.achievements': false,
 }
 
 export const MAX_HERO_LUMINANCE = 0.6 // 07-design.md § Contraste: white text stays readable
@@ -89,11 +97,15 @@ const CHECKS: Record<SettingKey, Check> = {
   'features.contests': flag,
   'features.follows': flag,
   'features.collections': flag,
+  'features.weeklyDigest': flag,
   'features.leaderboard': flag,
   'features.ads': flag,
   'features.donations': flag,
   'features.readonly': flag,
   'features.inviteOnly': flag,
+  'features.easterEggs': flag,
+  'features.secrets': flag,
+  'features.achievements': flag,
 }
 
 export const isSettingKey = (key: string): key is SettingKey => Object.hasOwn(CHECKS, key)

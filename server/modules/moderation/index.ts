@@ -24,6 +24,14 @@ export {
   undoDecision,
 } from './application/queue'
 export { banAccount, liftBan, liftSuspension, sanctionAccount } from './application/sanctions'
+export {
+  listPendingAppeals,
+  resolveAppeal,
+  submitAppeal,
+  type AppealError,
+  type StoredAppeal,
+} from './application/appeals'
+export { drizzleAppealsRepository } from './infrastructure/drizzle-appeals-repository'
 export { drizzleModerationDecisions } from './infrastructure/drizzle-moderation-decisions'
 export { drizzleModerationQueue } from './infrastructure/drizzle-moderation-queue'
 export { drizzleReportsRepository } from './infrastructure/drizzle-reports-repository'

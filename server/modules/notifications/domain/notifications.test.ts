@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { purgeLimit, wanted, withLiker } from './notifications'
 
-const all = { likes: true, comments: true, followers: true, contests: true }
-const none = { likes: false, comments: false, followers: false, contests: false }
+const all = { likes: true, comments: true, followers: true, contests: true, weeklyDigest: true }
+const none = { likes: false, comments: false, followers: false, contests: false, weeklyDigest: false }
 
 describe('notifications rules', () => {
   it('US-35.4 follows the preference of each type; moderation and quality cannot be turned off', () => {

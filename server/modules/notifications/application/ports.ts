@@ -27,3 +27,19 @@ export interface NotificationsRepository {
   /** Deletes the notifications created before `before` (US-35.5). */
   purgeBefore(before: Date): Promise<void>
 }
+
+export interface DigestCandidate {
+  userId: string
+  email: string
+  username: string
+  locale: 'en' | 'fr'
+  totalUnread: number
+  byType: Partial<Record<NotificationType, number>>
+}
+
+export interface DigestRepository {
+  /** Active, verified members with digest enabled and unread notifications since `since` (US-36). */
+  digestCandidates(since: Date): Promise<DigestCandidate[]>
+  /** Sets notificationPrefs.weeklyDigest = false (one-click unsubscribe, US-36.1). */
+  disableWeeklyDigest(userId: string): Promise<void>
+}

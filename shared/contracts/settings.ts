@@ -15,6 +15,9 @@ export const PublicSettings = z.strictObject({
     donations: Flag,
     readonly: Flag,
     inviteOnly: Flag,
+    easterEggs: Flag.optional(),
+    secrets: Flag.optional(),
+    achievements: Flag.optional(),
   }),
 })
 export type PublicSettings = z.infer<typeof PublicSettings>

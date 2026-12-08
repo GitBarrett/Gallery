@@ -16,6 +16,9 @@ import QualityBadgeTip from '~/features/photo/QualityBadgeTip.vue'
 import PhotoComments from '~/features/photo/PhotoComments.vue'
 import RelatedBlock from '~/features/photo/RelatedBlock.vue'
 import ShareButton from '~/features/photo/ShareButton.vue'
+import AdSlot from '~/features/ads/AdSlot.vue'
+import AddToCollection from '~/features/social/AddToCollection.vue'
+import { useContestWinner } from '~/features/contests/useContestWinner'
 import { usePhoto } from '~/features/photo/usePhoto'
 import { usePhotoHead } from '~/features/photo/usePhotoHead'
 import { usePhotoNavigation } from '~/features/photo/usePhotoNavigation'
@@ -26,6 +29,9 @@ definePageMeta({ key: (route) => route.path })
 const route = useRoute()
 const { t, locale } = useI18n()
 const { me } = await useMe()
+const settings = usePublicSettings()
+const collectionsEnabled = computed(() => settings.value?.features.collections ?? false)
+const contestsEnabled = computed(() => settings.value?.features.contests ?? false)
 const localePath = useLocalePath()
 const id = String(route.params.id)
 const [found, related] = await Promise.all([usePhoto(id), useRelated(id)])
@@ -36,6 +42,14 @@ const figure = ref<HTMLElement>()
 const fullscreen = useTemplateRef<InstanceType<typeof PhotoFullscreen>>('fullscreen')
 usePhotoNavigation(figure, related)
 const version = computed(() => (locale.value === 'fr' ? photo.value.version.nameFr : photo.value.version.nameEn))
+const winnerContest = contestsEnabled.value ? await useContestWinner(id) : undefined
+const winnerTitle = computed(() =>
+  winnerContest?.data.value
+    ? locale.value === 'fr'
+      ? winnerContest.data.value.titleFr
+      : winnerContest.data.value.titleEn
+    : '',
+)
 </script>
 
 <template>
@@ -72,13 +86,22 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
       </figure>
       <aside class="aside">
         <h1 id="pdp-title" class="visually-hidden">{{ photo.title }}</h1>
+        <NuxtLink
+          v-if="winnerContest?.data.value"
+          :to="localePath(`/contests/${winnerContest.data.value.slug}`)"
+          class="winner-banner"
+        >
+          {{ t('contests.winnerBanner', { title: winnerTitle }) }}
+        </NuxtLink>
         <div class="actions">
           <DownloadButton :photo-id="photo.id" :bytes="photo.bytes" class="download" />
           <LikeButton :photo-id="photo.id" :likes="photo.likes" :author="photo.author.username" />
+          <AddToCollection v-if="collectionsEnabled && me" :photo-id="photo.id" />
           <ShareButton :photo-id="photo.id" :title="photo.title" />
           <ReportButton target-type="photo" :target-id="photo.id" :own="me?.username === photo.author.username" />
         </div>
         <PhotoDetails :photo="photo" />
+        <AdSlot placement="sidebar" class="pdp-ad" />
         <p v-if="photo.description" class="description">{{ photo.description }}</p>
         <NuxtLink :to="localePath(`/u/${photo.author.username}`)" class="author">
           <UiAvatar :src="photo.author.avatarUrl" :name="photo.author.username" />
@@ -260,5 +283,11 @@ const version = computed(() => (locale.value === 'fr' ? photo.value.version.name
   border-radius: var(--radius-pill);
   color: var(--color-text-soft);
   font-size: var(--text-sm);
+}
+
+@media (width < 1024px) {
+  .pdp-ad {
+    display: none;
+  }
 }
 </style>

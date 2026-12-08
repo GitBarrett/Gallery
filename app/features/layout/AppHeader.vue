@@ -8,7 +8,13 @@ import { useSuggestions } from '~/features/search/useSuggestions'
 import NavIcon, { type NavIconName } from './NavIcon.vue'
 
 // overHero: the home, where the header lies transparent over the hero (07 § Header) and scrolls away with it
-const props = defineProps<{ flags: FeatureFlags; username?: string; avatarUrl?: string | null; overHero?: boolean }>()
+const props = defineProps<{
+  flags: FeatureFlags
+  username?: string
+  avatarUrl?: string | null
+  staff?: boolean
+  overHero?: boolean
+}>()
 const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
@@ -108,6 +114,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         ><span class="visually-hidden">{{ other.name }}</span></NuxtLink
       >
       <template v-if="username">
+        <UiButton v-if="staff" :to="localePath('/admin')" variant="secondary" class="desktop-only">{{
+          t('admin.title')
+        }}</UiButton>
         <NuxtLink :to="localePath('/notifications')" class="icon-link bell desktop-only">
           <NavIcon name="notifications" />
           <span class="visually-hidden">{{ t('layout.notifications') }}</span>

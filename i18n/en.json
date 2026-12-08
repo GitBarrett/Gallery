@@ -225,8 +225,122 @@
       "cancel": "Cancel"
     }
   },
+  "ads": {
+    "label": "Advertisement"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "earned": "Achievement Earned",
+    "summary": "{unlocked} / {total} unlocked",
+    "points": "Achievement Points",
+    "pts": "pts",
+    "categoriesLabel": "Achievement categories",
+    "unlocked": "Unlocked",
+    "empty": "No achievements unlocked yet.",
+    "viewAll": "View all achievements",
+    "profileSummary": "{points} achievement pts · {count} unlocked",
+    "categories": {
+      "all": "All",
+      "exploration": "Exploration",
+      "rarity": "Rarity",
+      "social": "Social",
+      "contests": "Contests",
+      "feats": "Feats of Strength"
+    },
+    "items": {
+      "first_shot": { "title": "First Light", "desc": "Publish your first capture." },
+      "chronicler": { "title": "Chronicler of Azeroth", "desc": "Publish 10 captures." },
+      "archivist": { "title": "Grand Archivist", "desc": "Publish 50 captures." },
+      "uncommon_eye": { "title": "Keen Eye", "desc": "Reach Uncommon quality on a capture." },
+      "epic_eye": { "title": "Epic Framing", "desc": "Reach Epic quality on a capture." },
+      "legendary_shot": { "title": "Legendary Shot", "desc": "Reach Legendary quality on a capture." },
+      "crowd_pleaser": { "title": "Crowd Pleaser", "desc": "Receive 25 likes across your captures." },
+      "renowned_photographer": { "title": "Renowned Photographer", "desc": "Receive 150 likes across your captures." },
+      "curator": { "title": "Curator", "desc": "Create a public collection." },
+      "contest_participant": { "title": "Contender", "desc": "Participate in a screenshot contest." },
+      "contest_podium": { "title": "Podium Finisher", "desc": "Reach the podium in a contest." },
+      "contest_champion": { "title": "Grand Champion", "desc": "Win 1st place in a contest." },
+      "ninja_looter": { "title": "Ninja Looter", "desc": "Roll Need on a secret loot drop." },
+      "supporter": { "title": "Patron of Azeroth", "desc": "Support Legendary Shots with a donation." },
+      "secret_keeper": { "title": "Keeper of the Lost Shot", "desc": "Complete a secret quest." }
+    }
+  },
+  "secrets": {
+    "trigger": "Open secret terminal",
+    "terminalTitle": "Secret Terminal",
+    "promptPlaceholder": "Type an answer and press Enter...",
+    "submit": "Send",
+    "close": "Close",
+    "wrong": "Nothing stirs in the dark.",
+    "signInPrompt": "Sign in to keep your progress.",
+    "completed": "Quest complete! Badge & title unlocked.",
+    "hallTitle": "Hall of Seekers",
+    "hallEmpty": "No seekers yet.",
+    "withdraw": "Remove me",
+    "withdrawn": "Removed from the Hall of Seekers.",
+    "hallToggle": "Hall of Seekers"
+  },
+  "secretsAdmin": {
+    "title": "Secret quests",
+    "slug": "Slug",
+    "titleEn": "English title",
+    "titleFr": "French title",
+    "badgeKey": "Badge key",
+    "create": "Create quest",
+    "activate": "Activate",
+    "close": "Close",
+    "steps": "{count} steps",
+    "stepOrder": "Step #",
+    "answer": "Answer (stored as HMAC only)",
+    "clueEn": "English clue",
+    "clueFr": "French clue",
+    "addStep": "Save step"
+  },
+  "easterEggs": {
+    "lootTitle": "Legendary Loot Roll",
+    "wonLegendary": "You won: [Legendary Shot]",
+    "need": "Need",
+    "greed": "Greed",
+    "pass": "Pass",
+    "stopPoking": "Stop poking me!",
+    "mrglEmpty": "Mrgl mrgl, no captures found",
+    "anniversary": "Happy birthday, Azeroth"
+  },
+  "appeals": {
+    "title": "Appeal this decision",
+    "hint": "Explain why you believe this decision should be reviewed (20 to 2000 characters).",
+    "submit": "Submit appeal",
+    "sent": "Your appeal has been submitted and will be reviewed by another moderator."
+  },
+  "termsUpdate": {
+    "title": "Updated Terms ({version})",
+    "text": "Our Terms of Service have been updated. Please accept the new version to continue.",
+    "accept": "Accept updated Terms",
+    "deleteAccount": "Delete my account"
+  },
+  "donations": {
+    "title": "Support the site",
+    "subtitle": "Optional one-time donations help cover hosting. No ranking, contest, or moderation advantage.",
+    "custom": "Custom amount (EUR)",
+    "minError": "Minimum donation is 2 €.",
+    "badgeOptIn": "Show the Supporter badge on my profile",
+    "submit": "Donate",
+    "thankYouTitle": "Thank you for your support!",
+    "thankYouText": "Your donation is confirmed.",
+    "pendingText": "Your payment is pending confirmation.",
+    "cancelTitle": "Donation cancelled",
+    "cancelText": "No payment was taken. You can return to the support page whenever you wish.",
+    "backToSupport": "Back to support",
+    "historyTitle": "Donation history"
+  },
   "settings": {
     "title": "Settings",
+    "export": {
+      "title": "Export my data",
+      "hint": "Request an archive of your account data and originals (at most once every 7 days).",
+      "button": "Request export",
+      "sent": "Your export is ready: a signed link valid for 7 days has been sent to your email."
+    },
     "avatar": {
       "title": "Avatar",
       "choose": "Choose an image",
@@ -335,8 +449,11 @@
       "top": "Legendary: the highest tier"
     },
     "settings": "Settings",
+    "tabsLabel": "Profile sections",
     "captures": "Captures",
+    "liked": "Liked",
     "empty": "No captures yet",
+    "emptyLiked": "No liked captures yet",
     "emptyOwn": "You haven't published any capture yet",
     "emptyOwnText": "Your published captures will show here, for everyone to see.",
     "website": "Website",
@@ -345,6 +462,113 @@
     "cover": {
       "remove": "Remove the cover",
       "hint": "Add a cover: « Set as cover » on one of your captures, in My captures."
+    }
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "unfollow": "Unfollow",
+    "followers": "{count} follower | {count} followers"
+  },
+  "following": {
+    "title": "Following",
+    "description": "Recent captures from photographers you follow.",
+    "gridLabel": "Following feed",
+    "emptyTitle": "Your following feed is empty",
+    "emptyText": "Follow photographers to see their new captures here. Here are a few to start with:",
+    "explore": "Explore gallery",
+    "capturesCount": "{count} capture | {count} captures"
+  },
+  "collections": {
+    "title": "Collections",
+    "addTitle": "Save to collection",
+    "addAction": "Save",
+    "added": "Saved to {name}",
+    "createTitle": "New collection",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Pandaria sunsets",
+    "descriptionLabel": "Description",
+    "publicLabel": "Public collection",
+    "privateBadge": "Private",
+    "publicBadge": "Public",
+    "createSubmit": "Create and save",
+    "addToExisting": "Add",
+    "empty": "No collections yet",
+    "emptyCaptures": "No captures in this collection yet",
+    "byAuthor": "by {username}",
+    "count": "{count} capture | {count} captures",
+    "delete": "Delete collection",
+    "removePhoto": "Remove from collection",
+    "close": "Close"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "description": "Most liked captures, updated every 5 minutes.",
+    "periodLabel": "Period",
+    "periods": {
+      "week": "This week",
+      "month": "This month",
+      "all": "All time"
+    },
+    "versionLabel": "Version",
+    "allVersions": "All versions",
+    "showMore": "Show ranks 11 – 50",
+    "browseAll": "Browse all {count} by likes",
+    "yourBest": "Your best: #{rank} — {title}",
+    "nextMilestone": "{count} position away from #{target} | {count} positions away from #{target}",
+    "topTen": "In the top 10!",
+    "lowCount": "{count} of 10 captures in this period — share yours to fill the board!",
+    "uploadCta": "Upload a capture",
+    "empty": "No ranked captures in this period yet."
+  },
+  "contests": {
+    "title": "Contests",
+    "cancelledBadge": "Cancelled",
+    "cancelReason": "Cancelled: {reason}",
+    "emptyTitle": "No contests yet",
+    "emptyText": "Seasonal photography quests with themed prizes and a community podium will appear here.",
+    "current": "Active quest",
+    "upcoming": "Upcoming",
+    "archives": "Past contests",
+    "podium": "Podium",
+    "winnerOf": "Winner: {title} by {username}",
+    "winnerBanner": "Contest winner — {title}",
+    "acceptQuest": "Accept quest",
+    "withdraw": "Withdraw entry",
+    "submitted": "Entry submitted!",
+    "captureRemoved": "capture removed",
+    "chooseCapture": "Choose an eligible capture",
+    "submit": "Submit",
+    "close": "Close",
+    "memberReasons": {
+      "unverified": "Verify your email to enter contests.",
+      "account_too_new": "Your account must be at least 7 days old to enter contests.",
+      "suspended": "Suspended accounts cannot enter contests.",
+      "contest_banned": "Your account is currently barred from contests."
+    },
+    "captureReasons": {
+      "not_published": "Not published",
+      "zone": "Wrong zone",
+      "version": "Wrong game version",
+      "date": "Outside contest dates",
+      "already_entered": "Already entered in a contest"
+    },
+    "admin": {
+      "title": "Manage contests",
+      "create": "Create contest",
+      "publish": "Publish",
+      "cancel": "Cancel",
+      "cancelPrompt": "Cancellation reason",
+      "slug": "Slug",
+      "titleEn": "English title",
+      "titleFr": "French title",
+      "descriptionEn": "English description",
+      "descriptionFr": "French description",
+      "theme": "Theme",
+      "startsAt": "Starts at",
+      "endsAt": "Ends at",
+      "blindVote": "Blind vote",
+      "entries": "{count} entries"
     }
   },
   "notifications": {
@@ -418,6 +642,7 @@
     },
     "prefs": {
       "title": "Notification settings",
+      "weeklyDigest": "Weekly summary email (unread notifications)",
       "legend": "In-app",
       "likes": "Likes on my captures",
       "comments": "Comments",
@@ -816,6 +1041,8 @@
     "moderationLink": "Moderation queue",
     "catalogLink": "Catalogue",
     "settingsLink": "Site settings",
+    "contestsLink": "Contests",
+    "secretsLink": "Secret quests",
     "auditLink": "Audit log",
     "invitesLink": "Invitations & waiting list",
     "bugReportsLink": "Bug reports"
@@ -828,6 +1055,8 @@
   },
   "adminSettings": {
     "title": "Site settings",
+    "featuresTitle": "Feature flags",
+    "generalTitle": "Thresholds & configuration",
     "save": "Save",
     "saved": "Setting saved."
   },

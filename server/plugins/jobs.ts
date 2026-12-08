@@ -52,8 +52,26 @@ import {
   sightengineProvider,
   type ModerationProvider,
 } from '../modules/moderation'
-import { drizzleGalleryRepository, objectSitemapStore, publishSitemap } from '../modules/gallery'
-import { drizzleNotificationsRepository, notificationsConsumer, purgeNotifications } from '../modules/notifications'
+import {
+  drizzleContestScoringRepository,
+  drizzleContestsRepository,
+  recomputeContestScores,
+  runContestLifecycle,
+} from '../modules/contests'
+import {
+  drizzleGalleryRepository,
+  drizzleLeaderboardRepository,
+  objectSitemapStore,
+  publishSitemap,
+  recomputeLeaderboard,
+} from '../modules/gallery'
+import {
+  drizzleDigestRepository,
+  drizzleNotificationsRepository,
+  notificationsConsumer,
+  purgeNotifications,
+  sendWeeklyDigests,
+} from '../modules/notifications'
 import {
   fakeGitHubClient,
   feedbackConsumer,
@@ -77,11 +95,9 @@ const cachedSettings = (env: Bindings) =>
   }))
 
 // Consumers per queue (name without preview suffix): each module adds its own with its task.
-function consumers(db: Db, logger: Logger, env: Bindings): Record<string, MessageHandler> {
-  const config = loadConfig(process.env)
+function mailerOf(logger: Logger, config: ReturnType<typeof loadConfig>, env: Bindings): Mailer {
   const fetcher = (url: string, init?: RequestInit) => fetch(url, init)
-  // Key checked at sending time: a missing one fails the email messages only (DLQ), not the other queues
-  const mailer: Mailer = config.fakeProviders
+  return config.fakeProviders
     ? env.R2
       ? mailboxMailer({ bucket: env.R2, prefix: config.r2Prefix }) // previews: read by /__test/mailbox
       : fakeMailer(logger)
@@ -94,6 +110,13 @@ function consumers(db: Db, logger: Logger, env: Bindings): Record<string, Messag
             fetch: fetcher,
           }).send(message),
       }
+}
+
+function consumers(db: Db, logger: Logger, env: Bindings): Record<string, MessageHandler> {
+  const config = loadConfig(process.env)
+  const fetcher = (url: string, init?: RequestInit) => fetch(url, init)
+  // Key checked at sending time: a missing one fails the email messages only (DLQ), not the other queues
+  const mailer = mailerOf(logger, config, env)
   const ids = uuidV7Generator(systemClock)
   // Keys checked at sending time, as the mailer: missing ones fail the feedback messages only (retried, then DLQ)
   const githubApp = () =>
@@ -250,6 +273,29 @@ const purgeOrphans = (db: Db, bucket: R2Bucket) =>
   })()
 
 const crons = (env: Bindings, logger: Logger): Record<string, CronHandler[]> => ({
+  '*/5 * * * *': [
+    withDb(env, (db) =>
+      recomputeLeaderboard({
+        repo: drizzleLeaderboardRepository(db),
+        clock: systemClock,
+        enabled: async () => (await cachedSettings(env)(logger))['features.leaderboard'],
+      })(),
+    ),
+    withDb(env, (db) =>
+      runContestLifecycle({
+        uow: drizzleUnitOfWork(db, drizzleContestsRepository, relayOf(env, db), logger),
+        clock: systemClock,
+        enabled: async () => (await cachedSettings(env)(logger))['features.contests'],
+      })(),
+    ),
+    withDb(env, (db) =>
+      recomputeContestScores({
+        repo: drizzleContestScoringRepository(db),
+        clock: systemClock,
+        enabled: async () => (await cachedSettings(env)(logger))['features.contests'],
+      })(),
+    ),
+  ],
   '0 * * * *': [
     ...(env.NOTIFICATIONS_QUEUE ? [heartbeatCron(env.NOTIFICATIONS_QUEUE, systemClock)] : []),
     // Relay of the events a queue refused after the commit (T-05b)
@@ -289,6 +335,21 @@ const crons = (env: Bindings, logger: Logger): Record<string, CronHandler[]> => 
       })(),
     ), // accounts 30 days after their deletion request (US-09.2)
     ...(env.R2 ? [withDb(env, (db) => sitemapOf(db, env.R2!))] : []), // US-25.2
+  ],
+  // Monday 08:00 UTC: weekly unread notifications digest (US-36, T-62)
+  '0 8 * * 1': [
+    withDb(env, (db) => {
+      const config = loadConfig(process.env)
+      return sendWeeklyDigests({
+        repo: drizzleDigestRepository(db),
+        mailer: mailerOf(logger, config, env),
+        clock: systemClock,
+        secret:
+          config.ipHashKey ?? (config.fakeProviders ? FAKE_IP_HASH_KEY : required(undefined, 'IP_HASH_KEY_CURRENT')),
+        siteUrl: config.siteUrl,
+        enabled: async () => (await cachedSettings(env)(logger))['features.weeklyDigest'],
+      })()
+    }),
   ],
 })
 

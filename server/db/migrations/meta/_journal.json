@@ -274,6 +274,90 @@
       "when": 1796587681020,
       "tag": "0038_forever_zones",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796674188167,
+      "tag": "0039_mushy_tarot",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796674538023,
+      "tag": "0040_reflective_scarecrow",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796675177503,
+      "tag": "0041_stale_terrax",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796675922662,
+      "tag": "0042_worried_luckman",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796676292920,
+      "tag": "0043_motionless_rockslide",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796676373120,
+      "tag": "0044_married_ben_grimm",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796676845543,
+      "tag": "0045_simple_leo",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796677360626,
+      "tag": "0046_tranquil_zuras",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796677743615,
+      "tag": "0047_black_rhodey",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796677874924,
+      "tag": "0048_overconfident_terror",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796678138484,
+      "tag": "0049_opposite_ogun",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796716535313,
+      "tag": "0050_damp_miracleman",
+      "breakpoints": true
     }
   ]
 }

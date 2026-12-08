@@ -4,7 +4,11 @@ import { dbRateLimiter } from '../db/rate-limiter'
 import { drizzleUnitOfWork } from '../db/unit-of-work'
 import {
   decideModeration,
+  drizzleAppealsRepository,
   drizzleModerationQueue,
+  listPendingAppeals,
+  resolveAppeal,
+  submitAppeal,
   banAccount,
   inspectCapture,
   liftBan,
@@ -62,8 +66,17 @@ import {
   getAccount,
   requestEmailChange,
   confirmEmailChange,
+  acceptCurrentTerms,
   cancelAccountDeletion,
+  claimNinjaLooter,
+  downloadDataExport,
+  drizzleBadgesRepository,
+  drizzleDataExportRepository,
+  drizzleLegalVersionsRepository,
+  getLegalStatus,
+  publishLegalVersion,
   requestAccountDeletion,
+  requestDataExport,
   unlinkOAuth,
   resolveSession,
   revokeOtherSessions,
@@ -98,7 +111,11 @@ import {
 import {
   browseGrid,
   authorCaptures,
+  followingFeed,
+  myLikedCaptures,
   drizzleGalleryRepository,
+  drizzleLeaderboardRepository,
+  getLeaderboard,
   relatedPhotos,
   searchPhotos,
   readSitemap,
@@ -130,11 +147,52 @@ import {
   type R2Bucket,
 } from '../modules/media'
 import {
+  addAdminSecretStep,
+  attemptSecretStep,
+  createAdminSecretQuest,
+  drizzleAdminSecretsRepository,
+  drizzleSecretsRepository,
+  getHallOfSeekers,
+  listAdminSecretQuests,
+  setAdminSecretQuestStatus,
+  withdrawFromHall,
+} from '../modules/secrets'
+import { drizzleAchievementsRepository, getMyAchievements, getUserAchievements } from '../modules/achievements'
+import {
+  createDonationCheckout,
+  drizzleDonationsRepository,
+  fakeDonationProvider,
+  getDonationStatus,
+  handleDonationWebhook,
+  listMyDonations,
+} from '../modules/donations'
+import {
+  cancelContest,
+  createContest,
+  disqualifyContestEntry,
+  drizzleContestEntriesRepository,
+  drizzleContestScoringRepository,
+  drizzleContestsRepository,
+  getContestWinnerForPhoto,
+  getPublicContest,
+  listAdminContests,
+  listContestEntries,
+  listEligibility,
+  listPublicContests,
+  publishContest,
+  recordContestLikeSignal,
+  submitEntry,
+  updateContest,
+  withdrawEntry,
+} from '../modules/contests'
+import {
+  drizzleDigestRepository,
   drizzleNotificationsRepository,
   listNotifications,
   markAllRead,
   markRead,
   unreadCount,
+  unsubscribeWeeklyDigest,
 } from '../modules/notifications'
 import {
   drizzleAdminSettingsRepository,
@@ -145,15 +203,29 @@ import {
   type SiteSettings,
 } from '../modules/settings'
 import {
+  addPhotoToCollection,
+  createCollection,
+  deleteCollection,
   deleteComment,
+  drizzleCollectionsRepository,
   drizzleCommentsRepository,
+  drizzleFollowsRepository,
   drizzleLikesRepository,
   editComment,
+  followUser,
+  getCollection,
+  getFollowState,
   likeComment,
   likePhoto,
   listComments,
+  listMyCollections,
+  listUserCollections,
   postComment,
+  removePhotoFromCollection,
+  suggestedPhotographers,
+  unfollowUser,
   unlikePhoto,
+  updateCollection,
   viewLike,
 } from '../modules/social'
 import {
@@ -192,11 +264,14 @@ export interface Container {
   gallery: {
     browseGrid: UseCase<typeof browseGrid>
     authorCaptures: UseCase<typeof authorCaptures>
+    followingFeed: UseCase<typeof followingFeed>
+    myLikedCaptures: UseCase<typeof myLikedCaptures>
     searchPhotos: UseCase<typeof searchPhotos>
     readSitemap: UseCase<typeof readSitemap>
     viewPhoto: UseCase<typeof viewPhoto>
     relatedPhotos: UseCase<typeof relatedPhotos>
     viewHome: UseCase<typeof viewHome>
+    leaderboard: UseCase<typeof getLeaderboard>
   }
   media: {
     requestUploadUrl: UseCase<typeof requestUploadUrl>
@@ -220,12 +295,60 @@ export interface Container {
     editComment: UseCase<typeof editComment>
     deleteComment: UseCase<typeof deleteComment>
     likeComment: UseCase<typeof likeComment>
+    followUser: UseCase<typeof followUser>
+    unfollowUser: UseCase<typeof unfollowUser>
+    getFollowState: UseCase<typeof getFollowState>
+    suggestedPhotographers: UseCase<typeof suggestedPhotographers>
+    listMyCollections: UseCase<typeof listMyCollections>
+    listUserCollections: UseCase<typeof listUserCollections>
+    createCollection: UseCase<typeof createCollection>
+    getCollection: UseCase<typeof getCollection>
+    updateCollection: UseCase<typeof updateCollection>
+    deleteCollection: UseCase<typeof deleteCollection>
+    addPhotoToCollection: UseCase<typeof addPhotoToCollection>
+    removePhotoFromCollection: UseCase<typeof removePhotoFromCollection>
   }
   notifications: {
     list: UseCase<typeof listNotifications>
     unreadCount: UseCase<typeof unreadCount>
     markRead: UseCase<typeof markRead>
     markAllRead: UseCase<typeof markAllRead>
+    unsubscribeDigest: UseCase<typeof unsubscribeWeeklyDigest>
+  }
+  contests: {
+    listAdmin: UseCase<typeof listAdminContests>
+    listPublic: UseCase<typeof listPublicContests>
+    getPublic: UseCase<typeof getPublicContest>
+    winnerForPhoto: UseCase<typeof getContestWinnerForPhoto>
+    create: UseCase<typeof createContest>
+    publish: UseCase<typeof publishContest>
+    update: UseCase<typeof updateContest>
+    cancel: UseCase<typeof cancelContest>
+    eligibility: UseCase<typeof listEligibility>
+    submitEntry: UseCase<typeof submitEntry>
+    withdrawEntry: UseCase<typeof withdrawEntry>
+    listEntries: UseCase<typeof listContestEntries>
+    recordLikeSignal: UseCase<typeof recordContestLikeSignal>
+    disqualifyEntry: UseCase<typeof disqualifyContestEntry>
+  }
+  donations: {
+    createCheckout: UseCase<typeof createDonationCheckout>
+    handleWebhook: UseCase<typeof handleDonationWebhook>
+    status: UseCase<typeof getDonationStatus>
+    myDonations: UseCase<typeof listMyDonations>
+  }
+  secrets: {
+    attempt: UseCase<typeof attemptSecretStep>
+    hall: UseCase<typeof getHallOfSeekers>
+    withdrawHall: UseCase<typeof withdrawFromHall>
+    adminList: UseCase<typeof listAdminSecretQuests>
+    adminCreate: UseCase<typeof createAdminSecretQuest>
+    adminAddStep: UseCase<typeof addAdminSecretStep>
+    adminSetStatus: UseCase<typeof setAdminSecretQuestStatus>
+  }
+  achievements: {
+    getMine: UseCase<typeof getMyAchievements>
+    getForUser: UseCase<typeof getUserAchievements>
   }
   moderation: {
     reportContent: UseCase<typeof reportContent>
@@ -238,6 +361,9 @@ export interface Container {
     liftSuspension: UseCase<typeof liftSuspension>
     ban: UseCase<typeof banAccount>
     liftBan: UseCase<typeof liftBan>
+    submitAppeal: UseCase<typeof submitAppeal>
+    listPendingAppeals: UseCase<typeof listPendingAppeals>
+    resolveAppeal: UseCase<typeof resolveAppeal>
   }
   feedback: {
     submitBugReport: UseCase<typeof submitBugReport>
@@ -282,6 +408,12 @@ export interface Container {
     getSocialLinks: UseCase<typeof getSocialLinks>
     setSocialLinks: UseCase<typeof setSocialLinks>
     getAccount: UseCase<typeof getAccount>
+    requestDataExport: UseCase<typeof requestDataExport>
+    downloadDataExport: UseCase<typeof downloadDataExport>
+    publishLegalVersion: UseCase<typeof publishLegalVersion>
+    getLegalStatus: UseCase<typeof getLegalStatus>
+    acceptCurrentTerms: UseCase<typeof acceptCurrentTerms>
+    claimNinjaLooter: UseCase<typeof claimNinjaLooter>
     requestEmailChange: UseCase<typeof requestEmailChange>
     confirmEmailChange: UseCase<typeof confirmEmailChange>
     requestDeletion: UseCase<typeof requestAccountDeletion>
@@ -334,6 +466,8 @@ export function createContainer({
   const ids = uuidV7Generator(clock)
   const fetcher = (url: string, init?: RequestInit) => fetch(url, init)
   const identityUow = () => drizzleUnitOfWork(db(), drizzleIdentityRepository, outboxRelay(db(), queues, clock), logger)
+  // Q122: the colour of a comment author's name
+  const commentThresholds = async () => (await readSettings(logger))['quality.thresholds']
   const ipHashKey = () =>
     config.ipHashKey ?? (config.fakeProviders ? FAKE_IP_HASH_KEY : required(undefined, 'IP_HASH_KEY_CURRENT'))
   const human = () =>
@@ -417,6 +551,21 @@ export function createContainer({
       authorCaptures: (cmd) =>
         authorCaptures({
           repo: drizzleGalleryRepository(db()),
+          thresholds: async () => (await readSettings(logger))['quality.thresholds'],
+        })(cmd),
+      followingFeed: (cmd) =>
+        followingFeed({
+          repo: drizzleGalleryRepository(db()),
+          thresholds: async () => (await readSettings(logger))['quality.thresholds'],
+        })(cmd),
+      myLikedCaptures: (cmd) =>
+        myLikedCaptures({
+          repo: drizzleGalleryRepository(db()),
+          thresholds: async () => (await readSettings(logger))['quality.thresholds'],
+        })(cmd),
+      leaderboard: (cmd) =>
+        getLeaderboard({
+          repo: drizzleLeaderboardRepository(db()),
           thresholds: async () => (await readSettings(logger))['quality.thresholds'],
         })(cmd),
       browseGrid: (cmd) =>
@@ -545,11 +694,31 @@ export function createContainer({
           thresholds: async () => (await readSettings(logger))['quality.thresholds'],
         })(cmd),
       viewLike: (cmd) => viewLike({ repo: drizzleLikesRepository(db()) })(cmd),
+      followUser: (cmd) =>
+        followUser({
+          uow: drizzleUnitOfWork(db(), drizzleFollowsRepository, outboxRelay(db(), queues, clock), logger),
+        })(cmd),
+      unfollowUser: (cmd) => unfollowUser({ repo: drizzleFollowsRepository(db()) })(cmd),
+      getFollowState: (cmd) => getFollowState({ repo: drizzleFollowsRepository(db()) })(cmd),
+      suggestedPhotographers: (cmd) => suggestedPhotographers({ repo: drizzleFollowsRepository(db()) })(cmd),
+      listMyCollections: (cmd) => listMyCollections({ repo: drizzleCollectionsRepository(db()) })(cmd),
+      listUserCollections: (cmd) => listUserCollections({ repo: drizzleCollectionsRepository(db()) })(cmd),
+      createCollection: (cmd) => createCollection({ repo: drizzleCollectionsRepository(db()) })(cmd),
+      getCollection: (cmd) =>
+        getCollection({
+          repo: drizzleCollectionsRepository(db()),
+          thresholds: async () => (await readSettings(logger))['quality.thresholds'],
+        })(cmd),
+      updateCollection: (cmd) => updateCollection({ repo: drizzleCollectionsRepository(db()) })(cmd),
+      deleteCollection: (cmd) => deleteCollection({ repo: drizzleCollectionsRepository(db()) })(cmd),
+      addPhotoToCollection: (cmd) => addPhotoToCollection({ repo: drizzleCollectionsRepository(db()) })(cmd),
+      removePhotoFromCollection: (cmd) => removePhotoFromCollection({ repo: drizzleCollectionsRepository(db()) })(cmd),
       unlikePhoto: (cmd) =>
         unlikePhoto({
           uow: drizzleUnitOfWork(db(), drizzleLikesRepository, outboxRelay(db(), queues, clock), logger),
         })(cmd),
-      listComments: (cmd) => listComments({ repo: drizzleCommentsRepository(db()) })(cmd),
+      listComments: (cmd) =>
+        listComments({ repo: drizzleCommentsRepository(db()), thresholds: commentThresholds })(cmd),
       postComment: (cmd) =>
         postComment({
           repo: drizzleCommentsRepository(db()),
@@ -557,6 +726,7 @@ export function createContainer({
           limiter: dbRateLimiter(db(), ipHashKey(), clock),
           human: (token, ip) => human().verify(token, ip, 'comment'),
           clock,
+          thresholds: commentThresholds,
         })(cmd),
       editComment: (cmd) => editComment({ repo: drizzleCommentsRepository(db()), clock })(cmd),
       deleteComment: (cmd) => deleteComment({ repo: drizzleCommentsRepository(db()), clock })(cmd),
@@ -576,6 +746,102 @@ export function createContainer({
       unreadCount: (cmd) => unreadCount({ repo: drizzleNotificationsRepository(db()) })(cmd),
       markRead: (cmd) => markRead({ repo: drizzleNotificationsRepository(db()), clock })(cmd),
       markAllRead: (cmd) => markAllRead({ repo: drizzleNotificationsRepository(db()), clock })(cmd),
+      unsubscribeDigest: (cmd) =>
+        unsubscribeWeeklyDigest({
+          repo: drizzleDigestRepository(db()),
+          secret: ipHashKey(),
+        })(cmd),
+    },
+    contests: {
+      listAdmin: (cmd) => listAdminContests({ repo: drizzleContestsRepository(db()) })(cmd),
+      listPublic: () => listPublicContests({ repo: drizzleContestsRepository(db()) })(),
+      getPublic: (q) => getPublicContest({ repo: drizzleContestsRepository(db()) })(q),
+      winnerForPhoto: (q) => getContestWinnerForPhoto({ repo: drizzleContestsRepository(db()) })(q),
+      create: (cmd) => createContest({ repo: drizzleContestsRepository(db()) })(cmd),
+      publish: (cmd) => publishContest({ repo: drizzleContestsRepository(db()) })(cmd),
+      update: (cmd) => updateContest({ repo: drizzleContestsRepository(db()) })(cmd),
+      cancel: (cmd) =>
+        cancelContest({
+          uow: drizzleUnitOfWork(db(), drizzleContestsRepository, outboxRelay(db(), queues, clock), logger),
+          clock,
+        })(cmd),
+      eligibility: (q) => listEligibility({ repo: drizzleContestEntriesRepository(db()), clock })(q),
+      submitEntry: (cmd) => submitEntry({ repo: drizzleContestEntriesRepository(db()), clock })(cmd),
+      withdrawEntry: (cmd) => withdrawEntry({ repo: drizzleContestEntriesRepository(db()) })(cmd),
+      listEntries: (q) => listContestEntries({ repo: drizzleContestEntriesRepository(db()) })(q),
+      recordLikeSignal: (cmd) =>
+        recordContestLikeSignal({
+          repo: drizzleContestScoringRepository(db()),
+          contestIpKey: config.contestIpKey ?? ipHashKey(),
+          enabled: async () => (await readSettings(logger))['features.contests'],
+        })(cmd),
+      disqualifyEntry: (cmd) =>
+        disqualifyContestEntry({
+          uow: drizzleUnitOfWork(db(), drizzleContestScoringRepository, outboxRelay(db(), queues, clock), logger),
+          clock,
+        })(cmd),
+    },
+    secrets: {
+      attempt: (cmd) =>
+        attemptSecretStep({
+          repo: drizzleSecretsRepository(db()),
+          limiter: dbRateLimiter(db(), ipHashKey(), clock),
+          clock,
+          secretKey: ipHashKey(),
+          enabled: async () => (await readSettings(logger))['features.secrets'],
+        })(cmd),
+      hall: (q) =>
+        getHallOfSeekers({
+          repo: drizzleSecretsRepository(db()),
+          enabled: async () => (await readSettings(logger))['features.secrets'],
+        })(q),
+      withdrawHall: (cmd) =>
+        withdrawFromHall({
+          repo: drizzleSecretsRepository(db()),
+          enabled: async () => (await readSettings(logger))['features.secrets'],
+        })(cmd),
+      adminList: (cmd) => listAdminSecretQuests({ repo: drizzleAdminSecretsRepository(db()) })(cmd),
+      adminCreate: (cmd) => createAdminSecretQuest({ repo: drizzleAdminSecretsRepository(db()) })(cmd),
+      adminAddStep: (cmd) =>
+        addAdminSecretStep({ repo: drizzleAdminSecretsRepository(db()), secretKey: ipHashKey() })(cmd),
+      adminSetStatus: (cmd) => setAdminSecretQuestStatus({ repo: drizzleAdminSecretsRepository(db()) })(cmd),
+    },
+    achievements: {
+      getMine: (q) =>
+        getMyAchievements({
+          repo: drizzleAchievementsRepository(db()),
+          enabled: async () => (await readSettings(logger))['features.achievements'],
+        })(q),
+      getForUser: (q) =>
+        getUserAchievements({
+          repo: drizzleAchievementsRepository(db()),
+          enabled: async () => (await readSettings(logger))['features.achievements'],
+        })(q),
+    },
+    donations: {
+      createCheckout: (cmd) =>
+        createDonationCheckout({
+          repo: drizzleDonationsRepository(db()),
+          provider: fakeDonationProvider(),
+          ids,
+          siteUrl: config.siteUrl,
+        })(cmd),
+      handleWebhook: (cmd) =>
+        handleDonationWebhook({
+          repo: drizzleDonationsRepository(db()),
+          mailer: config.fakeProviders
+            ? fakeMailer(logger)
+            : resendMailer({
+                apiKey: required(config.resendApiKey, 'RESEND_API_KEY'),
+                from: EMAIL_FROM,
+                siteUrl: config.siteUrl,
+                fetch: fetcher,
+              }),
+          clock,
+          webhookSecret: ipHashKey(),
+        })(cmd),
+      status: (q) => getDonationStatus({ repo: drizzleDonationsRepository(db()) })(q),
+      myDonations: (q) => listMyDonations({ repo: drizzleDonationsRepository(db()) })(q),
     },
     moderation: {
       reportContent: (cmd) =>
@@ -623,6 +889,13 @@ export function createContainer({
         undoDecision({
           uow: drizzleUnitOfWork(db(), drizzleModerationQueue, outboxRelay(db(), queues, clock), logger),
           images: captureImages(),
+          clock,
+        })(cmd),
+      submitAppeal: (cmd) => submitAppeal({ repo: drizzleAppealsRepository(db()), clock })(cmd),
+      listPendingAppeals: (cmd) => listPendingAppeals({ repo: drizzleAppealsRepository(db()) })(cmd),
+      resolveAppeal: (cmd) =>
+        resolveAppeal({
+          uow: drizzleUnitOfWork(db(), drizzleAppealsRepository, outboxRelay(db(), queues, clock), logger),
           clock,
         })(cmd),
     },
@@ -751,6 +1024,35 @@ export function createContainer({
           hmac: hmacFingerprint(ipHashKey()),
           siteUrl: config.siteUrl,
         })(cmd),
+      requestDataExport: (cmd) =>
+        requestDataExport({
+          repo: drizzleDataExportRepository(db()),
+          mailer: config.fakeProviders
+            ? fakeMailer(logger)
+            : resendMailer({
+                apiKey: required(config.resendApiKey, 'RESEND_API_KEY'),
+                from: EMAIL_FROM,
+                siteUrl: config.siteUrl,
+                fetch: fetcher,
+              }),
+          clock,
+          secret: ipHashKey(),
+          siteUrl: config.siteUrl,
+        })(cmd),
+      downloadDataExport: (q) =>
+        downloadDataExport({
+          repo: drizzleDataExportRepository(db()),
+          clock,
+          secret: ipHashKey(),
+        })(q),
+      publishLegalVersion: (cmd) =>
+        publishLegalVersion({
+          uow: drizzleUnitOfWork(db(), drizzleLegalVersionsRepository, outboxRelay(db(), queues, clock), logger),
+          clock,
+        })(cmd),
+      getLegalStatus: () => getLegalStatus({ repo: drizzleLegalVersionsRepository(db()), clock })(),
+      acceptCurrentTerms: (cmd) => acceptCurrentTerms({ repo: drizzleLegalVersionsRepository(db()), clock })(cmd),
+      claimNinjaLooter: (cmd) => claimNinjaLooter({ repo: drizzleBadgesRepository(db()) })(cmd),
       listWaitlist: (cmd) => listWaitlist({ repo: drizzleAdminInvitesRepository(db()) })(cmd),
       promoteWaitlistEntry: (cmd) =>
         promoteWaitlistEntry({

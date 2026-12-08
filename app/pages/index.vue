@@ -11,10 +11,11 @@ import HomeHero from '~/features/home/HomeHero.vue'
 import QuestBanner from '~/features/home/QuestBanner.vue'
 import RarityTiers from '~/features/home/RarityTiers.vue'
 import { useHome } from '~/features/home/useHome'
+import { useOpenContest } from '~/features/home/useOpenContest'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const [home, versions] = await Promise.all([useHome(), useGameVersions()])
+const [home, versions, openContest] = await Promise.all([useHome(), useGameVersions(), useOpenContest()])
 const flags = useFeatureFlags()
 usePageHead({ title: () => 'Legendary Shots', description: () => t('home.description'), path: () => '/' })
 </script>
@@ -22,7 +23,7 @@ usePageHead({ title: () => 'Legendary Shots', description: () => t('home.descrip
 <template>
   <div class="home">
     <HomeHero :hero="home?.hero ?? null" />
-    <QuestBanner :enabled="flags.contests" :contest="null" />
+    <QuestBanner :enabled="flags.contests" :contest="openContest" />
     <VersionNav :versions="versions" />
     <CaptureOfTheWeek v-if="home?.week" :week="home.week" />
     <RarityTiers />

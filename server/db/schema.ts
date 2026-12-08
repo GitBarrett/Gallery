@@ -437,6 +437,8 @@ export const donations = pgTable(
   {
     id: id(),
     providerRef: text('provider_ref').notNull().unique(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    donorEmail: text('donor_email'),
     amountCents: integer('amount_cents').notNull(),
     currency: text('currency').notNull(),
     status: text('status').notNull(),
@@ -573,6 +575,285 @@ export const commentLikes = pgTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.commentId] }), index('comment_likes_comment_idx').on(t.commentId)],
+)
+
+/** Photographer follows (US-33, T-60, v1.x behind features.follows). */
+export const follows = pgTable(
+  'follows',
+  {
+    followerId: uuid('follower_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    followedId: uuid('followed_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.followerId, t.followedId] }),
+    index('follows_followed_idx').on(t.followedId),
+    check('follows_not_self_check', sql`${t.followerId} <> ${t.followedId}`),
+  ],
+)
+
+/** Member collections (US-34, T-61, v1.x behind features.collections). */
+export const collections = pgTable(
+  'collections',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    isPublic: boolean('is_public').notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: at('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('collections_user_idx').on(t.userId)],
+)
+
+/** Captures inside a collection (US-34, US-12.2): deleted captures cascade out. */
+export const collectionPhotos = pgTable(
+  'collection_photos',
+  {
+    collectionId: uuid('collection_id')
+      .notNull()
+      .references(() => collections.id, { onDelete: 'cascade' }),
+    photoId: uuid('photo_id')
+      .notNull()
+      .references(() => photos.id, { onDelete: 'cascade' }),
+    addedAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.collectionId, t.photoId] }), index('collection_photos_photo_idx').on(t.photoId)],
+)
+
+/** Precomputed leaderboard snapshots (US-22.4, T-63, cron every 5 min, v1.x behind features.leaderboard). */
+export const leaderboardSnapshots = pgTable(
+  'leaderboard_snapshots',
+  {
+    period: text('period').notNull(), // 'week' | 'month' | 'all'
+    versionSlug: text('version_slug').notNull(), // 'all' or game_versions.slug
+    photoId: uuid('photo_id')
+      .notNull()
+      .references(() => photos.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    rank: integer('rank').notNull(),
+    likes: integer('likes').notNull(),
+    totalInPeriod: integer('total_in_period').notNull(),
+    computedAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.period, t.versionSlug, t.photoId] }),
+    index('leaderboard_snapshots_rank_idx').on(t.period, t.versionSlug, t.rank),
+  ],
+)
+
+/** Contests (US-40, US-44, US-46, T-64a, v1.x behind features.contests). */
+export const contests = pgTable(
+  'contests',
+  {
+    id: id(),
+    slug: text('slug').notNull(),
+    titleEn: text('title_en').notNull(),
+    titleFr: text('title_fr').notNull(),
+    descriptionEn: text('description_en').notNull(),
+    descriptionFr: text('description_fr').notNull(),
+    theme: text('theme').notNull(),
+    bannerPhotoId: uuid('banner_photo_id').references(() => photos.id, { onDelete: 'set null' }),
+    bannerLuminance: real('banner_luminance'),
+    criteria: jsonb('criteria').notNull().default({}),
+    blindVote: boolean('blind_vote').notNull().default(false),
+    status: text('status').notNull().default('draft'),
+    startsAt: at('starts_at').notNull(),
+    endsAt: at('ends_at').notNull(),
+    extendedOnce: boolean('extended_once').notNull().default(false),
+    judgingEndsAt: at('judging_ends_at'),
+    closedAt: at('closed_at'),
+    cancelledAt: at('cancelled_at'),
+    cancelReason: text('cancel_reason'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('contests_slug_unique').on(t.slug),
+    index('contests_status_idx').on(t.status),
+    check(
+      'contests_status_check',
+      sql`${t.status} in ('draft', 'scheduled', 'open', 'judging', 'closed', 'cancelled')`,
+    ),
+  ],
+)
+
+/** Contest participations (US-41, US-44, US-46, T-64a/b). */
+export const contestEntries = pgTable(
+  'contest_entries',
+  {
+    id: id(),
+    contestId: uuid('contest_id')
+      .notNull()
+      .references(() => contests.id, { onDelete: 'cascade' }),
+    photoId: uuid('photo_id').references(() => photos.id, { onDelete: 'set null' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('active'),
+    score: integer('score').notNull().default(0),
+    rank: integer('rank'),
+    disqualifyReason: text('disqualify_reason'),
+    cheatAlert: boolean('cheat_alert').notNull().default(false),
+    photoRemovedAt: at('photo_removed_at'),
+    submittedAt: createdAt(),
+  },
+  (t) => [
+    index('contest_entries_contest_status_idx').on(t.contestId, t.status),
+    index('contest_entries_contest_user_idx').on(t.contestId, t.userId),
+    check('contest_entries_status_check', sql`${t.status} in ('active', 'withdrawn', 'disqualified', 'released')`),
+  ],
+)
+
+/** Anti-cheat like signals for open contests (US-43.1, T-64c): purged 30 days after contest closes. */
+export const contestLikeSignals = pgTable(
+  'contest_like_signals',
+  {
+    contestId: uuid('contest_id')
+      .notNull()
+      .references(() => contests.id, { onDelete: 'cascade' }),
+    entryId: uuid('entry_id')
+      .notNull()
+      .references(() => contestEntries.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    ipHash: text('ip_hash').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.entryId, t.userId] }),
+    index('contest_like_signals_contest_idx').on(t.contestId),
+    index('contest_like_signals_entry_ip_idx').on(t.entryId, t.ipHash),
+  ],
+)
+
+/** Earned user badges (US-45.1 contest podium/participation, T-72 Easter egg, T-73 secrets). */
+export const userBadges = pgTable(
+  'user_badges',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    badgeKey: text('badge_key').notNull(),
+    contestId: uuid('contest_id').references(() => contests.id, { onDelete: 'set null' }),
+    awardedAt: createdAt(),
+  },
+  (t) => [uniqueIndex('user_badges_unique').on(t.userId, t.badgeKey, t.contestId)],
+)
+
+/** GDPR data export requests (US-06, T-65): 1 export per 7 days, signed download link valid 7 days. */
+export const dataExports = pgTable(
+  'data_exports',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('ready'),
+    requestedAt: createdAt(),
+    completedAt: at('completed_at'),
+    expiresAt: at('expires_at').notNull(),
+  },
+  (t) => [
+    index('data_exports_user_idx').on(t.userId, t.requestedAt),
+    check('data_exports_status_check', sql`${t.status} in ('pending', 'ready', 'failed')`),
+  ],
+)
+
+/** Legal / Terms versions (US-74.2, US-74.3, v1.x, T-70): effective date >= J+15 on publish. */
+export const legalVersions = pgTable('legal_versions', {
+  version: text('version').primaryKey(),
+  summaryEn: text('summary_en').notNull(),
+  summaryFr: text('summary_fr').notNull(),
+  effectiveAt: at('effective_at').notNull(),
+  publishedBy: uuid('published_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+})
+
+/** In-app moderation appeals (US-52.4, US-52.5, v1.x, T-71): 1 appeal per decision within 6 months. */
+export const appeals = pgTable(
+  'appeals',
+  {
+    id: id(),
+    decisionId: uuid('decision_id')
+      .notNull()
+      .unique()
+      .references(() => moderationDecisions.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    message: text('message').notNull(),
+    status: text('status').notNull().default('pending'),
+    handledBy: uuid('handled_by').references(() => users.id, { onDelete: 'set null' }),
+    resolutionReason: text('resolution_reason'),
+    createdAt: createdAt(),
+    resolvedAt: at('resolved_at'),
+  },
+  (t) => [
+    index('appeals_status_idx').on(t.status, t.createdAt),
+    check('appeals_status_check', sql`${t.status} in ('pending', 'upheld', 'overturned')`),
+  ],
+)
+
+/** Secret quests (US-81, v1.x, T-73, T-74 behind features.secrets). */
+export const secretQuests = pgTable(
+  'secret_quests',
+  {
+    id: id(),
+    slug: text('slug').notNull().unique(),
+    titleEn: text('title_en').notNull(),
+    titleFr: text('title_fr').notNull(),
+    badgeKey: text('badge_key').notNull().default('secret_keeper'),
+    status: text('status').notNull().default('draft'),
+    startsAt: at('starts_at'),
+    endsAt: at('ends_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [check('secret_quests_status_check', sql`${t.status} in ('draft', 'active', 'closed')`)],
+)
+
+export const secretSteps = pgTable(
+  'secret_steps',
+  {
+    id: id(),
+    questId: uuid('quest_id')
+      .notNull()
+      .references(() => secretQuests.id, { onDelete: 'cascade' }),
+    stepOrder: integer('step_order').notNull(),
+    triggerType: text('trigger_type').notNull().default('text'),
+    requiredContext: text('required_context'),
+    answerHmac: text('answer_hmac').notNull(),
+    clueEn: text('clue_en').notNull(),
+    clueFr: text('clue_fr').notNull(),
+  },
+  (t) => [uniqueIndex('secret_steps_quest_order_unique').on(t.questId, t.stepOrder)],
+)
+
+export const secretProgress = pgTable(
+  'secret_progress',
+  {
+    questId: uuid('quest_id')
+      .notNull()
+      .references(() => secretQuests.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    currentStep: integer('current_step').notNull().default(1),
+    completedAt: at('completed_at'),
+    showInHall: boolean('show_in_hall').notNull().default(true),
+  },
+  (t) => [primaryKey({ columns: [t.questId, t.userId] })],
 )
 
 /**

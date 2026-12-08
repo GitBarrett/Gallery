@@ -1,6 +1,11 @@
 <script setup lang="ts">
 // Shared layout: skip link first (US-75.1), the cookie panel (US-61.1), header, content, footer and, below 768 px, the tab bar (US-67.1).
 // It keeps the bell's counter fresh for the member (US-35.1).
+import AchievementToast from '~/features/achievements/AchievementToast.vue'
+import AdSlot from '~/features/ads/AdSlot.vue'
+import NeedGreedModal from '~/features/surprises/NeedGreedModal.vue'
+import SecretTerminal from '~/features/surprises/SecretTerminal.vue'
+import { createSequenceDetector, KONAMI_SEQUENCE } from '~/features/surprises/konami'
 import ConsentPanel from '~/features/consent/ConsentPanel.vue'
 import BugReportModal from '~/features/feedback/BugReportModal.vue'
 import AppFooter from '~/features/layout/AppFooter.vue'
@@ -16,24 +21,45 @@ const flags = useFeatureFlags()
 const route = useRoute()
 const localePath = useLocalePath()
 const overHero = computed(() => route.path === localePath('/'))
+const adFreeRoute = computed(() => ['/signin', '/signup', '/upload', '/settings'].some((p) => route.path.endsWith(p)))
 const { me } = await useMe()
 const username = computed(() => me.value?.username)
 useUnreadPolling(computed(() => Boolean(me.value)))
+const lootOpen = ref(false)
+const secretOpen = ref(false)
+const feedKonami = createSequenceDetector(KONAMI_SEQUENCE, () => {
+  if (flags.value.easterEggs) lootOpen.value = true
+})
+function onKey(e: KeyboardEvent) {
+  if (flags.value.easterEggs) feedKonami(e.key, e.target)
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
   <div class="layout">
     <a href="#content" class="skip-link">{{ $t('layout.skipToContent') }}</a>
     <BugReportModal />
-    <AppHeader :flags="flags" :username="username" :avatar-url="me?.avatarUrl ?? null" :over-hero="overHero" />
+    <AppHeader
+      :flags="flags"
+      :username="username"
+      :avatar-url="me?.avatarUrl ?? null"
+      :staff="me?.role === 'admin' || me?.role === 'moderator'"
+      :over-hero="overHero"
+    />
     <OfflineBanner />
     <main id="content" tabindex="-1" class="content"><slot /></main>
     <InstallBanner />
-    <AppFooter />
+    <AdSlot v-if="flags.ads && !adFreeRoute" placement="footer" />
+    <AppFooter @open-secret="secretOpen = true" />
     <!-- Last: sticks to the bottom of the screen, then rests under the footer, hiding nothing for good (Q110) -->
     <ConsentPanel />
     <UpdateToast />
     <AppTabBar :flags="flags" :username="username" />
+    <NeedGreedModal :open="lootOpen" @close="lootOpen = false" />
+    <SecretTerminal v-if="flags.secrets" :open="secretOpen" @close="secretOpen = false" />
+    <AchievementToast v-if="flags.achievements" />
   </div>
 </template>
 

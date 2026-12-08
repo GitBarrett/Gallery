@@ -4,6 +4,8 @@
 // here (Q49).
 import ChangeEmailForm from '~/features/auth/ChangeEmailForm.vue'
 import ChangePasswordForm from '~/features/auth/ChangePasswordForm.vue'
+import DataExportButton from '~/features/auth/DataExportButton.vue'
+import DonationHistory from '~/features/donations/DonationHistory.vue'
 import DeleteAccountForm from '~/features/auth/DeleteAccountForm.vue'
 import LinkedAccounts from '~/features/auth/LinkedAccounts.vue'
 import SessionList from '~/features/auth/SessionList.vue'
@@ -21,6 +23,7 @@ const localePath = useLocalePath()
 const route = useRoute()
 useHead({ title: () => t('settings.title') })
 const { me } = await useMe()
+const flags = useFeatureFlags()
 if (!me.value) await navigateTo({ path: localePath('/signin'), query: { redirect: route.fullPath } })
 const { profile } = await useProfile(computed(() => me.value?.username ?? ''))
 const sessionsVersion = ref(0) // reloads the devices once the other ones are signed out (US-07.3)
@@ -40,6 +43,8 @@ const sessionsVersion = ref(0) // reloads the devices once the other ones are si
     <NotificationPrefsForm v-if="me" />
     <SignoutButton />
     <SessionList :key="sessionsVersion" />
+    <DataExportButton v-if="me" />
+    <DonationHistory v-if="me && flags.donations" />
     <DeleteAccountForm v-if="me" />
   </section>
 </template>
