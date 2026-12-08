@@ -20,6 +20,9 @@ describe('GET /api/settings/public', () => {
         donations: false,
         readonly: false,
         inviteOnly: true,
+        achievements: false,
+        easterEggs: false,
+        secrets: false,
       },
     })
   })

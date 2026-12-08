@@ -674,9 +674,7 @@ export const contests = pgTable(
     closedAt: at('closed_at'),
     cancelledAt: at('cancelled_at'),
     cancelReason: text('cancel_reason'),
-    createdBy: uuid('created_by')
-      .notNull()
-      .references(() => users.id, { onDelete: 'restrict' }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -779,9 +777,7 @@ export const legalVersions = pgTable('legal_versions', {
   summaryEn: text('summary_en').notNull(),
   summaryFr: text('summary_fr').notNull(),
   effectiveAt: at('effective_at').notNull(),
-  publishedBy: uuid('published_by')
-    .notNull()
-    .references(() => users.id, { onDelete: 'restrict' }),
+  publishedBy: uuid('published_by').references(() => users.id, { onDelete: 'set null' }),
   createdAt: createdAt(),
 })
 

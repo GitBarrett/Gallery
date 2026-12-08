@@ -30,13 +30,25 @@ const REF = 'deleted:a1b2c3d4'
 // Every foreign key to users and what the purge does with it: `c` the row goes with the account, `n` it stays
 // without author. A new table linked to users fails here until the purge covers it (US-09.2).
 const COVERED: Record<string, 'c' | 'n'> = {
+  'appeals.handled_by': 'n',
+  'appeals.user_id': 'c',
   'audit_log.actor_id': 'n', // + actor_ref, pseudonymize_audit
   'beta_invites.invited_by': 'n',
   'bug_reports.user_id': 'n',
+  'collections.user_id': 'c',
   'comment_likes.user_id': 'c', // + likes_count of other members' comments (T-57x)
   'comments.user_id': 'c', // + comments_count of other members' captures
+  'contest_entries.user_id': 'c',
+  'contest_like_signals.user_id': 'c',
+  'contests.created_by': 'n', // anonymised: the contest stays, its author is gone (decision, v1.x)
+  'data_exports.user_id': 'c',
+  'donations.user_id': 'n',
   'downloads.user_id': 'c',
   'email_tokens.user_id': 'c',
+  'follows.followed_id': 'c',
+  'follows.follower_id': 'c',
+  'leaderboard_snapshots.user_id': 'c',
+  'legal_versions.published_by': 'n', // anonymised: the published text stays, its publisher is gone (decision, v1.x)
   'likes.user_id': 'c', // + likes_count of other members' captures
   'mfa_recovery_codes.user_id': 'c',
   'moderation_decisions.moderator_id': 'n',
@@ -47,8 +59,10 @@ const COVERED: Record<string, 'c' | 'n'> = {
   'sanctions.lifted_by': 'n',
   'sanctions.moderator_id': 'n',
   'sanctions.user_id': 'c', // Q109: deleted, the ban fingerprints stay (banned_identities.reason_ref set null)
+  'secret_progress.user_id': 'c',
   'sessions.user_id': 'c',
   'site_settings.updated_by': 'n',
+  'user_badges.user_id': 'c',
   'user_social_links.user_id': 'c',
   'username_redirects.user_id': 'c',
 }

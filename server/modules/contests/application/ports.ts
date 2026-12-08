@@ -21,7 +21,7 @@ export interface StoredContest {
   closedAt: Date | null
   cancelledAt: Date | null
   cancelReason: string | null
-  createdBy: string
+  createdBy: string | null // null once the author's account is deleted (set null)
   entriesCount: number
   winner?: { photoId: string; title: string; username: string } | null
 }

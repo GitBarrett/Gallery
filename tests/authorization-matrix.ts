@@ -121,11 +121,11 @@ export const ROUTES: Record<string, { access: Access; row: string; sanctioned?: 
   'POST /api/reports': { access: 'member', row: '`POST /api/reports`', sanctioned: true },
   'POST /api/appeals': { access: 'member', row: '`POST /api/appeals` (v1.x, T-71)' },
   'GET /api/admin/appeals': {
-    access: 'moderator',
+    access: 'staff_mfa',
     row: '`/api/admin/moderation/*`, `/appeals/*` (v1.x, T-71), `/reports/*`, `/users` (recherche), `/sanctions/*` (avertissement, suspension)',
   },
   'POST /api/admin/appeals/[id]/resolve': {
-    access: 'moderator',
+    access: 'staff_mfa',
     row: '`/api/admin/moderation/*`, `/appeals/*` (v1.x, T-71), `/reports/*`, `/users` (recherche), `/sanctions/*` (avertissement, suspension)',
   },
   // Bug reports (US-60, T-54a): open to visitors (cant_sign_in only) and verified members (including suspended)
@@ -184,7 +184,7 @@ export const ROUTES: Record<string, { access: Access; row: string; sanctioned?: 
   'PATCH /api/admin/contests/[id]': { access: 'admin', row: 'Contests admin (v1.x, T-64a)' },
   'POST /api/admin/contests/[id]/cancel': { access: 'admin', row: 'Contests admin (v1.x, T-64a)' },
   'POST /api/admin/contests/[id]/entries/[entryId]/disqualify': {
-    access: 'moderator',
+    access: 'staff_mfa',
     row: '`/api/admin/moderation/*`, `/appeals/*` (v1.x, T-71), `/reports/*`, `/users` (recherche), `/sanctions/*` (avertissement, suspension)',
   },
   'GET /api/admin/secrets': {

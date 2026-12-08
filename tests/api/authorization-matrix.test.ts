@@ -59,6 +59,34 @@ const BODIES: Record<string, unknown> = {
     reason: 'Appeal accepted by email.',
     rule: 'other',
   },
+  'POST /api/admin/legal': {
+    version: 'matrix-1',
+    summaryEn: 'Matrix summary',
+    summaryFr: 'Resume matrice',
+    effectiveAt: '2030-01-01T00:00:00.000Z',
+  },
+  'POST /api/admin/contests': {
+    slug: 'matrix',
+    titleEn: 'Matrix',
+    titleFr: 'Matrice',
+    descriptionEn: 'A contest for the matrix.',
+    descriptionFr: 'Un concours pour la matrice.',
+    theme: 'Matrix',
+    startsAt: '2030-01-01T00:00:00.000Z',
+    endsAt: '2030-02-01T00:00:00.000Z',
+  },
+  'PATCH /api/admin/contests/[id]': { titleEn: 'Matrix' },
+  'POST /api/admin/contests/[id]/cancel': { reason: 'Cancelled by the matrix test.' },
+  'POST /api/admin/contests/[id]/entries/[entryId]/disqualify': { reason: 'Disqualified by the matrix test.' },
+  'POST /api/admin/secrets': { slug: 'matrix', titleEn: 'Matrix', titleFr: 'Matrice' },
+  'POST /api/admin/secrets/[id]/steps': {
+    stepOrder: 1,
+    answer: 'matrix',
+    clueEn: 'A clue for the matrix.',
+    clueFr: 'Un indice pour la matrice.',
+  },
+  'POST /api/admin/secrets/[id]/status': { status: 'active' },
+  'POST /api/admin/appeals/[id]/resolve': { outcome: 'upheld', reason: 'Upheld by the matrix test.' },
   'POST /api/admin/moderation/decisions': {
     targetType: 'profile',
     targetId: crypto.randomUUID(),
@@ -77,6 +105,7 @@ const PARAMS: Record<string, string> = {
 const QUERIES: Record<string, string> = { 'GET /api/admin/users': '?q=Ash' }
 // The admin routes read a UUID, the others a 64-character hex id
 const ADMIN_ID = crypto.randomUUID()
+const ENTRY_ID = crypto.randomUUID()
 // The sign-out ends the member's session: last
 const routes = Object.entries(ROUTES).sort(([a], [b]) => Number(a.endsWith('signout')) - Number(b.endsWith('signout')))
 
@@ -96,7 +125,11 @@ const SUSPENDED_BODIES: Record<string, unknown> = {
 function call(route: string, as: 'visitor' | keyof typeof cookies, override: { id?: string; body?: unknown } = {}) {
   const [method, path] = route.split(' ') as [string, string]
   const param = (key: string) =>
-    key === 'id' ? (override.id ?? (path.startsWith('/api/admin/') ? ADMIN_ID : PARAMS.id!)) : PARAMS[key]!
+    key === 'id'
+      ? (override.id ?? (path.startsWith('/api/admin/') ? ADMIN_ID : PARAMS.id!))
+      : key === 'entryId'
+        ? ENTRY_ID
+        : PARAMS[key]!
   const url = path.replace(/\[(\w+)\]/g, (_, key: string) => param(key)) + (QUERIES[route] ?? '')
   return fetch(url, {
     method,
