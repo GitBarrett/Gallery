@@ -1056,9 +1056,27 @@
   "adminSettings": {
     "title": "Réglages du site",
     "featuresTitle": "Fonctionnalités (feature flags)",
-    "generalTitle": "Seuils & configuration",
+    "generalTitle": "Paramètres avancés",
     "save": "Enregistrer",
-    "saved": "Réglage enregistré."
+    "saved": "Réglage enregistré.",
+    "labels": {
+      "qualityThresholds": "Paliers de qualité",
+      "moderationScores": "Scores de modération",
+      "reportsToHide": "Signalements pour masquer une capture",
+      "minVisibleCount": "Compteur minimum affiché",
+      "captureOfWeekMinLikes": "Capture de la semaine : likes minimum",
+      "homeHero": "Bandeau d'accueil",
+      "editorsPick": "Choix de la rédaction"
+    },
+    "hints": {
+      "qualityThresholds": "Votes nécessaires pour chaque palier : peu commun, rare, épique, légendaire. Chacun doit dépasser le précédent.",
+      "moderationScores": "Score Sightengine à partir duquel une capture part en revue, puis est rejetée. Entre 0 et 1.",
+      "reportsToHide": "Nombre de signalements qui masque une capture.",
+      "minVisibleCount": "Les compteurs en dessous de cette valeur ne sont pas affichés.",
+      "captureOfWeekMinLikes": "J'aime sur 7 jours nécessaires pour gagner « Capture de la semaine ».",
+      "homeHero": "Photo affichée dans le bandeau d'accueil, ou null. Sa luminance doit rester à 0,6 ou moins.",
+      "editorsPick": "Capture choisie par la rédaction pour la page d'accueil, ou null."
+    }
   },
   "adminAudit": {
     "title": "Journal d'audit",

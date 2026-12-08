@@ -1056,9 +1056,27 @@
   "adminSettings": {
     "title": "Site settings",
     "featuresTitle": "Feature flags",
-    "generalTitle": "Thresholds & configuration",
+    "generalTitle": "Advanced settings",
     "save": "Save",
-    "saved": "Setting saved."
+    "saved": "Setting saved.",
+    "labels": {
+      "qualityThresholds": "Quality tiers",
+      "moderationScores": "Moderation scores",
+      "reportsToHide": "Reports to hide a capture",
+      "minVisibleCount": "Minimum count shown",
+      "captureOfWeekMinLikes": "Capture of the week: minimum likes",
+      "homeHero": "Home hero",
+      "editorsPick": "Editor's pick"
+    },
+    "hints": {
+      "qualityThresholds": "Votes needed for each tier: uncommon, rare, epic, legendary. Each must be higher than the previous one.",
+      "moderationScores": "Sightengine score from which a capture goes to review, then is rejected. Between 0 and 1.",
+      "reportsToHide": "Number of reports that hides a capture.",
+      "minVisibleCount": "Counters below this value are not shown.",
+      "captureOfWeekMinLikes": "Likes over 7 days needed to win « Capture of the week ».",
+      "homeHero": "Photo shown in the home hero, or null. Its luminance must stay at 0.6 or below.",
+      "editorsPick": "Capture chosen by the editors for the home page, or null."
+    }
   },
   "adminAudit": {
     "title": "Audit log",

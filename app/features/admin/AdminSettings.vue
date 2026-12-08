@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Admin site settings (/admin/settings, US-56.1, US-56.2): toggle switches for feature flags and clean cards for config.
-import { api, errorMessageKey } from '~/services/api'
+// A refusal for want of a recent reauthentication opens the dialog, then the change runs again (US-55.4).
+import ReauthDialog from '~/features/auth/ReauthDialog.vue'
+import { api, ApiError, errorMessageKey } from '~/services/api'
 
 const { t } = useI18n()
 const fetch = useRequestFetch()
@@ -9,6 +11,31 @@ const drafts = reactive<Record<string, string>>({})
 const error = ref<string>()
 const saved = ref(false)
 const busyKey = ref<string>()
+const reauthOpen = ref(false)
+let pending: (() => Promise<void>) | undefined
+
+// Readable names and hints for the configuration cards; keys stay internal.
+const GENERAL_TEXT: Record<string, { label: string; hint: string }> = {
+  'quality.thresholds': {
+    label: 'adminSettings.labels.qualityThresholds',
+    hint: 'adminSettings.hints.qualityThresholds',
+  },
+  'moderation.scores': { label: 'adminSettings.labels.moderationScores', hint: 'adminSettings.hints.moderationScores' },
+  'moderation.reportsToHide': {
+    label: 'adminSettings.labels.reportsToHide',
+    hint: 'adminSettings.hints.reportsToHide',
+  },
+  'display.minVisibleCount': {
+    label: 'adminSettings.labels.minVisibleCount',
+    hint: 'adminSettings.hints.minVisibleCount',
+  },
+  'display.captureOfWeekMinLikes': {
+    label: 'adminSettings.labels.captureOfWeekMinLikes',
+    hint: 'adminSettings.hints.captureOfWeekMinLikes',
+  },
+  'home.hero': { label: 'adminSettings.labels.homeHero', hint: 'adminSettings.hints.homeHero' },
+  'home.editorsPick': { label: 'adminSettings.labels.editorsPick', hint: 'adminSettings.hints.editorsPick' },
+}
 
 watchEffect(() => {
   for (const [k, v] of Object.entries(data.value?.settings ?? {})) {
@@ -29,38 +56,48 @@ function flagLabel(key: string): string {
   return raw.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())
 }
 
-async function toggleFlag(key: string, current: boolean) {
-  if (busyKey.value) return
-  busyKey.value = key
+/** Runs the change; without a recent reauthentication, asks for it and runs the change again once done. */
+async function sensitive(action: () => Promise<void>) {
   error.value = undefined
   saved.value = false
   try {
+    await action()
+  } catch (thrown) {
+    if (thrown instanceof ApiError && thrown.details?.reason === 'reauth_required') {
+      pending = action
+      reauthOpen.value = true
+    } else error.value = errorMessageKey(thrown)
+  }
+}
+
+async function reauthenticated() {
+  const action = pending
+  pending = undefined
+  if (action) await sensitive(action)
+}
+
+async function toggleFlag(key: string, current: boolean) {
+  if (busyKey.value) return
+  busyKey.value = key
+  await sensitive(async () => {
     await api.adminUpdateSetting({ key, value: !current })
     drafts[key] = JSON.stringify(!current)
     saved.value = true
     await refresh()
-  } catch (thrown) {
-    error.value = errorMessageKey(thrown)
-  } finally {
-    busyKey.value = undefined
-  }
+  })
+  busyKey.value = undefined
 }
 
 async function save(key: string) {
   if (busyKey.value) return
   busyKey.value = key
-  error.value = undefined
-  saved.value = false
-  try {
+  await sensitive(async () => {
     const value = JSON.parse(drafts[key] ?? 'null') as unknown
     await api.adminUpdateSetting({ key, value })
     saved.value = true
     await refresh()
-  } catch (thrown) {
-    error.value = errorMessageKey(thrown)
-  } finally {
-    busyKey.value = undefined
-  }
+  })
+  busyKey.value = undefined
 }
 </script>
 
@@ -76,10 +113,7 @@ async function save(key: string) {
       <h2 class="section-title">{{ t('adminSettings.featuresTitle') }}</h2>
       <ul class="flags-grid">
         <li v-for="[key, val] in featureEntries" :key="key" class="flag-card">
-          <div class="flag-info">
-            <span class="flag-name">{{ flagLabel(String(key)) }}</span>
-            <span class="flag-key">{{ key }}</span>
-          </div>
+          <span class="flag-name">{{ flagLabel(String(key)) }}</span>
           <button
             type="button"
             role="switch"
@@ -99,13 +133,21 @@ async function save(key: string) {
       <h2 class="section-title">{{ t('adminSettings.generalTitle') }}</h2>
       <ul class="general-grid">
         <li v-for="[key] in generalEntries" :key="key" class="general-card">
-          <UiInput v-model="drafts[String(key)]" :label="String(key)" class="general-input" />
-          <UiButton variant="secondary" :disabled="busyKey === String(key)" @click="save(String(key))">
-            {{ t('adminSettings.save') }}
-          </UiButton>
+          <p v-if="GENERAL_TEXT[String(key)]" class="general-hint">{{ t(GENERAL_TEXT[String(key)]!.hint) }}</p>
+          <div class="general-row">
+            <UiInput
+              v-model="drafts[String(key)]"
+              :label="GENERAL_TEXT[String(key)] ? t(GENERAL_TEXT[String(key)]!.label) : String(key)"
+              class="general-input"
+            />
+            <UiButton variant="secondary" :disabled="busyKey === String(key)" @click="save(String(key))">
+              {{ t('adminSettings.save') }}
+            </UiButton>
+          </div>
         </li>
       </ul>
     </div>
+    <ReauthDialog v-model:open="reauthOpen" @done="reauthenticated" />
   </section>
 </template>
 
@@ -163,20 +205,9 @@ async function save(key: string) {
   background: var(--color-surface-raised);
 }
 
-.flag-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
 .flag-name {
+  min-width: 0;
   font-weight: var(--weight-semibold);
-}
-
-.flag-key {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
 }
 
 .switch {
@@ -226,12 +257,24 @@ async function save(key: string) {
 
 .general-card {
   display: flex;
+  flex-direction: column;
   gap: var(--space-2);
-  align-items: flex-end;
   padding: var(--space-3) var(--space-4);
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
+}
+
+.general-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.general-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
 }
 
 .general-input {
