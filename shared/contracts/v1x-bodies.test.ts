@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DECISIONS } from '../domain/moderation'
+import { AdminInviteBody, AdminUsersQuery, SetRoleBody, UpdateSettingBody } from './admin'
+import { AddCollectionPhotoBody, CreateCollectionBody, UpdateCollectionBody } from './social'
 import { CreateDonationBody, DonationWebhookBody } from './donations'
 import { CancelContestBody, CreateContestBody, UpdateContestBody } from './contests'
 import { AddSecretStepBody, CreateSecretQuestBody, SecretAttemptBody, SetSecretQuestStatusBody } from './secrets'
@@ -128,5 +130,32 @@ describe('v1.x request bodies (contracts)', () => {
     expect(CreateAppealBody.safeParse({ decisionId: UUID, message: 'too short' }).success).toBe(false)
     expect(ResolveAppealBody.safeParse({ outcome: 'upheld', reason: 'Decision stands.' }).success).toBe(true)
     expect(ResolveAppealBody.safeParse({ outcome: 'dropped', reason: 'Decision stands.' }).success).toBe(false)
+  })
+})
+
+describe('v1.x admin and collection bodies (contracts)', () => {
+  it('US-55.1 accepts a known role only, and an admin setting with a key', () => {
+    expect(SetRoleBody.safeParse({ role: 'moderator' }).success).toBe(true)
+    expect(SetRoleBody.safeParse({ role: 'owner' }).success).toBe(false)
+    expect(UpdateSettingBody.safeParse({ key: 'moderation.reportsToHide', value: 3 }).success).toBe(true)
+    expect(UpdateSettingBody.safeParse({ key: '', value: 3 }).success).toBe(false)
+    expect(AdminUsersQuery.safeParse({ q: '   ' }).success).toBe(false)
+    expect(AdminUsersQuery.parse({ q: ' Ash ' })).toEqual({ q: 'Ash' })
+  })
+
+  it('US-56.5 invites an email in English by default, and refuses a malformed one', () => {
+    expect(AdminInviteBody.parse({ email: 'ash@example.com' })).toEqual({ email: 'ash@example.com', locale: 'en' })
+    expect(AdminInviteBody.safeParse({ email: 'nope' }).success).toBe(false)
+    expect(AdminInviteBody.safeParse({ email: 'ash@example.com', locale: 'de' }).success).toBe(false)
+  })
+
+  it('US-34.1 names a collection of 1 to 80 characters and a description of up to 500', () => {
+    expect(CreateCollectionBody.parse({ name: 'Sunsets' })).toEqual({ name: 'Sunsets', isPublic: false })
+    expect(CreateCollectionBody.safeParse({ name: '' }).success).toBe(false)
+    expect(CreateCollectionBody.safeParse({ name: 'x'.repeat(81) }).success).toBe(false)
+    expect(UpdateCollectionBody.safeParse({ description: null }).success).toBe(true)
+    expect(UpdateCollectionBody.safeParse({ description: 'x'.repeat(501) }).success).toBe(false)
+    expect(AddCollectionPhotoBody.safeParse({ photoId: UUID }).success).toBe(true)
+    expect(AddCollectionPhotoBody.safeParse({ photoId: 'p-1' }).success).toBe(false)
   })
 })
