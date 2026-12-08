@@ -16,7 +16,7 @@ export const aPhoto = (more: Partial<PhotoResponse> = {}): PhotoResponse => ({
   graphicsSettings: null,
   characterName: null,
   tags: [],
-  author: { username: 'Kaelys', avatarUrl: null },
+  author: { username: 'Kaelys', avatarUrl: null, captures: 1 },
   likes: 0,
   downloads: 0,
   comments: 0,

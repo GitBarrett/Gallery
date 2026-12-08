@@ -65,6 +65,7 @@ describe('PhotoDetails', () => {
     expect(text).toContain('Nagrand · 06:10 in-game')
     expect(text).toContain('Character: Ysolde')
     expect(text).toContain('1920 × 1080 · PNG')
+    expect(details.get('.use').text()).toBe('Use: download the original as a wallpaper.') // T-57al
     expect(text).toContain('<b>First light.</b>') // author text as text
     expect(details.find('b').exists()).toBe(false)
     expect(text).toContain('Published November 25, 2026 · 12 downloads')

@@ -2,6 +2,7 @@
 // Details of a capture as an item of the game (Photo mockup, UiItemTooltip): title in its quality colour, its tier and
 // version, zone and in-game time, settings, character, size and format, the author's caption, then the publication
 // date and the downloads from 10 (US-70.6). Only what the capture has: no empty line. All author text as text.
+// T-57al: the full width of the column, the title in Cinzel and the green « Use: » line, as in the Photo mockup.
 import type { PhotoResponse } from '~~/shared/contracts/photos'
 import { shownCount } from '~~/shared/domain/counters'
 
@@ -30,7 +31,14 @@ const credit = computed(() => {
 </script>
 
 <template>
-  <UiItemTooltip :title="photo.title" :quality="photo.quality" :caption="photo.caption ?? undefined" :credit="credit">
+  <UiItemTooltip
+    :title="photo.title"
+    :quality="photo.quality"
+    :use="t('photo.details.use')"
+    :caption="photo.caption ?? undefined"
+    :credit="credit"
+    class="details"
+  >
     <p class="line">
       {{ t('photo.details.tier', { quality: t(`quality.${photo.quality}`), version: named(photo.version) }) }}
     </p>
@@ -46,6 +54,17 @@ const credit = computed(() => {
 </template>
 
 <style scoped>
+.details {
+  max-width: none;
+  padding: var(--space-4);
+}
+
+.details :deep(.title) {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+}
+
 .line {
   margin: 0;
 }
