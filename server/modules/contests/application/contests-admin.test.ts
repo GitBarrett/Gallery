@@ -267,8 +267,16 @@ describe('contests admin use cases', () => {
   })
 
   it('US-40.3 locks the criteria and the start of an open contest, and forbids shortening it', async () => {
-    const { repo } = makeRepo([base({ status: 'open', criteria: { minLikes: 2 } })])
-    expect(await updateContest({ repo })({ actor: admin, id: 'c-1', criteria: { minLikes: 9 } })).toEqual({
+    const { repo } = makeRepo([
+      base({ status: 'open', criteria: { gameVersionId: '0190c6a2-7c1e-7d4a-9b3e-2f5a1c8d9e01' } }),
+    ])
+    expect(
+      await updateContest({ repo })({
+        actor: admin,
+        id: 'c-1',
+        criteria: { gameVersionId: '0190c6a2-7c1e-7d4a-9b3e-2f5a1c8d9e02' },
+      }),
+    ).toEqual({
       ok: false,
       error: { kind: 'invalid', field: 'criteria', reason: 'locked_while_open' },
     })

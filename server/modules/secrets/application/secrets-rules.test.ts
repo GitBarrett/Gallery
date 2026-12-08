@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Actor } from '../../identity'
-import { setAdminSecretQuestStatus, addAdminSecretStep, listAdminSecretQuests } from './admin-secrets'
+import {
+  setAdminSecretQuestStatus,
+  addAdminSecretStep,
+  listAdminSecretQuests,
+  type AdminSecretsRepository,
+} from './admin-secrets'
 import { attemptSecretStep, getHallOfSeekers, withdrawFromHall, SECRETS_PER_DAY, SECRETS_PER_MIN } from './secrets'
 import { hashSecretAnswer } from '../domain/secrets'
 import type { SecretsRepository, StoredSecretQuest, StoredSecretStep } from './ports'
@@ -183,7 +188,7 @@ describe('secrets rules (US-81)', () => {
   it('US-81.1 moves a member to the next step, and to completion on the last one', async () => {
     const advanceProgress = vi.fn(async () => {})
     const first = await attempt(makeRepo({ advanceProgress }), { answer: 'first' })
-    expect(first.ok && first.value.completed).toBe(false)
+    expect(first.ok && first.value.ok && first.value.completed).toBe(false)
     expect(advanceProgress).toHaveBeenLastCalledWith({
       questId: 'q-1',
       userId: 'u-1',
@@ -198,7 +203,7 @@ describe('secrets rules (US-81)', () => {
         context: 'elwynn',
       },
     )
-    expect(last.ok && last.value.completed).toBe(true)
+    expect(last.ok && last.value.ok && last.value.completed).toBe(true)
     expect(advanceProgress).toHaveBeenLastCalledWith({
       questId: 'q-1',
       userId: 'u-1',
@@ -251,11 +256,19 @@ describe('secrets rules (US-81)', () => {
 })
 
 describe('admin secrets rules (US-81.6)', () => {
-  const adminRepo = (over: Record<string, unknown> = {}) => ({
+  const adminRepo = (over: Partial<AdminSecretsRepository> = {}): AdminSecretsRepository => ({
     listQuests: async () => [],
     findBySlug: async () => null,
     findById: async () => ({ ...quest, stepsCount: 0 }),
-    createQuest: async (input: object) => ({ id: 'q-1', ...input, status: 'draft', stepsCount: 0 }),
+    createQuest: async (input) => ({
+      id: 'q-1',
+      slug: input.slug,
+      titleEn: input.titleEn,
+      titleFr: input.titleFr,
+      badgeKey: input.badgeKey,
+      status: 'draft',
+      stepsCount: 0,
+    }),
     upsertStep: async () => {},
     setStatus: async () => null,
     audit: async () => {},
@@ -322,7 +335,7 @@ describe('admin secrets rules (US-81.6)', () => {
     const audit = vi.fn(async () => {})
     const res = await setAdminSecretQuestStatus({
       repo: adminRepo({
-        setStatus: async () => ({ id: 'q-1', ...quest, status: 'closed', stepsCount: 2 }),
+        setStatus: async () => ({ ...quest, status: 'closed', stepsCount: 2 }),
         audit,
       }) as never,
     })({ actor: admin, questId: 'q-1', status: 'closed' })

@@ -124,7 +124,7 @@ describe('donations rules (US-76, US-77)', () => {
     })
     expect(awardSupporterBadge).not.toHaveBeenCalled()
     expect(send).toHaveBeenCalledTimes(1)
-    expect(send.mock.calls[0]![0]).toMatchObject({ to: 'donor@example.com' })
+    expect((send.mock.calls[0] as unknown as [{ to: string }])[0]).toMatchObject({ to: 'donor@example.com' })
   })
 
   it('US-77.3 sends no receipt when no email is known, and no badge for a guest donation', async () => {
