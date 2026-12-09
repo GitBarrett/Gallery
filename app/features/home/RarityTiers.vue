@@ -28,10 +28,7 @@ const rule = (quality: Quality) => {
     <ol class="tiers">
       <li v-for="quality in QUALITIES" :key="quality" class="tier" :class="quality">
         <!-- The gallery filtered by this tier; Poor is the default filter, so no query -->
-        <NuxtLink
-          class="link"
-          :to="{ path: localePath('/explore'), query: quality === 'poor' ? {} : { quality } }"
-        >
+        <NuxtLink class="link" :to="{ path: localePath('/explore'), query: quality === 'poor' ? {} : { quality } }">
           <span class="name" :style="{ '--tier': `var(--quality-${quality})` }">
             <span aria-hidden="true">{{ MARKS[quality] }}</span>{{ t(`quality.${quality}`) }}
           </span>
