@@ -27,10 +27,13 @@ const rule = (quality: Quality) => {
     </div>
     <ol class="tiers">
       <li v-for="quality in QUALITIES" :key="quality" class="tier" :class="quality">
-        <p class="name" :style="{ '--tier': `var(--quality-${quality})` }">
-          <span aria-hidden="true">{{ MARKS[quality] }}</span>{{ t(`quality.${quality}`) }}
-        </p>
-        <p v-if="rule(quality)" class="rule">{{ rule(quality) }}</p>
+        <!-- The gallery filtered by this tier; Poor is the default filter, so no query -->
+        <NuxtLink class="link" :to="{ path: localePath('/explore'), query: quality === 'poor' ? {} : { quality } }">
+          <span class="name" :style="{ '--tier': `var(--quality-${quality})` }">
+            <span aria-hidden="true">{{ MARKS[quality] }}</span>{{ t(`quality.${quality}`) }}
+          </span>
+          <span v-if="rule(quality)" class="rule">{{ rule(quality) }}</span>
+        </NuxtLink>
       </li>
     </ol>
   </section>
@@ -94,8 +97,23 @@ const rule = (quality: Quality) => {
   box-shadow: var(--quality-legendary-glow);
 }
 
+/* US-67.5: the whole card is the 44 px touch target */
+.link {
+  display: block;
+  min-height: var(--control-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
 .name,
 .rule {
+  display: block;
   margin: 0;
 }
 

@@ -105,6 +105,14 @@ describe('RarityTiers', () => {
       '◆Legendary150+ likes',
     ])
     expect(block.get('a').attributes('href')).toBe('/help/quality')
+    // Each tier opens the gallery filtered by it; Poor is the unfiltered gallery
+    expect(block.findAll('li a').map((a) => a.attributes('href'))).toEqual([
+      '/explore',
+      '/explore?quality=uncommon',
+      '/explore?quality=rare',
+      '/explore?quality=epic',
+      '/explore?quality=legendary',
+    ])
     expect(await axeViolations(block.element)).toEqual([])
   })
 })
