@@ -99,6 +99,6 @@ queue = "account-purge"
 max_retries = 5
 dead_letter_queue = "account-purge-dlq"
 
-# MVP crons; */5 (contests) and weekly (digest) arrive with their v1.x tasks
+# */5: contests lifecycle (scheduled -> open -> judging), leaderboard and contest scores (jobs.ts)
 [triggers]
-crons = ["0 * * * *", "15 3 * * *"]
+crons = ["*/5 * * * *", "0 * * * *", "15 3 * * *"]
