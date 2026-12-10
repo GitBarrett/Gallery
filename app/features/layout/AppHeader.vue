@@ -131,7 +131,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         ><span class="visually-hidden">{{ other.name }}</span></NuxtLink
       >
       <template v-if="username">
-        <UiButton v-if="staff" :to="localePath('/admin')" variant="secondary" class="desktop-only">{{
+        <UiButton v-if="staff" :to="localePath('/admin')" variant="secondary" class="desktop-only admin-link">{{
           t('admin.title')
         }}</UiButton>
         <NuxtLink :to="localePath('/notifications')" class="icon-link bell desktop-only">
@@ -363,6 +363,11 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 /* Icon-only navigation below 1180 px; the label stays for screen readers */
 @media (width < 1180px) {
+  /* Under 1180 px the search needs the room: the staff link stays in the account menu */
+  .admin-link {
+    display: none;
+  }
+
   .label {
     position: absolute;
     width: 1px;
