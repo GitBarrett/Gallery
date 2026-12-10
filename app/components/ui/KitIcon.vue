@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Action-bar icons of the WoW identity kit (docs/design/Identite.dc.html § 1): framed, painted, no game asset.
 // shortcut: the gradient defs are repeated in each icon, fine for a few icons per page; move them to the layout when a page shows many.
-export type ActionIconName =
+export type KitIconName =
   | 'explore'
   | 'upload'
   | 'like'
@@ -18,11 +18,17 @@ export type ActionIconName =
   | 'bug-report'
   | 'search'
   | 'game-version'
-defineProps<{ name: ActionIconName; label: string }>()
+// lg: 68 px, the action bar of the kit; sm: 30 px, the header. An empty label makes the icon decorative (the text names it).
+defineProps<{ name: KitIconName; label?: string; size?: 'lg' | 'sm' }>()
 </script>
 
 <template>
-  <span class="frame" role="img" :aria-label="label">
+  <span
+    :class="['frame', size === 'sm' && 'sm']"
+    :role="label ? 'img' : undefined"
+    :aria-label="label || undefined"
+    :aria-hidden="label ? undefined : 'true'"
+  >
     <svg class="art" viewBox="0 0 32 32" focusable="false" aria-hidden="true">
       <defs>
         <linearGradient id="mk-y" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="27">
@@ -474,6 +480,14 @@ defineProps<{ name: ActionIconName; label: string }>()
     var(--kit-frame-edge) 100%
   );
   box-shadow: var(--kit-frame-shadow);
+}
+
+/* Header size: the same frame, 30 px and a thinner ring (the header mockup) */
+.frame.sm {
+  width: var(--kit-icon-sm);
+  height: var(--kit-icon-sm);
+  padding: var(--kit-frame-width-sm);
+  border-radius: var(--radius-sm);
 }
 
 .art {

@@ -6,7 +6,8 @@ import UnreadBadge from '~/features/notifications/UnreadBadge.vue'
 import SearchSuggestions from '~/features/search/SearchSuggestions.vue'
 import SignoutButton from '~/features/auth/SignoutButton.vue'
 import { useSuggestions } from '~/features/search/useSuggestions'
-import NavIcon, { type NavIconName } from './NavIcon.vue'
+import NavIcon from './NavIcon.vue'
+import KitIcon, { type KitIconName } from '~/components/ui/KitIcon.vue'
 
 // overHero: the home, where the header lies transparent over the hero (07 § Header) and scrolls away with it
 const props = defineProps<{
@@ -44,7 +45,7 @@ const items = computed(() =>
         icon: 'collections',
         on: props.flags.collections,
       },
-    ] satisfies { to: string; label: string; icon: NavIconName; on: boolean }[]
+    ] satisfies { to: string; label: string; icon: KitIconName; on: boolean }[]
   ).filter((item) => item.on),
 )
 
@@ -82,7 +83,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
       </NuxtLink>
       <nav :aria-label="t('layout.mainNav')" class="nav">
         <NuxtLink v-for="item in items" :key="item.to" :to="item.to" class="nav-link">
-          <NavIcon :name="item.icon" />
+          <KitIcon :name="item.icon" size="sm" />
           <span class="label">{{ item.label }}</span>
         </NuxtLink>
       </nav>
@@ -134,7 +135,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
           t('admin.title')
         }}</UiButton>
         <NuxtLink :to="localePath('/notifications')" class="icon-link bell desktop-only">
-          <NavIcon name="notifications" />
+          <KitIcon name="notifications" size="sm" />
           <span class="visually-hidden">{{ t('layout.notifications') }}</span>
           <UnreadBadge />
         </NuxtLink>
