@@ -8,10 +8,17 @@ const localePath = useLocalePath()
 
 <template>
   <aside v-if="enabled && contest" class="quest" :aria-label="t('home.quest.label')">
-    <p class="text">
-      <strong>{{ t('home.quest.new', { title: contest.title }) }}</strong>
-      {{ contest.text }}
-    </p>
+    <div class="body">
+      <!-- The quest mark of the Main mockup: a gold « ! » (decorative, the text says « New contest ») -->
+      <svg class="mark" width="20" height="28" viewBox="-2 -1 24 30" aria-hidden="true">
+        <path d="M6.3 3.4C6.1 1.6 7.6 1 10 1s3.9 0.6 3.7 2.4L12.1 17c-0.2 1.3-0.9 1.7-2.1 1.7s-1.9-0.4-2.1-1.7Z" />
+        <circle cx="10" cy="23.4" r="3.1" />
+      </svg>
+      <p class="text">
+        <strong>{{ t('home.quest.new', { title: contest.title }) }}</strong>
+        {{ contest.text }}
+      </p>
+    </div>
     <UiButton :to="localePath(`/contests/${contest.slug}`)" variant="secondary">{{ t('home.quest.accept') }}</UiButton>
   </aside>
 </template>
@@ -27,6 +34,20 @@ const localePath = useLocalePath()
   border: var(--border-width) solid var(--color-accent);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 300px;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.mark {
+  flex: none;
+  margin-top: var(--space-0-5);
+  fill: var(--color-accent);
+  filter: drop-shadow(0 0 2px var(--color-accent));
 }
 
 .text {
