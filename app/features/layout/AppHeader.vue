@@ -364,7 +364,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 /* Icon-only navigation below 1180 px; the label stays for screen readers */
 @media (width < 1180px) {
   /* Under 1180 px the search needs the room: the staff link stays in the account menu */
-  .admin-link {
+  .bar .admin-link {
     display: none;
   }
 
