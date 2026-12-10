@@ -1,6 +1,6 @@
 import { err, ok, type Result } from '../../../../shared/domain/result'
 import type { Clock } from '../../../platform/clock'
-import { requireReauth, requireRole, type PolicyDenial } from '../../identity'
+import { requireRole, type PolicyDenial } from '../../identity'
 import { validateSetting, type SiteSettings } from '../domain/settings'
 
 type AdminActor = { id: string; role: 'user' | 'moderator' | 'admin'; mfaVerified: boolean; reauthAt?: Date | null }
@@ -34,8 +34,6 @@ export const updateAdminSetting =
     const allowed = requireRole(cmd.actor, 'admin')
     if (!allowed.ok) return allowed
     const now = deps.clock.now()
-    const reauthed = requireReauth(cmd.actor, now)
-    if (!reauthed.ok) return reauthed
 
     const checked = validateSetting(cmd.key, cmd.value)
     if (!checked.ok) return err({ kind: 'invalid', field: 'value', reason: checked.error })

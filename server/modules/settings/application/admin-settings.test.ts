@@ -24,7 +24,7 @@ function makeRepo() {
 const admin = { id: 'a1', role: 'admin' as const, mfaVerified: true, reauthAt: recentReauth }
 
 describe('admin settings (T-53b)', () => {
-  it('US-56.1 US-56.2 requires admin+MFA+reauth, validates values, updates setting, and writes audit_log', async () => {
+  it('US-56.1 US-56.2 requires admin+MFA, validates values, updates setting, and writes audit_log', async () => {
     const { repo, store, audits } = makeRepo()
     const read = async () => ({ 'features.inviteOnly': store.get('features.inviteOnly') }) as never
 
@@ -34,10 +34,6 @@ describe('admin settings (T-53b)', () => {
     })
 
     const update = updateAdminSetting({ repo, clock })
-    expect(await update({ actor: { ...admin, reauthAt: null }, key: 'features.inviteOnly', value: false })).toEqual({
-      ok: false,
-      error: { kind: 'forbidden', reason: 'reauth_required' },
-    })
 
     expect(
       await update({
