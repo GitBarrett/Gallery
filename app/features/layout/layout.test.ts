@@ -34,16 +34,36 @@ describe('AppHeader', () => {
     const visitor = await mountSuspended(AppHeader, { props: { flags: off } })
     expect(hrefs(visitor, 'a')).toContain('/signin')
     const member = await mountSuspended(AppHeader, { props: { flags: off, username: 'jaina' } })
-    expect(hrefs(member, 'a')).toEqual(expect.arrayContaining(['/notifications', '/u/jaina']))
+    expect(hrefs(member, 'a')).toContain('/notifications')
+    await member.get('button[aria-haspopup]').trigger('click')
+    expect(hrefs(member, 'a')).toEqual(expect.arrayContaining(['/u/jaina', '/settings']))
     expect(hrefs(member, 'a')).not.toContain('/signin')
   })
 
   it('US-07.6 shows the avatar of the member in the profile link, the initial without one', async () => {
     const avatarUrl = '/avatar/0193a000-0000-7000-8000-0000000000a1/0193a000-0000-7000-8000-0000000000b2'
     const member = await mountSuspended(AppHeader, { props: { flags: off, username: 'jaina', avatarUrl } })
-    expect(member.get('a[href="/u/jaina"] img').attributes('src')).toBe(`${avatarUrl}/64`)
+    await member.get('button[aria-haspopup]').trigger('click')
+    expect(member.get('button[aria-haspopup] img').attributes('src')).toBe(`${avatarUrl}/64`)
     const initial = await mountSuspended(AppHeader, { props: { flags: off, username: 'jaina', avatarUrl: null } })
-    expect(initial.get('a[href="/u/jaina"]').text()).toBe('J')
+    expect(initial.get('button[aria-haspopup]').text().trim()).toBe('J')
+  })
+
+  it('US-07.6 opens the account menu from the avatar, with profile, settings and sign out, and closes on Escape', async () => {
+    const member = await mountSuspended(AppHeader, { props: { flags: off, username: 'jaina' } })
+    const toggle = member.get('button[aria-haspopup]')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(member.find('.account-menu').exists()).toBe(false)
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(hrefs(member, '.account-menu a')).toEqual(
+      expect.arrayContaining(['/u/jaina', '/settings', '/settings#account', '/settings#delete']),
+    )
+    expect(member.find('.account-menu button').exists()).toBe(true)
+
+    await member.get('.account').trigger('keydown', { key: 'Escape' })
+    expect(member.find('.account-menu').exists()).toBe(false)
   })
 
   it('US-21.3 suggests the zones and tags of the site in the header search, not the browser history', async () => {
@@ -133,9 +153,11 @@ describe('AppFooter', () => {
   it('shows an Administration link in the header only for staff members', async () => {
     const flags = { leaderboard: false, contests: false, collections: false }
     const member = await mountSuspended(AppHeader, { props: { flags, username: 'Thrall', staff: false } })
+    await member.get('button[aria-haspopup]').trigger('click')
     expect(member.find('a[href="/admin"]').exists()).toBe(false)
 
     const admin = await mountSuspended(AppHeader, { props: { flags, username: 'Thrall', staff: true } })
+    await admin.get('button[aria-haspopup]').trigger('click')
     expect(admin.get('a[href="/admin"]').text()).toContain('Administration')
   })
 })

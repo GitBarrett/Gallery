@@ -32,25 +32,44 @@ const sessionsVersion = ref(0) // reloads the devices once the other ones are si
 <template>
   <section class="settings" aria-labelledby="settings-title">
     <h1 id="settings-title" class="title">{{ t('settings.title') }}</h1>
-    <AvatarForm v-if="me" :avatar-url="me.avatarUrl" :username="me.username" />
-    <UsernameForm v-if="me" :username="me.username" />
-    <ProfileForm v-if="me && profile" :username="me.username" :bio="profile.bio" />
-    <FactionForm v-if="me" />
-    <SocialLinksForm v-if="me" :username="me.username" />
-    <ChangeEmailForm v-if="me" />
-    <ChangePasswordForm v-if="me" @changed="sessionsVersion++" />
-    <LinkedAccounts v-if="me" />
-    <NotificationPrefsForm v-if="me" />
-    <SignoutButton />
-    <SessionList :key="sessionsVersion" />
-    <DataExportButton v-if="me" />
-    <DonationHistory v-if="me && flags.donations" />
-    <DeleteAccountForm v-if="me" />
+    <!-- Groups with an anchor: the account menu links to each one (AppHeader) -->
+    <div id="profile" class="group">
+      <AvatarForm v-if="me" :avatar-url="me.avatarUrl" :username="me.username" />
+      <UsernameForm v-if="me" :username="me.username" />
+      <ProfileForm v-if="me && profile" :username="me.username" :bio="profile.bio" />
+      <FactionForm v-if="me" />
+      <SocialLinksForm v-if="me" :username="me.username" />
+    </div>
+    <div id="account" class="group">
+      <ChangeEmailForm v-if="me" />
+      <ChangePasswordForm v-if="me" @changed="sessionsVersion++" />
+      <LinkedAccounts v-if="me" />
+    </div>
+    <div id="notifications" class="group">
+      <NotificationPrefsForm v-if="me" />
+    </div>
+    <div id="sessions" class="group">
+      <SignoutButton />
+      <SessionList :key="sessionsVersion" />
+    </div>
+    <div id="data" class="group">
+      <DataExportButton v-if="me" />
+      <DonationHistory v-if="me && flags.donations" />
+    </div>
+    <div id="delete" class="group">
+      <DeleteAccountForm v-if="me" />
+    </div>
   </section>
 </template>
 
 <style scoped>
 .settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.group {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

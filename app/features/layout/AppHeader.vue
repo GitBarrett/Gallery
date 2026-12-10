@@ -4,6 +4,7 @@
 import type { FeatureFlags } from '~/composables/useFeatureFlags'
 import UnreadBadge from '~/features/notifications/UnreadBadge.vue'
 import SearchSuggestions from '~/features/search/SearchSuggestions.vue'
+import SignoutButton from '~/features/auth/SignoutButton.vue'
 import { useSuggestions } from '~/features/search/useSuggestions'
 import NavIcon, { type NavIconName } from './NavIcon.vue'
 
@@ -46,6 +47,21 @@ const items = computed(() =>
     ] satisfies { to: string; label: string; icon: NavIconName; on: boolean }[]
   ).filter((item) => item.on),
 )
+
+// The account menu (profile, settings and its sections, administration, sign out) opens from the avatar
+const settingsSections = [
+  { hash: 'profile', label: 'layout.sectionProfile' },
+  { hash: 'account', label: 'layout.sectionAccount' },
+  { hash: 'notifications', label: 'layout.sectionNotifications' },
+  { hash: 'sessions', label: 'layout.sectionSessions' },
+  { hash: 'data', label: 'layout.sectionData' },
+  { hash: 'delete', label: 'layout.sectionDelete' },
+]
+const menuOpen = ref(false)
+const account = ref<HTMLElement>()
+function onAccountFocusOut(event: FocusEvent) {
+  if (!account.value?.contains(event.relatedTarget as Node | null)) menuOpen.value = false
+}
 
 const hidden = ref(false)
 let lastY = 0
@@ -122,9 +138,35 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
           <span class="visually-hidden">{{ t('layout.notifications') }}</span>
           <UnreadBadge />
         </NuxtLink>
-        <NuxtLink :to="localePath(`/u/${username}`)" class="icon-link" :aria-label="t('layout.myProfile')">
-          <UiAvatar :src="avatarUrl ?? null" :name="username" />
-        </NuxtLink>
+        <div ref="account" class="account" @focusout="onAccountFocusOut" @keydown.esc="menuOpen = false">
+          <button
+            type="button"
+            class="icon-link account-toggle"
+            :aria-label="t('layout.accountMenu')"
+            aria-haspopup="true"
+            :aria-expanded="menuOpen"
+            @click="menuOpen = !menuOpen"
+          >
+            <UiAvatar :src="avatarUrl ?? null" :name="username" />
+          </button>
+          <ul v-if="menuOpen" class="account-menu" @click="menuOpen = false">
+            <li>
+              <NuxtLink :to="localePath(`/u/${username}`)">{{ t('layout.myProfile') }}</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink :to="localePath('/settings')">{{ t('layout.settings') }}</NuxtLink>
+            </li>
+            <li v-for="section in settingsSections" :key="section.hash" class="section-link">
+              <NuxtLink :to="{ path: localePath('/settings'), hash: `#${section.hash}` }">{{
+                t(section.label)
+              }}</NuxtLink>
+            </li>
+            <li v-if="staff">
+              <NuxtLink :to="localePath('/admin')">{{ t('admin.title') }}</NuxtLink>
+            </li>
+            <li><SignoutButton /></li>
+          </ul>
+        </div>
       </template>
       <UiButton v-else :to="localePath('/signin')" variant="secondary">{{ t('layout.signIn') }}</UiButton>
     </div>
@@ -132,6 +174,43 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 </template>
 
 <style scoped>
+.account {
+  position: relative;
+}
+
+.account-toggle {
+  cursor: pointer;
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-header);
+  display: grid;
+  gap: var(--space-1);
+  min-width: 12rem;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.account-menu a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.account-menu a:hover,
+.account-menu a:focus-visible {
+  background: var(--color-surface-raised);
+}
+
 .header {
   position: sticky;
   top: 0;
