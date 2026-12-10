@@ -20,7 +20,7 @@ describe('ContestsHub', () => {
           slug: 'open-quest',
           titleEn: 'Open Quest',
           titleFr: 'Quête ouverte',
-          descriptionEn: 'Desc.',
+          descriptionEn: 'Show us cities after dark.',
           descriptionFr: 'Desc.',
           theme: 'Winter',
           bannerPhotoId: null,
@@ -67,6 +67,7 @@ describe('ContestsHub', () => {
     const wrapper = await mountSuspended(ContestsHub)
     expect(wrapper.text()).toContain('Active quest')
     expect(wrapper.text()).toContain('Open Quest')
+    expect(wrapper.text()).toContain('Show us cities after dark.')
     expect(wrapper.text()).toContain('Past contests')
     expect(wrapper.text()).toContain('Winner: Golden Dawn by Kaelys')
   })

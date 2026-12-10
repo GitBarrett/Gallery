@@ -10,6 +10,8 @@ const current = computed(() => items.value.filter((c) => c.status === 'open' || 
 const upcoming = computed(() => items.value.filter((c) => c.status === 'scheduled'))
 const archives = computed(() => items.value.filter((c) => c.status === 'closed' || c.status === 'cancelled'))
 const titleOf = (c: { titleEn: string; titleFr: string }) => (locale.value === 'fr' ? c.titleFr : c.titleEn)
+const descriptionOf = (c: { descriptionEn: string; descriptionFr: string }) =>
+  locale.value === 'fr' ? c.descriptionFr : c.descriptionEn
 </script>
 
 <template>
@@ -23,6 +25,7 @@ const titleOf = (c: { titleEn: string; titleFr: string }) => (locale.value === '
           <li v-for="c in current" :key="c.id" class="card quest-banner">
             <NuxtLink :to="localePath(`/contests/${c.slug}`)" class="card-link">
               <strong>{{ titleOf(c) }}</strong>
+              <span class="description">{{ descriptionOf(c) }}</span>
               <span class="meta">{{ c.theme }} · {{ c.status }}</span>
             </NuxtLink>
           </li>
@@ -35,6 +38,7 @@ const titleOf = (c: { titleEn: string; titleFr: string }) => (locale.value === '
           <li v-for="c in upcoming" :key="c.id" class="card">
             <NuxtLink :to="localePath(`/contests/${c.slug}`)" class="card-link">
               <strong>{{ titleOf(c) }}</strong>
+              <span class="description">{{ descriptionOf(c) }}</span>
               <span class="meta">{{ c.theme }}</span>
             </NuxtLink>
           </li>
@@ -47,6 +51,7 @@ const titleOf = (c: { titleEn: string; titleFr: string }) => (locale.value === '
           <li v-for="c in archives" :key="c.id" class="card">
             <NuxtLink :to="localePath(`/contests/${c.slug}`)" class="card-link">
               <strong>{{ titleOf(c) }}</strong>
+              <span class="description">{{ descriptionOf(c) }}</span>
               <span v-if="c.winner" class="winner">
                 {{ t('contests.winnerOf', { title: c.winner.title, username: c.winner.username }) }}
               </span>
@@ -108,6 +113,11 @@ const titleOf = (c: { titleEn: string; titleFr: string }) => (locale.value === '
 
 .winner {
   color: var(--color-gold);
+  font-size: var(--text-sm);
+}
+
+.description {
+  color: var(--color-text);
   font-size: var(--text-sm);
 }
 
