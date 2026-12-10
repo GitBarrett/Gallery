@@ -83,6 +83,7 @@ const localePath = useLocalePath()
   width: 100vw;
   height: 100%;
   translate: -50% 0;
+  max-width: none; /* the global img rule would cap it at the column */
   object-fit: cover;
   object-position: var(--focal, 50% 50%);
 }
