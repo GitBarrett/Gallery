@@ -119,6 +119,16 @@
   --dialog-width: 560px;
   --auth-card-max: 440px; /* sign-in and sign-up card (SignIn mockup) */
 
+  /* WoW identity kit (docs/design/Identite.dc.html § 1): the metal frame of the action-bar icons */
+  --kit-frame-hi: rgb(154 154 154);
+  --kit-frame-mid: rgb(74 74 74);
+  --kit-frame-low: rgb(28 28 28);
+  --kit-frame-edge: rgb(90 90 90);
+  --kit-frame-width: 3px;
+  --kit-frame-shadow: 0 2px 5px rgb(0 0 0 / 70%);
+  --kit-glow-soft: rgb(255 220 150 / 60%);
+  --kit-glow-warm: rgb(255 170 60 / 30%);
+
   /* Visible focus (US-75) and shadows */
   --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
   --shadow-raised: 0 8px 24px rgb(0 0 0 / 45%);
