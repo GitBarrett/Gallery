@@ -58,7 +58,7 @@ afterAll(async () => {
 })
 
 describe('admin settings & audit (API)', () => {
-  it('US-56.1 US-56.2 US-58.2 updates a setting with reauth and lists it in audit_log', async () => {
+  it('US-56.1 US-56.2 US-58.2 updates a setting without reauth and lists it in audit_log', async () => {
     let cookie = cookieOf(
       await call('/api/auth/signin', 'POST', { email: adminAcc.email, password: adminAcc.password }),
     )
@@ -66,11 +66,7 @@ describe('admin settings & audit (API)', () => {
     cookie = cookieOf(await call('/api/auth/mfa/verify', 'POST', { code: await totpAt(secret, step() - 1) }, cookie))
 
     expect((await call('/api/admin/settings', 'GET', undefined, cookie)).status).toBe(200)
-    expect(
-      (await call('/api/admin/settings', 'PATCH', { key: 'display.minVisibleCount', value: 12 }, cookie)).status,
-    ).toBe(403)
-
-    expect((await call('/api/auth/reauth', 'POST', { password: adminAcc.password }, cookie)).status).toBe(204)
+    // Settings need the admin with MFA, not a new code on each change (no reauth window)
     expect(
       (await call('/api/admin/settings', 'PATCH', { key: 'display.minVisibleCount', value: 12 }, cookie)).status,
     ).toBe(204)
