@@ -66,31 +66,32 @@ const localePath = useLocalePath()
 </template>
 
 <style scoped>
-/* Across the whole width, out of the centred content column (the layout clips the horizontal overflow) */
+/* The text stays in the content column, so it lines up with the other blocks; only the picture and its scrim cross the
+   whole width (100vw, centred on the column; the layout clips the horizontal overflow) */
 .hero {
   position: relative;
-  left: 50%;
   display: flex;
   align-items: flex-end;
-  width: 100vw;
   min-height: 50svh; /* the first captures show above the fold (Q108) */
   margin-top: calc(-1 * var(--space-4));
-  overflow: hidden;
   background: linear-gradient(160deg, var(--color-surface-raised) 0%, var(--color-bg) 70%);
-  translate: -50% 0;
 }
 
 .hero .image {
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 50%;
+  width: 100vw;
   height: 100%;
+  translate: -50% 0;
   object-fit: cover;
   object-position: var(--focal, 50% 50%);
 }
 
 .scrim {
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  translate: -50% 0;
   background:
     linear-gradient(to bottom, var(--color-veil) 0%, transparent 22%),
     linear-gradient(to top, var(--color-bg) 0%, transparent 35%),
@@ -106,9 +107,9 @@ const localePath = useLocalePath()
   max-width: var(--content-max);
   margin: 0 auto;
 
-  /* Never under the header laid over the hero: its bar is a control and two paddings high */
-  padding: calc(var(--control-md) + 2 * var(--space-2) + env(safe-area-inset-top) + var(--space-4)) var(--space-4)
-    var(--space-8);
+  /* Never under the header laid over the hero: its bar is a control and two paddings high. No side padding: the column
+     already has it, as for the other blocks */
+  padding: calc(var(--control-md) + 2 * var(--space-2) + env(safe-area-inset-top) + var(--space-4)) 0 var(--space-8);
 }
 
 .title {
