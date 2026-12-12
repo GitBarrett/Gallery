@@ -256,21 +256,66 @@
       "feats": "Feats of Strength"
     },
     "items": {
-      "first_shot": { "title": "First Light", "desc": "Publish your first capture." },
-      "chronicler": { "title": "Chronicler of Azeroth", "desc": "Publish 10 captures." },
-      "archivist": { "title": "Grand Archivist", "desc": "Publish 50 captures." },
-      "uncommon_eye": { "title": "Keen Eye", "desc": "Reach Uncommon quality on a capture." },
-      "epic_eye": { "title": "Epic Framing", "desc": "Reach Epic quality on a capture." },
-      "legendary_shot": { "title": "Legendary Shot", "desc": "Reach Legendary quality on a capture." },
-      "crowd_pleaser": { "title": "Crowd Pleaser", "desc": "Receive 25 likes across your captures." },
-      "renowned_photographer": { "title": "Renowned Photographer", "desc": "Receive 150 likes across your captures." },
-      "curator": { "title": "Curator", "desc": "Create a public collection." },
-      "contest_participant": { "title": "Contender", "desc": "Participate in a screenshot contest." },
-      "contest_podium": { "title": "Podium Finisher", "desc": "Reach the podium in a contest." },
-      "contest_champion": { "title": "Grand Champion", "desc": "Win 1st place in a contest." },
-      "ninja_looter": { "title": "Ninja Looter", "desc": "Roll Need on a secret loot drop." },
-      "supporter": { "title": "Patron of Azeroth", "desc": "Support Legendary Shots with a donation." },
-      "secret_keeper": { "title": "Keeper of the Lost Shot", "desc": "Complete a secret quest." }
+      "first_shot": {
+        "title": "First Light",
+        "desc": "Publish your first capture."
+      },
+      "chronicler": {
+        "title": "Chronicler of Azeroth",
+        "desc": "Publish 10 captures."
+      },
+      "archivist": {
+        "title": "Grand Archivist",
+        "desc": "Publish 50 captures."
+      },
+      "uncommon_eye": {
+        "title": "Keen Eye",
+        "desc": "Reach Uncommon quality on a capture."
+      },
+      "epic_eye": {
+        "title": "Epic Framing",
+        "desc": "Reach Epic quality on a capture."
+      },
+      "legendary_shot": {
+        "title": "Legendary Shot",
+        "desc": "Reach Legendary quality on a capture."
+      },
+      "crowd_pleaser": {
+        "title": "Crowd Pleaser",
+        "desc": "Receive 25 likes across your captures."
+      },
+      "renowned_photographer": {
+        "title": "Renowned Photographer",
+        "desc": "Receive 150 likes across your captures."
+      },
+      "curator": {
+        "title": "Curator",
+        "desc": "Create a public collection."
+      },
+      "contest_participant": {
+        "title": "Contender",
+        "desc": "Participate in a screenshot contest."
+      },
+      "contest_podium": {
+        "title": "Podium Finisher",
+        "desc": "Reach the podium in a contest."
+      },
+      "contest_champion": {
+        "title": "Grand Champion",
+        "desc": "Win 1st place in a contest."
+      },
+      "ninja_looter": {
+        "title": "Ninja Looter",
+        "desc": "Roll Need on a secret loot drop."
+      },
+      "supporter": {
+        "title": "Patron of Azeroth",
+        "desc": "Support Legendary Shots with a donation."
+      },
+      "secret_keeper": {
+        "title": "Keeper of the Lost Shot",
+        "desc": "Complete a secret quest."
+      }
     }
   },
   "secrets": {
@@ -577,7 +622,11 @@
       "endsAt": "Ends at",
       "blindVote": "Blind vote",
       "entries": "{count} entries"
-    }
+    },
+    "signinToEnter": "Sign in to enter",
+    "noCapture": "You have no capture yet. Upload one, then come back to enter it.",
+    "noEligibleCapture": "None of your captures meets this contest yet. Upload one that does.",
+    "uploadCapture": "Upload a capture"
   },
   "notifications": {
     "title": "Quest log",
