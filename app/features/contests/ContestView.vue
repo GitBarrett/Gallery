@@ -36,6 +36,12 @@ const canParticipate = computed(
   () => contest.value?.status === 'open' && Boolean(me.value) && (eligibility?.data.value?.memberEligible ?? false),
 )
 const hasActiveEntry = computed(() => eligibility?.data.value?.hasActiveEntry ?? false)
+const candidates = computed(() => eligibility?.data.value?.captures ?? [])
+const anyEligible = computed(() => candidates.value.some((c) => c.eligible))
+// A visitor signs in, then comes back to this contest (the sign-in page reads ?redirect=, as the verify-email page)
+const signinTo = computed(
+  () => `${localePath('/signin')}?redirect=${encodeURIComponent(localePath(`/contests/${props.slug}`))}`,
+)
 
 function openQuest() {
   error.value = undefined
@@ -97,6 +103,10 @@ async function withdraw() {
           <p v-if="memberReason" class="reason">{{ t(`contests.memberReasons.${memberReason}`) }}</p>
         </template>
       </div>
+
+      <div v-else-if="contest.status === 'open'" class="quest-actions">
+        <UiButton :to="signinTo">{{ t('contests.signinToEnter') }}</UiButton>
+      </div>
     </header>
 
     <p v-if="statusMsg" class="status" role="status">{{ statusMsg }}</p>
@@ -141,6 +151,11 @@ async function withdraw() {
             </span>
           </li>
         </ul>
+        <p v-if="!candidates.length" class="reason">{{ t('contests.noCapture') }}</p>
+        <p v-else-if="!anyEligible" class="reason">{{ t('contests.noEligibleCapture') }}</p>
+        <UiButton v-if="!anyEligible" variant="secondary" :to="localePath('/upload')">{{
+          t('contests.uploadCapture')
+        }}</UiButton>
         <UiButton :disabled="!selectedPhotoId || busy" @click="submit">{{ t('contests.submit') }}</UiButton>
       </div>
     </dialog>

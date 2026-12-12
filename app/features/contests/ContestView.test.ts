@@ -94,4 +94,50 @@ describe('ContestView', () => {
     expect(wrapper.find('.quest-actions').exists()).toBe(false)
     expect(wrapper.find('.entries').exists()).toBe(false)
   })
+
+  it('US-41.1 a member with no capture is told to upload one, linked to the upload page', async () => {
+    clearNuxtData()
+    registerEndpoint('/api/me', () => ({
+      id: 'u-2',
+      username: 'Lunelame',
+      email: 'l@example.com',
+      emailVerified: true,
+      role: 'user',
+      avatarUrl: null,
+      mfaEnabled: false,
+      sanctionedUntil: null,
+    }))
+    registerEndpoint('/api/contests/dusk-sail', () => ({
+      id: 'c-2',
+      slug: 'dusk-sail',
+      titleEn: 'Dusk Sail',
+      titleFr: 'Voile du soir',
+      descriptionEn: 'Ships at dusk.',
+      descriptionFr: 'Navires au crépuscule.',
+      theme: 'Sea',
+      bannerPhotoId: null,
+      blindVote: false,
+      status: 'open',
+      startsAt: '2026-12-01T00:00:00Z',
+      endsAt: '2026-12-15T00:00:00Z',
+      extendedOnce: false,
+      judgingEndsAt: null,
+      closedAt: null,
+      cancelledAt: null,
+      cancelReason: null,
+      entriesCount: 0,
+    }))
+    registerEndpoint('/api/contests/dusk-sail/entries', () => ({ blindVote: false, items: [] }))
+    registerEndpoint('/api/contests/dusk-sail/eligibility', () => ({
+      memberEligible: true,
+      memberReason: null,
+      hasActiveEntry: false,
+      captures: [],
+    }))
+
+    const wrapper = await mountSuspended(ContestView, { props: { slug: 'dusk-sail' } })
+    await wrapper.get('.quest-actions button').trigger('click')
+    expect(wrapper.get('dialog').text()).toContain('You have no capture yet')
+    expect(wrapper.findAll('dialog a').map((a) => a.attributes('href'))).toContain('/upload')
+  })
 })

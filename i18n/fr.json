@@ -256,21 +256,66 @@
       "feats": "Tours de force"
     },
     "items": {
-      "first_shot": { "title": "Première lueur", "desc": "Publier votre première capture." },
-      "chronicler": { "title": "Chroniqueur d’Azeroth", "desc": "Publier 10 captures." },
-      "archivist": { "title": "Grand archiviste", "desc": "Publier 50 captures." },
-      "uncommon_eye": { "title": "Œil attentif", "desc": "Atteindre la qualité Inhabituelle sur une capture." },
-      "epic_eye": { "title": "Cadrage épique", "desc": "Atteindre la qualité Épique sur une capture." },
-      "legendary_shot": { "title": "Capture légendaire", "desc": "Atteindre la qualité Légendaire sur une capture." },
-      "crowd_pleaser": { "title": "Apprécié du public", "desc": "Recevoir 25 j’aime sur vos captures." },
-      "renowned_photographer": { "title": "Photographe renommé", "desc": "Recevoir 150 j’aime sur vos captures." },
-      "curator": { "title": "Conservateur", "desc": "Créer une collection publique." },
-      "contest_participant": { "title": "Compétiteur", "desc": "Participer à un concours de captures." },
-      "contest_podium": { "title": "Sur le podium", "desc": "Monter sur le podium d’un concours." },
-      "contest_champion": { "title": "Grand champion", "desc": "Remporter la 1re place d’un concours." },
-      "ninja_looter": { "title": "Ninja Looter", "desc": "Cliquer sur Besoin lors d’un tirage secret." },
-      "supporter": { "title": "Mécène d’Azeroth", "desc": "Soutenir Legendary Shots par un don." },
-      "secret_keeper": { "title": "Gardien de la Capture Perdue", "desc": "Terminer une quête secrète." }
+      "first_shot": {
+        "title": "Première lueur",
+        "desc": "Publier votre première capture."
+      },
+      "chronicler": {
+        "title": "Chroniqueur d’Azeroth",
+        "desc": "Publier 10 captures."
+      },
+      "archivist": {
+        "title": "Grand archiviste",
+        "desc": "Publier 50 captures."
+      },
+      "uncommon_eye": {
+        "title": "Œil attentif",
+        "desc": "Atteindre la qualité Inhabituelle sur une capture."
+      },
+      "epic_eye": {
+        "title": "Cadrage épique",
+        "desc": "Atteindre la qualité Épique sur une capture."
+      },
+      "legendary_shot": {
+        "title": "Capture légendaire",
+        "desc": "Atteindre la qualité Légendaire sur une capture."
+      },
+      "crowd_pleaser": {
+        "title": "Apprécié du public",
+        "desc": "Recevoir 25 j’aime sur vos captures."
+      },
+      "renowned_photographer": {
+        "title": "Photographe renommé",
+        "desc": "Recevoir 150 j’aime sur vos captures."
+      },
+      "curator": {
+        "title": "Conservateur",
+        "desc": "Créer une collection publique."
+      },
+      "contest_participant": {
+        "title": "Compétiteur",
+        "desc": "Participer à un concours de captures."
+      },
+      "contest_podium": {
+        "title": "Sur le podium",
+        "desc": "Monter sur le podium d’un concours."
+      },
+      "contest_champion": {
+        "title": "Grand champion",
+        "desc": "Remporter la 1re place d’un concours."
+      },
+      "ninja_looter": {
+        "title": "Ninja Looter",
+        "desc": "Cliquer sur Besoin lors d’un tirage secret."
+      },
+      "supporter": {
+        "title": "Mécène d’Azeroth",
+        "desc": "Soutenir Legendary Shots par un don."
+      },
+      "secret_keeper": {
+        "title": "Gardien de la Capture Perdue",
+        "desc": "Terminer une quête secrète."
+      }
     }
   },
   "secrets": {
@@ -577,7 +622,11 @@
       "endsAt": "Fin",
       "blindVote": "Vote à l’aveugle",
       "entries": "{count} participations"
-    }
+    },
+    "signinToEnter": "Se connecter pour participer",
+    "noCapture": "Vous n’avez encore aucune capture. Envoyez-en une, puis revenez la proposer.",
+    "noEligibleCapture": "Aucune de vos captures ne respecte ce concours pour l’instant. Envoyez-en une qui le respecte.",
+    "uploadCapture": "Envoyer une capture"
   },
   "notifications": {
     "title": "Journal de quêtes",
