@@ -169,12 +169,19 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
           </ul>
         </div>
       </template>
-      <UiButton v-else :to="localePath('/signin')" variant="secondary">{{ t('layout.signIn') }}</UiButton>
+      <UiButton v-else :to="localePath('/signin')" variant="secondary" class="signin">{{
+        t('layout.signIn')
+      }}</UiButton>
     </div>
   </header>
 </template>
 
 <style scoped>
+/* One line at every width: the header squeezes before the label breaks */
+.signin {
+  white-space: nowrap;
+}
+
 .account {
   position: relative;
 }
