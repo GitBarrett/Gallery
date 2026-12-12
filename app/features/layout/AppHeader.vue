@@ -375,6 +375,15 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
     display: none;
   }
 
+  /* The mark alone, so the search keeps 10rem (the wordmark is about 200 px) */
+  .bar .logo-full {
+    display: none;
+  }
+
+  .bar .logo-compact {
+    display: flex;
+  }
+
   .label {
     position: absolute;
     width: 1px;
