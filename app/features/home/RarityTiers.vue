@@ -42,9 +42,9 @@ const rule = (quality: Quality) => {
 <style scoped>
 .rarity {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5) var(--space-8);
-  align-items: center;
+  flex-direction: column;
+  gap: var(--space-5);
+  align-items: stretch;
   padding: var(--space-5) var(--space-6);
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-md);
@@ -52,8 +52,8 @@ const rule = (quality: Quality) => {
 }
 
 .intro {
-  flex: 1 1 240px;
-  max-width: 300px;
+  /* Full width: the title and the lead each on one line, the tiers below */
+  max-width: none;
 }
 
 .title {
@@ -77,7 +77,6 @@ const rule = (quality: Quality) => {
 
 .tiers {
   display: grid;
-  flex: 999 1 560px;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: var(--space-2-5);
   margin: 0;
