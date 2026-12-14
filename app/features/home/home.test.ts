@@ -119,7 +119,7 @@ describe('RarityTiers', () => {
 
 describe('useHome', () => {
   it('US-24.2 reads the home of the server', async () => {
-    const home = await useHome()
+    const home = await useHome('wow-forever')
     expect(home.value).toMatchObject({ hero: { id: HERO }, week: null, latest: [{ id: aCapture().id }] })
   })
 })

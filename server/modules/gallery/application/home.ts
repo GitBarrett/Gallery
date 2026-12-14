@@ -32,7 +32,7 @@ export interface HomeSettings {
 
 export type WeekReason = 'week' | 'month' | 'all' | 'pick'
 
-/** Captures of the « Latest captures » grid of the home (US-24.2), every version. */
+/** Captures of the « Latest captures » grid of the home (US-24.2): the chosen version, every version when none. */
 export const HOME_LATEST = 30
 const DAY = 86_400_000
 
@@ -64,7 +64,7 @@ type Deps = {
  * Editor's pick, else no block. shortcut: likes have no date until T-40, so a window is on the publication date and
  * the likes counter; T-40 makes them likes of the window.
  */
-async function captureOfTheWeek(deps: Deps, s: HomeSettings) {
+async function captureOfTheWeek(deps: Deps, s: HomeSettings, version?: string) {
   const now = deps.clock.now().getTime()
   const steps: { reason: WeekReason; since?: Date; minLikes: number }[] = [
     { reason: 'week', since: new Date(now - 7 * DAY), minLikes: s.weekMinLikes },
@@ -76,6 +76,7 @@ async function captureOfTheWeek(deps: Deps, s: HomeSettings) {
       sort: 'popular',
       minLikes: step.minLikes,
       publishedSince: step.since,
+      gameVersion: version,
       limit: 1,
     })
     if (row) return { reason: step.reason, capture: toGridCapture(s.thresholds)(row) }
@@ -89,15 +90,17 @@ async function captureOfTheWeek(deps: Deps, s: HomeSettings) {
  * not chosen yet, no more public, or too bright for the text — the latest public capture dark enough, or none;
  * « Capture of the week » with its fallbacks; the latest captures of every version.
  */
-export const viewHome = (deps: Deps) => async () => {
-  const s = await deps.settings()
-  const hero =
-    (s.heroPhotoId ? await deps.home.hero(s.heroPhotoId, s.maxLuminance) : null) ??
-    (await deps.home.hero(null, s.maxLuminance))
-  const latest = await deps.repo.grid({ sort: 'recent', minLikes: 0, limit: HOME_LATEST })
-  return {
-    hero: hero && toHero(hero),
-    week: await captureOfTheWeek(deps, s),
-    latest: latest.map(toGridCapture(s.thresholds)),
+export const viewHome =
+  (deps: Deps) =>
+  async (query: { version?: string } = {}) => {
+    const s = await deps.settings()
+    const hero =
+      (s.heroPhotoId ? await deps.home.hero(s.heroPhotoId, s.maxLuminance) : null) ??
+      (await deps.home.hero(null, s.maxLuminance))
+    const latest = await deps.repo.grid({ sort: 'recent', minLikes: 0, gameVersion: query.version, limit: HOME_LATEST })
+    return {
+      hero: hero && toHero(hero),
+      week: await captureOfTheWeek(deps, s, query.version),
+      latest: latest.map(toGridCapture(s.thresholds)),
+    }
   }
-}

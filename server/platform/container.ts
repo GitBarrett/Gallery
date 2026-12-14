@@ -601,7 +601,7 @@ export function createContainer({
           related: drizzleGalleryRepository(db()),
           thresholds: async () => (await readSettings(logger))['quality.thresholds'],
         })(cmd),
-      viewHome: () => {
+      viewHome: (query) => {
         const gallery = drizzleGalleryRepository(db())
         return viewHome({
           repo: gallery,
@@ -618,7 +618,7 @@ export function createContainer({
               maxLuminance: MAX_HERO_LUMINANCE,
             }
           },
-        })()
+        })(query)
       },
     },
     media: {
