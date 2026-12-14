@@ -626,7 +626,14 @@
     "signinToEnter": "Sign in to enter",
     "noCapture": "You have no capture yet. Upload one, then come back to enter it.",
     "noEligibleCapture": "None of your captures meets this contest yet. Upload one that does.",
-    "uploadCapture": "Upload a capture"
+    "uploadCapture": "Upload a capture",
+    "daysLeft": "Days",
+    "hoursLeft": "Hours",
+    "entriesLabel": "Entries",
+    "ranking": "Current ranking",
+    "liveRanking": "Live · updated every 5 min",
+    "rank": "Rank {rank}",
+    "homeCrumb": "Home"
   },
   "notifications": {
     "title": "Quest log",

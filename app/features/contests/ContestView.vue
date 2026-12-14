@@ -37,6 +37,10 @@ const canParticipate = computed(
 )
 const hasActiveEntry = computed(() => eligibility?.data.value?.hasActiveEntry ?? false)
 const candidates = computed(() => eligibility?.data.value?.captures ?? [])
+// Hero countdown, computed once per visit (the page does not tick: the ranking refreshes every 5 min)
+const msLeft = Math.max(0, new Date(contest.value!.endsAt).getTime() - Date.now())
+const daysLeft = Math.floor(msLeft / 86_400_000)
+const hoursLeft = Math.floor((msLeft % 86_400_000) / 3_600_000)
 const anyEligible = computed(() => candidates.value.some((c) => c.eligible))
 // A visitor signs in, then comes back to this contest (the sign-in page reads ?redirect=, as the verify-email page)
 const signinTo = computed(
@@ -83,12 +87,34 @@ async function withdraw() {
 <template>
   <section v-if="contest" class="contest" aria-labelledby="contest-title">
     <header class="header">
+      <nav :aria-label="t('contests.title')" class="crumbs">
+        <NuxtLink :to="localePath('/')">{{ t('contests.homeCrumb') }}</NuxtLink> /<NuxtLink
+          :to="localePath('/contests')"
+          >{{ t('contests.title') }}</NuxtLink
+        >
+        / <span>{{ title }}</span>
+      </nav>
       <div class="title-row">
-        <h1 id="contest-title" class="title">{{ title }}</h1>
         <span class="badge">{{ contest.status === 'cancelled' ? t('contests.cancelledBadge') : contest.status }}</span>
+        <span class="theme">{{ contest.theme }}</span>
       </div>
-      <p class="theme">{{ contest.theme }}</p>
+      <h1 id="contest-title" class="title">{{ title }}</h1>
       <p class="description">{{ description }}</p>
+
+      <dl v-if="contest.status === 'open'" class="stats">
+        <div class="stat">
+          <dt>{{ t('contests.daysLeft') }}</dt>
+          <dd class="stat-value">{{ daysLeft }}</dd>
+        </div>
+        <div class="stat">
+          <dt>{{ t('contests.hoursLeft') }}</dt>
+          <dd class="stat-value">{{ hoursLeft }}</dd>
+        </div>
+        <div class="stat">
+          <dt>{{ t('contests.entriesLabel') }}</dt>
+          <dd class="stat-value">{{ contest.entriesCount }}</dd>
+        </div>
+      </dl>
 
       <p v-if="contest.status === 'cancelled'" class="cancelled" role="status">
         {{ t('contests.cancelReason', { reason: contest.cancelReason ?? '' }) }}
@@ -112,21 +138,40 @@ async function withdraw() {
     <p v-if="statusMsg" class="status" role="status">{{ statusMsg }}</p>
     <p v-if="error" class="error" role="alert">{{ t(error) }}</p>
 
-    <ul v-if="contest.status !== 'cancelled' && entries?.items.length" class="entries">
-      <li v-for="entry in entries.items" :key="entry.id" class="entry">
-        <span v-if="entry.rank" class="rank">#{{ entry.rank }}</span>
-        <NuxtLink
-          v-if="entry.photoId && !entry.photoRemoved"
-          :to="localePath(`/p/${entry.photoId}`)"
-          class="entry-title"
-        >
-          {{ entry.title }}
-        </NuxtLink>
-        <span v-else class="removed">{{ t('contests.captureRemoved') }}</span>
-        <span class="entry-author">{{ entry.author.username }}</span>
-        <span v-if="entry.score !== null" class="entry-score">{{ entry.score }}</span>
-      </li>
-    </ul>
+    <section
+      v-if="contest.status !== 'cancelled' && entries?.items.length"
+      class="ranking"
+      aria-labelledby="ranking-title"
+    >
+      <div class="ranking-head">
+        <h2 id="ranking-title" class="section-title">{{ t('contests.ranking') }}</h2>
+        <span class="live">{{ t('contests.liveRanking') }}</span>
+      </div>
+      <ul class="entries">
+        <li v-for="entry in entries.items" :key="entry.id" class="rank-card">
+          <span
+            v-if="entry.rank"
+            class="rank"
+            :class="entry.rank <= 3 ? `medal-${entry.rank}` : ''"
+            :aria-label="t('contests.rank', { rank: entry.rank })"
+            >{{ entry.rank }}</span
+          >
+          <NuxtLink
+            v-if="entry.photoId && !entry.photoRemoved"
+            :to="localePath(`/p/${entry.photoId}`)"
+            class="card-link"
+          >
+            <UiWowImage :photo-id="entry.photoId" :alt="entry.title ?? ''" :width="16" :height="9" class="thumb" />
+            <span class="entry-title">{{ entry.title }}</span>
+          </NuxtLink>
+          <span v-else class="removed">{{ t('contests.captureRemoved') }}</span>
+          <span class="entry-meta">
+            <span class="entry-author">{{ entry.author.username }}</span>
+            <span v-if="entry.score !== null" class="score">♥ {{ entry.score }}</span>
+          </span>
+        </li>
+      </ul>
+    </section>
 
     <dialog ref="dialog" class="dialog" :aria-labelledby="`quest-${slug}`" @click.self="dialog?.close()">
       <div class="dialog-body">
@@ -217,7 +262,6 @@ async function withdraw() {
   align-items: center;
 }
 
-.entries,
 .candidates {
   display: flex;
   flex-direction: column;
@@ -227,26 +271,126 @@ async function withdraw() {
   list-style: none;
 }
 
-.entry {
+.entries {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crumbs {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: var(--space-3);
+  min-width: 80px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.stat dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.stat-value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+
+.ranking-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.live {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.rank-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
+  overflow: hidden;
+}
+
+.card-link {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.thumb {
+  border-radius: 0;
+}
+
+.rank {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-md);
+  min-height: var(--control-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.medal-1 .rank {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .entry-title {
-  color: var(--color-gold);
+  padding: var(--space-2) var(--space-3) 0;
+  color: var(--color-accent);
   font-weight: 600;
-  text-decoration: none;
+}
+
+.entry-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
 .removed,
 .entry-author,
-.entry-score,
+.score,
 .candidate-reason {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
