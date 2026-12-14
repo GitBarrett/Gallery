@@ -371,9 +371,10 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   }
 }
 
-/* Labels stay on a full bar (1280 px, --content-max): the search keeps about 230 px beside them. Below that width the
-   labels go; the query follows the bar, not the window. The label stays for screen readers. */
-@container bar (width < 1280px) {
+/* Labels stay on a full bar: a container query measures the content box, so a 1280 px bar (--content-max) with 12 px
+   sides has 1256 px inside. Below that, the labels go and the search keeps about 230 px beside them. The label stays
+   for screen readers. */
+@container bar (width < 1256px) {
   .label {
     position: absolute;
     width: 1px;
