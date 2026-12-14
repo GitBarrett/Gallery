@@ -552,7 +552,8 @@
     "count": "{count} capture | {count} captures",
     "delete": "Delete collection",
     "removePhoto": "Remove from collection",
-    "close": "Close"
+    "close": "Close",
+    "signinToSee": "Sign in to see your collections"
   },
   "leaderboard": {
     "title": "Leaderboard",
