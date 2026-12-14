@@ -15,3 +15,12 @@ test('US-80.5 the page title has no AFK prefix while the visitor is active', asy
   await hydrated(page)
   await expect(page).not.toHaveTitle(/^<AFK>/)
 })
+
+// Logo poke (T-72d, US-80.4): ten clicks within five seconds show the bubble
+test('US-80.4 ten quick clicks on the logo show the poke bubble', async ({ page }) => {
+  await page.goto('/search')
+  await hydrated(page)
+  const logo = page.locator('header .home')
+  for (let i = 0; i < 10; i++) await logo.click({ noWaitAfter: true })
+  await expect(page.getByRole('status').filter({ hasText: 'Stop poking me!' })).toBeVisible()
+})

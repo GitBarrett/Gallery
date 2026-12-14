@@ -1314,6 +1314,8 @@
   },
   "eggs": {
     "mrgl": "Mrgl mrgl, aucune capture trouvée",
-    "leeroy": "LEEEROY"
+    "leeroy": "LEEEROY",
+    "poke": "Arrête de me chatouiller !",
+    "birthday": "Joyeux anniversaire, Azeroth"
   }
 }

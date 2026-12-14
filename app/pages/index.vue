@@ -6,17 +6,20 @@
 import GalleryMasonry from '~/features/gallery/GalleryMasonry.vue'
 import { useGameVersions } from '~/features/gallery/useGameVersions'
 import VersionNav from '~/features/gallery/VersionNav.vue'
+import AnniversaryBanner from '~/features/home/AnniversaryBanner.vue'
 import CaptureOfTheWeek from '~/features/home/CaptureOfTheWeek.vue'
 import HomeHero from '~/features/home/HomeHero.vue'
 import QuestBanner from '~/features/home/QuestBanner.vue'
 import RarityTiers from '~/features/home/RarityTiers.vue'
 import { useHome } from '~/features/home/useHome'
 import { useOpenContest } from '~/features/home/useOpenContest'
+import { useSeason } from '~/features/surprises/useEggs'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
 const [home, versions, openContest] = await Promise.all([useHome(), useGameVersions(), useOpenContest()])
 const flags = useFeatureFlags()
+const season = useSeason()
 usePageHead({ title: () => 'Legendary Shots', description: () => t('home.description'), path: () => '/' })
 </script>
 
@@ -24,6 +27,7 @@ usePageHead({ title: () => 'Legendary Shots', description: () => t('home.descrip
   <div class="home">
     <HomeHero :hero="home?.hero ?? null" />
     <QuestBanner :enabled="flags.contests" :contest="openContest" />
+    <AnniversaryBanner v-if="season === 'anniversary'" />
     <VersionNav :versions="versions" />
     <CaptureOfTheWeek v-if="home?.week" :week="home.week" />
     <RarityTiers />
