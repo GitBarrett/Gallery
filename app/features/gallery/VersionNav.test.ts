@@ -15,6 +15,11 @@ const links = async (current?: string | null) => {
 }
 
 describe('VersionNav', () => {
+  it('US-24.2 the home marks Forever as the default selection', async () => {
+    const forever = (await links('wow-forever')).find((l) => l.href === '/v/wow-forever')
+    expect(forever?.current).toBe('page')
+  })
+
   it('US-20.5 puts « All versions » first, to Explore, marked on Explore', async () => {
     expect(await links(null)).toEqual([
       { text: 'All versions', href: '/explore', current: 'page' },
