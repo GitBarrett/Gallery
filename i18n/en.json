@@ -319,12 +319,14 @@
     }
   },
   "secrets": {
+    "eggs": {},
     "trigger": "Open secret terminal",
     "terminalTitle": "Secret Terminal",
     "promptPlaceholder": "Type an answer and press Enter...",
     "submit": "Send",
     "close": "Close",
     "wrong": "Nothing stirs in the dark.",
+    "noActive": "No quest is active right now",
     "signInPrompt": "Sign in to keep your progress.",
     "completed": "Quest complete! Badge & title unlocked.",
     "hallTitle": "Hall of Seekers",
@@ -1310,5 +1312,9 @@
         "too_large": "The screenshot must be 5 MB or smaller."
       }
     }
+  },
+  "eggs": {
+    "mrgl": "Mrgl mrgl, no captures found",
+    "leeroy": "LEEEROY"
   }
 }

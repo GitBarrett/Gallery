@@ -28,6 +28,12 @@ watch(
   },
 )
 
+// No active quest answers 404: the terminal says so rather than the generic « does not exist » text (US-81.1)
+function terminalError(thrown: unknown): string {
+  const key = errorMessageKey(thrown)
+  return key === 'errors.NOT_FOUND' ? t('secrets.noActive') : t(key)
+}
+
 async function submit() {
   const value = answer.value.trim()
   if (!value || busy.value) return
@@ -47,7 +53,7 @@ async function submit() {
       void checkNewlyEarnedAchievements(me.value?.id, Boolean(flags.value.achievements))
     }
   } catch (thrown) {
-    log.value.push({ kind: 'error', text: t(errorMessageKey(thrown)) })
+    log.value.push({ kind: 'error', text: terminalError(thrown) })
   } finally {
     busy.value = false
   }
@@ -59,7 +65,7 @@ async function toggleHall() {
   try {
     hall.value = await api.secretHall(props.slug)
   } catch (thrown) {
-    log.value.push({ kind: 'error', text: t(errorMessageKey(thrown)) })
+    log.value.push({ kind: 'error', text: terminalError(thrown) })
   }
 }
 
@@ -73,7 +79,7 @@ async function withdraw() {
     }
     log.value.push({ kind: 'info', text: t('secrets.withdrawn') })
   } catch (thrown) {
-    log.value.push({ kind: 'error', text: t(errorMessageKey(thrown)) })
+    log.value.push({ kind: 'error', text: terminalError(thrown) })
   } finally {
     busy.value = false
   }

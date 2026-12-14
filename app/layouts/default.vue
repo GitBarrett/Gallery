@@ -6,6 +6,8 @@ import AdSlot from '~/features/ads/AdSlot.vue'
 import NeedGreedModal from '~/features/surprises/NeedGreedModal.vue'
 import SecretTerminal from '~/features/surprises/SecretTerminal.vue'
 import { createSequenceDetector, KONAMI_SEQUENCE } from '~/features/surprises/konami'
+import { isIdle, withAfkPrefix } from '~/features/surprises/eggs'
+import { useEggState } from '~/features/surprises/useEggs'
 import ConsentPanel from '~/features/consent/ConsentPanel.vue'
 import BugReportModal from '~/features/feedback/BugReportModal.vue'
 import AppFooter from '~/features/layout/AppFooter.vue'
@@ -35,6 +37,29 @@ function onKey(e: KeyboardEvent) {
 }
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
+// AFK mode (US-80.5): five minutes without a click, key or scroll while the tab is visible; the next one clears it
+const { afk } = useEggState()
+let lastActivity = Date.now()
+const onActivity = () => {
+  lastActivity = Date.now()
+  afk.value = false
+}
+const checkIdle = () => {
+  if (flags.value.easterEggs && document.visibilityState === 'visible' && isIdle(lastActivity, Date.now()))
+    afk.value = true
+}
+const ACTIONS = ['pointerdown', 'keydown', 'scroll'] as const
+let idleTimer: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  for (const name of ACTIONS) window.addEventListener(name, onActivity, { passive: true })
+  idleTimer = setInterval(checkIdle, 15_000)
+})
+onBeforeUnmount(() => {
+  for (const name of ACTIONS) window.removeEventListener(name, onActivity)
+  clearInterval(idleTimer)
+})
+useHead({ titleTemplate: (title) => withAfkPrefix(title ?? 'Legendary Shots', afk.value) })
 </script>
 
 <template>
