@@ -315,6 +315,10 @@
       "secret_keeper": {
         "title": "Gardien de la Capture Perdue",
         "desc": "Terminer une quête secrète."
+      },
+      "konami": {
+        "title": "Code Konami",
+        "desc": "Saisir le code Konami."
       }
     }
   },

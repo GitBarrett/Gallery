@@ -29,6 +29,21 @@ describe('achievements domain', () => {
     )
     expect(res.totalPoints).toBe(10 + 25 + 10 + 25 + 10 + 10 + 25 + 10)
     expect(res.unlockedCount).toBe(8)
-    expect(res.totalCount).toBe(15)
+    expect(res.totalCount).toBe(16)
+  })
+})
+
+describe('Konami achievement (US-80.8)', () => {
+  it('US-80.8 unlocks from its badge and adds 10 points', () => {
+    const base = { capturesCount: 0, likesReceived: 0, collectionsCount: 0, bestQualityRank: 0 }
+    const locked = evaluateAchievements({ ...base, badges: new Map() })
+    expect(locked.items.find((i) => i.key === 'konami')?.unlocked).toBe(false)
+
+    const unlocked = evaluateAchievements({
+      ...base,
+      badges: new Map([['konami', new Date('2026-12-02T00:00:00Z')]]),
+    })
+    expect(unlocked.items.find((i) => i.key === 'konami')?.unlocked).toBe(true)
+    expect(unlocked.totalPoints).toBe(locked.totalPoints + 10)
   })
 })

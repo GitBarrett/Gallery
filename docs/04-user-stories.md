@@ -571,6 +571,7 @@ Règles communes : contenu maison (aucun nom, texte, son ni image de Blizzard) ;
 - US-80.5 Given 5 minutes sans interaction, When l'onglet est visible, Then son titre est préfixé « <AFK> », retiré à la première interaction.
 - US-80.6 Given le 23 novembre (anniversaire de WoW, fuseau Europe/Paris) ou le 31 octobre, When j'ouvre le site, Then le logo porte un accessoire de saison ; le 23 novembre, un bandeau de quête « Happy birthday, Azeroth » s'affiche sur l'accueil.
 - US-80.7 Given `features.easterEggs` désactivé, When je tape la séquence ou une commande, Then rien ne se passe.
+- US-80.8 Given un utilisateur connecté qui tape la séquence Konami (`features.easterEggs` activé), When la séquence est complète, Then le haut fait « Konami Code » (10 points, une seule fois) est ajouté à son profil, en plus de la fenêtre de tirage.
 - Tests : U (détection de séquence, ignorée dans les champs, flèches non bloquées), E (US-80.1, US-80.3).
 
 ### US-81 [v1.x] Quête secrète « The Lost Shot » (`features.secrets`)

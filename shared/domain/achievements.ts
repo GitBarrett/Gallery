@@ -31,6 +31,7 @@ export const ACHIEVEMENT_CATALOG: readonly AchievementDefinition[] = [
   { key: 'ninja_looter', category: 'feats', points: 10, target: 1 },
   { key: 'supporter', category: 'feats', points: 25, target: 1 },
   { key: 'secret_keeper', category: 'feats', points: 50, target: 1 },
+  { key: 'konami', category: 'feats', points: 10, target: 1 },
 ]
 
 export function qualityRank(quality: string | null | undefined): number {

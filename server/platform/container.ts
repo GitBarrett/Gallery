@@ -68,6 +68,7 @@ import {
   confirmEmailChange,
   acceptCurrentTerms,
   cancelAccountDeletion,
+  claimKonami,
   claimNinjaLooter,
   downloadDataExport,
   drizzleBadgesRepository,
@@ -413,6 +414,7 @@ export interface Container {
     publishLegalVersion: UseCase<typeof publishLegalVersion>
     getLegalStatus: UseCase<typeof getLegalStatus>
     acceptCurrentTerms: UseCase<typeof acceptCurrentTerms>
+    claimKonami: UseCase<typeof claimKonami>
     claimNinjaLooter: UseCase<typeof claimNinjaLooter>
     requestEmailChange: UseCase<typeof requestEmailChange>
     confirmEmailChange: UseCase<typeof confirmEmailChange>
@@ -1052,6 +1054,7 @@ export function createContainer({
         })(cmd),
       getLegalStatus: () => getLegalStatus({ repo: drizzleLegalVersionsRepository(db()), clock })(),
       acceptCurrentTerms: (cmd) => acceptCurrentTerms({ repo: drizzleLegalVersionsRepository(db()), clock })(cmd),
+      claimKonami: (cmd) => claimKonami({ repo: drizzleBadgesRepository(db()) })(cmd),
       claimNinjaLooter: (cmd) => claimNinjaLooter({ repo: drizzleBadgesRepository(db()) })(cmd),
       listWaitlist: (cmd) => listWaitlist({ repo: drizzleAdminInvitesRepository(db()) })(cmd),
       promoteWaitlistEntry: (cmd) =>
