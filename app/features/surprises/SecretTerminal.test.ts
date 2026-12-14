@@ -59,7 +59,11 @@ describe('SecretTerminal (US-81.1, US-81.4, US-81.5)', () => {
   })
 
   it('US-81.1 with no quest active, the terminal says so instead of a 404 message', async () => {
-    registerEndpoint('/api/me', () => ({ id: '0193a000-0000-7000-8000-0000000000u1', username: 'Thrall', role: 'member' }))
+    registerEndpoint('/api/me', () => ({
+      id: '0193a000-0000-7000-8000-0000000000u1',
+      username: 'Thrall',
+      role: 'member',
+    }))
     registerEndpoint('/api/secrets/the-lost-shot/attempt', {
       method: 'POST',
       handler: () =>
