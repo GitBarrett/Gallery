@@ -217,6 +217,12 @@ export const SearchResponse = z.strictObject({
 })
 export type SearchResponse = z.infer<typeof SearchResponse>
 
+/** GET /api/home query: the version of the « Capture of the week » and of the latest captures (absent: every version). */
+export const HomeQuery = z.strictObject({
+  version: z.string().trim().min(1).max(64).optional(),
+})
+export type HomeQuery = z.infer<typeof HomeQuery>
+
 /**
  * GET /api/home (US-24.1, US-24.2, US-70.4): the hero (null: no public capture dark enough, the page shows its
  * gradient), « Capture of the week » with the step that chose it (null: no block), the latest captures of every

@@ -206,7 +206,7 @@ En tant que membre vérifié, je veux publier une capture afin de la partager.
 
 ### US-24 [MVP] Page d'accueil
 - US-24.1 Given la home, When elle s'affiche, Then le hero montre l'image choisie par l'admin (`site_settings.hero`) avec voile de contraste, titre, deux CTA et crédit de l'auteur lié à la PDP.
-- US-24.2 Given la home, When elle s'affiche, Then « Capture of the week », puces de version (« All versions » vers Explore, puis une par version) et dernières captures de toutes les versions suivent les règles de repli de US-70.
+- US-24.2 Given la home, When elle s'affiche, Then « Capture of the week », puces de version (« All versions » vers Explore, puis une par version) et dernières captures suivent les règles de repli de US-70. Depuis le 14/12/2026, « Capture of the week » et les dernières captures sont filtrées sur la version Forever (`wow-forever`), sélectionnée par défaut ; les autres versions se choisissent depuis les puces.
 - US-24.3 Given un concours `open`, When la home s'affiche, Then le bandeau de quête l'annonce ; sinon le bandeau est masqué.
 - Tests : I, E.
 

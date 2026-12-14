@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Version chips (Category and Main mockups): « All versions » to Explore, then a link per game version not archived,
-// to its PLP (Q107). `current`: the slug of the page, `null` on Explore, left out on the home (none marked). Shared by
+// to its PLP (Q107). `current`: the slug of the page, `null` on Explore; the home marks Forever (wow-forever) by default. Shared by
 // the gallery and the home (US-20.5, US-24.2).
 import type { GameVersionsResponse } from '~~/shared/contracts/catalog'
 

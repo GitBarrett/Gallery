@@ -15,7 +15,9 @@ import { useOpenContest } from '~/features/home/useOpenContest'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const [home, versions, openContest] = await Promise.all([useHome(), useGameVersions(), useOpenContest()])
+// The home shows the Forever captures by default (decision of 14/12/2026)
+const HOME_VERSION = 'wow-forever'
+const [home, versions, openContest] = await Promise.all([useHome(HOME_VERSION), useGameVersions(), useOpenContest()])
 const flags = useFeatureFlags()
 usePageHead({ title: () => 'Legendary Shots', description: () => t('home.description'), path: () => '/' })
 </script>
@@ -24,7 +26,7 @@ usePageHead({ title: () => 'Legendary Shots', description: () => t('home.descrip
   <div class="home">
     <HomeHero :hero="home?.hero ?? null" />
     <QuestBanner :enabled="flags.contests" :contest="openContest" />
-    <VersionNav :versions="versions" />
+    <VersionNav :versions="versions" :current="HOME_VERSION" />
     <CaptureOfTheWeek v-if="home?.week" :week="home.week" />
     <RarityTiers />
     <section v-if="home?.latest.length" class="latest" aria-labelledby="latest-title">

@@ -103,4 +103,17 @@ describe('viewHome', () => {
     expect(home.latest.map((c) => c.id)).toEqual(['b', 'a'])
     expect(home.latest[0]).not.toHaveProperty('downloads')
   })
+
+  it('US-24.2 the home lists the captures of the chosen version only, the week too', async () => {
+    const grid = vi.fn<GalleryRepository['grid']>(async () => [])
+    await viewHome({
+      repo: { grid },
+      photos: { photo: async () => null },
+      home: { hero: async () => null },
+      settings: async () => settings(),
+      clock: { now: () => NOW },
+    })({ version: 'wow-forever' })
+    expect(grid.mock.calls.length).toBeGreaterThan(0)
+    for (const [filter] of grid.mock.calls) expect(filter.gameVersion).toBe('wow-forever')
+  })
 })

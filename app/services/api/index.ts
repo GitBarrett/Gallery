@@ -20,6 +20,7 @@ import type {
 } from '~~/shared/contracts/catalog'
 import type {
   AvatarUploadUrlResponse,
+  HomeQuery,
   HomeResponse,
   CompleteUploadBody,
   CompleteUploadResponse,
@@ -317,7 +318,7 @@ export const api = {
   // HD download (US-23): a URL of the original for 5 min; 401 for a visitor, 429 past 100 in an hour
   download: (photoId: string) => call<DownloadResponse>(`/api/photos/${photoId}/download`, { method: 'POST' }),
   // The home (US-24, US-70.4): hero, capture of the week, latest captures
-  home: (fetch?: typeof $fetch) => call<HomeResponse>('/api/home', {}, fetch),
+  home: (query: HomeQuery, fetch?: typeof $fetch) => call<HomeResponse>('/api/home', { query }, fetch),
   // Leaderboard (US-22, US-70.3, v1.x, T-63)
   leaderboard: (query: LeaderboardQuery, fetch?: typeof $fetch) =>
     call<LeaderboardResponse>('/api/leaderboard', { query }, fetch),
