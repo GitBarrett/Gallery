@@ -552,7 +552,8 @@
     "count": "{count} capture | {count} captures",
     "delete": "Supprimer la collection",
     "removePhoto": "Retirer de la collection",
-    "close": "Fermer"
+    "close": "Fermer",
+    "signinToSee": "Connectez-vous pour voir vos collections"
   },
   "leaderboard": {
     "title": "Classement",
