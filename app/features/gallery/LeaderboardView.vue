@@ -101,7 +101,7 @@ async function chooseVersion() {
 
     <template v-if="podium.length">
       <ol class="podium">
-        <li v-for="entry in podium" :key="entry.id" class="podium-card" :class="entry.quality">
+        <li v-for="entry in podium" :key="entry.id" class="podium-card" :class="[entry.quality, `place-${entry.rank}`]">
           <NuxtLink :to="localePath(`/p/${entry.id}`)" class="card-link">
             <span class="rank">#{{ entry.rank }}</span>
             <UiWowImage
@@ -120,10 +120,19 @@ async function chooseVersion() {
       <ol v-if="topTen.length || visibleRest.length" class="rows" start="4">
         <li v-for="entry in [...topTen, ...visibleRest]" :key="entry.id" class="row">
           <NuxtLink :to="localePath(`/p/${entry.id}`)" class="row-link">
-            <span class="row-rank">#{{ entry.rank }}</span>
-            <span class="row-title" :class="entry.quality">{{ entry.title }}</span>
-            <span class="row-author">{{ entry.author.username }}</span>
-            <span class="row-likes">{{ entry.likes }}</span>
+            <span class="row-rank">{{ entry.rank }}</span>
+            <UiWowImage
+              :photo-id="entry.id"
+              :alt="entry.title"
+              :width="entry.width"
+              :height="entry.height"
+              class="row-thumb"
+            />
+            <span class="row-text">
+              <span class="row-title" :class="entry.quality">{{ entry.title }}</span>
+              <span class="row-author">{{ entry.author.username }}</span>
+            </span>
+            <span class="row-likes">♥ {{ entry.likes }}</span>
           </NuxtLink>
         </li>
       </ol>
@@ -237,19 +246,36 @@ async function chooseVersion() {
 }
 
 .podium {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Mockup order: second, first (centre, largest), third */
 .podium-card {
+  flex: 1 1 220px;
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
   overflow: hidden;
+}
+
+.place-1 {
+  order: 2;
+  flex-grow: 1.4;
+  border-color: var(--color-accent);
+}
+
+.place-2 {
+  order: 1;
+}
+
+.place-3 {
+  order: 3;
 }
 
 .card-link {
@@ -262,9 +288,22 @@ async function chooseVersion() {
 }
 
 .rank {
-  color: var(--color-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-width: var(--control-md);
+  min-height: var(--control-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
+}
+
+.place-1 .rank {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .thumb {
@@ -291,9 +330,22 @@ async function chooseVersion() {
   list-style: none;
 }
 
+.row-thumb {
+  width: 80px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .row-link {
   display: grid;
-  grid-template-columns: 48px 1fr auto auto;
+  grid-template-columns: 40px 80px 1fr auto;
   gap: var(--space-3);
   align-items: center;
   min-height: var(--control-md);
