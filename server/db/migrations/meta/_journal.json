@@ -372,6 +372,13 @@
       "when": 1797269484984,
       "tag": "0052_useful_nekra",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797275952414,
+      "tag": "0053_supreme_harpoon",
+      "breakpoints": true
     }
   ]
 }

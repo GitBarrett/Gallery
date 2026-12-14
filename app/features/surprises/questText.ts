@@ -18,3 +18,8 @@ export function highlightWord(text: string, word: string | null): QuestSegment[]
     { text: text.slice(at + word.length), quest: false },
   ].filter((segment) => segment.text !== '')
 }
+
+// The loot named in the Konami window (US-80.1, T-74d): the active quest's object, else "Legendary Shot".
+export function objectName(quest: { objectNameEn: string | null; objectNameFr: string | null } | null, locale: string) {
+  return (locale === 'fr' ? quest?.objectNameFr : quest?.objectNameEn) || 'Legendary Shot'
+}

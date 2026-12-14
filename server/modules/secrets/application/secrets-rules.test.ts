@@ -40,6 +40,8 @@ const quest: StoredSecretQuest = {
   titleFr: 'La Capture Perdue',
   introEn: null,
   introFr: null,
+  objectNameEn: null,
+  objectNameFr: null,
   badgeKey: 'secret_keeper',
   status: 'active',
 }
@@ -366,6 +368,8 @@ describe('the active quest (US-81.1, T-74a)', () => {
         titleFr: quest.titleFr,
         introEn: 'Intro EN',
         introFr: 'Intro FR',
+        objectNameEn: null,
+        objectNameFr: null,
       },
     })
     expect(await getActiveQuest({ repo, enabled: async () => false })()).toEqual({ quest: null })
@@ -374,6 +378,15 @@ describe('the active quest (US-81.1, T-74a)', () => {
     ).toEqual({
       quest: null,
     })
+  })
+})
+
+describe('the loot object of the quest (US-80.1, T-74d)', () => {
+  it('US-80.1 gives the object name of the active quest in both languages', async () => {
+    const named = { ...quest, objectNameEn: 'Sample Object', objectNameFr: 'Objet factice' }
+    const repo = makeRepo({ findActiveQuest: async () => named })
+    const { quest: active } = await getActiveQuest({ repo, enabled: async () => true })()
+    expect(active).toMatchObject({ objectNameEn: 'Sample Object', objectNameFr: 'Objet factice' })
   })
 })
 
