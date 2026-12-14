@@ -774,6 +774,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [x] **T-61 Collections** (dép. T-58) — US-34 ; une capture supprimée quitte les collections (US-12.2). Tests : U, I, E.
 - [x] **T-62 Récap email hebdomadaire** (dép. T-58) — US-36. Tests : U, I.
 - [x] **T-63 Classement** (dép. T-58) — `leaderboard_snapshots`, cron 5 min, « Your best ». US-22, US-70.3. Tests : U, I, E.
+- [x] **T-63b Classement : page selon la maquette** (dép. T-63) — `Leaderboard.dc.html` : podium 2-1-3, vignettes dans les lignes. Variations de rang, top photographes et note de remise à zéro hors périmètre (Q101). US-22.1. Tests : U.
 - [x] **T-64a Concours : modèle et cycle de vie** (dép. T-63) — machine à états, cron idempotent, back-office. US-40, US-44, US-46. Tests : U (horloge simulée), I.
 - [x] **T-64b Concours : participation** (dép. T-64a) — US-41, US-12.4 (capture supprimée : participation retirée, mention « capture removed »). Tests : U, I, E.
 - [x] **T-64c Concours : score et anti-triche** (dép. T-64b) — table `contest_like_signals` alimentée seulement pour les likes sur une participation d'un concours ouvert, `ip_hash` = HMAC par concours (clé dérivée de `CONTEST_IP_KEY` et de l'id du concours), préfixe `/64` en IPv6, alerte seulement au-delà de 10 likes comptés, purge 30 jours après `closed`. US-42, US-43. Tests : U, I.

@@ -39,6 +39,30 @@ describe('LeaderboardView', () => {
     expect(wrapper.findAll('.row')).toHaveLength(12) // ranks 4..15
   })
 
+  it('US-22.1 the podium places first in the centre and shows a thumbnail on every podium card and row', async () => {
+    clearNuxtData('leaderboard')
+    registerEndpoint('/api/game-versions', () => ({ items: [] }))
+    registerEndpoint('/api/leaderboard', () => ({
+      requestedPeriod: 'week',
+      effectivePeriod: 'week',
+      version: 'all',
+      totalInPeriod: 12,
+      items: Array.from({ length: 10 }, (_, i) => ({
+        ...aCapture({
+          id: `0193a000-0000-7000-8000-0000000000${String(i + 1).padStart(2, '0')}`,
+          title: `Shot ${i + 1}`,
+        }),
+        rank: i + 1,
+      })),
+      yourBest: null,
+    }))
+
+    const wrapper = await mountSuspended(LeaderboardView)
+    expect(wrapper.get('.podium-card.place-1').text()).toContain('#1')
+    expect(wrapper.findAll('.podium-card img')).toHaveLength(3)
+    expect(wrapper.findAll('.row img')).toHaveLength(7)
+  })
+
   it('US-70.3 shows progress gauge and Upload CTA when totalInPeriod < 10', async () => {
     clearNuxtData('leaderboard')
     registerEndpoint('/api/game-versions', () => ({ items: [] }))
