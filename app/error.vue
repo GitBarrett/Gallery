@@ -25,15 +25,14 @@ useHead({ title: () => t(notFound.value ? 'errorPage.notFoundTitle' : 'errorPage
 
 <template>
   <NuxtLayout>
+    <!-- Outside the empty state's icon slot: that slot is aria-hidden, and the map needs its alt text (US-81.11) -->
+    <UiTreasureMap v-if="notFound" :landmark="landmark?.name ?? null" />
     <UiEmptyState
       v-if="notFound"
       :heading-level="1"
       :title="t('errorPage.notFoundTitle')"
       :description="t('errorPage.notFoundText')"
     >
-      <template #icon>
-        <UiTreasureMap :landmark="landmark?.name ?? null" />
-      </template>
       <template #action>
         <form role="search" :action="localePath('/search')" method="get" class="search">
           <UiInput v-model="query" :label="t('errorPage.searchLabel')" type="search" name="q" />
