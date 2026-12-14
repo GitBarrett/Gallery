@@ -121,14 +121,14 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         class="desktop-only"
         ><NavIcon name="upload" />{{ t('layout.upload') }}</UiButton
       >
-      <NuxtLink
-        :to="switchLocalePath(other.code)"
+      <a
+        :href="switchLocalePath(other.code)"
         :lang="other.language"
         :hreflang="other.language"
         :title="other.name"
         class="icon-link language"
         ><span aria-hidden="true">{{ other.code.toUpperCase() }}</span
-        ><span class="visually-hidden">{{ other.name }}</span></NuxtLink
+        ><span class="visually-hidden">{{ other.name }}</span></a
       >
       <template v-if="username">
         <UiButton v-if="staff" :to="localePath('/admin')" variant="secondary" class="desktop-only admin-link">{{
