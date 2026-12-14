@@ -814,13 +814,19 @@ export const secretQuests = pgTable(
     slug: text('slug').notNull().unique(),
     titleEn: text('title_en').notNull(),
     titleFr: text('title_fr').notNull(),
+    // Terminal intro shown on opening (US-81.1); set by the admin, nullable until T-74e
+    introEn: text('intro_en'),
+    introFr: text('intro_fr'),
     badgeKey: text('badge_key').notNull().default('secret_keeper'),
     status: text('status').notNull().default('draft'),
     startsAt: at('starts_at'),
     endsAt: at('ends_at'),
     createdAt: createdAt(),
   },
-  (t) => [check('secret_quests_status_check', sql`${t.status} in ('draft', 'active', 'closed')`)],
+  (t) => [
+    check('secret_quests_status_check', sql`${t.status} in ('draft', 'active', 'closed')`),
+    check('secret_quests_intro_length', sql`char_length(${t.introEn}) <= 1000 and char_length(${t.introFr}) <= 1000`),
+  ],
 )
 
 export const secretSteps = pgTable(

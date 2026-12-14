@@ -1,5 +1,19 @@
 import { z } from './zod'
 
+/** GET /api/secrets/active (US-81.1, v1.x, T-74a): the active quest for the footer star and the terminal, or null. */
+export const ActiveSecretQuestResponse = z.strictObject({
+  quest: z
+    .strictObject({
+      slug: z.string(),
+      titleEn: z.string(),
+      titleFr: z.string(),
+      introEn: z.string().nullable(),
+      introFr: z.string().nullable(),
+    })
+    .nullable(),
+})
+export type ActiveSecretQuestResponse = z.infer<typeof ActiveSecretQuestResponse>
+
 /** POST /api/secrets/{slug}/attempt (US-81.1, US-81.2, US-81.5, v1.x, T-73). */
 export const SecretAttemptBody = z.strictObject({
   answer: z.string().trim().min(1).max(200),

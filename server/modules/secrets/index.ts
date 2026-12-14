@@ -2,6 +2,7 @@
 export type { SecretsRepository, StoredSecretQuest, StoredSecretStep } from './application/ports'
 export {
   attemptSecretStep,
+  getActiveQuest,
   getHallOfSeekers,
   HALL_LIMIT,
   SECRETS_PER_DAY,

@@ -152,6 +152,7 @@ import {
   createAdminSecretQuest,
   drizzleAdminSecretsRepository,
   drizzleSecretsRepository,
+  getActiveQuest,
   getHallOfSeekers,
   listAdminSecretQuests,
   setAdminSecretQuestStatus,
@@ -339,6 +340,7 @@ export interface Container {
   }
   secrets: {
     attempt: UseCase<typeof attemptSecretStep>
+    active: UseCase<typeof getActiveQuest>
     hall: UseCase<typeof getHallOfSeekers>
     withdrawHall: UseCase<typeof withdrawFromHall>
     adminList: UseCase<typeof listAdminSecretQuests>
@@ -790,6 +792,11 @@ export function createContainer({
           secretKey: ipHashKey(),
           enabled: async () => (await readSettings(logger))['features.secrets'],
         })(cmd),
+      active: () =>
+        getActiveQuest({
+          repo: drizzleSecretsRepository(db()),
+          enabled: async () => (await readSettings(logger))['features.secrets'],
+        })(),
       hall: (q) =>
         getHallOfSeekers({
           repo: drizzleSecretsRepository(db()),

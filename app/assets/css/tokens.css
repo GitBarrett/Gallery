@@ -73,6 +73,9 @@
   /* Typography: fonts self-hosted by @nuxt/fonts */
   --font-body: 'Inter', system-ui, sans-serif;
   --font-display: 'Cinzel', serif;
+  /* Quest word (US-81.8): one style for every quest word, never italic */
+  --color-quest: #ffd100;
+  --shadow-quest-glow: 0 0 8px rgb(255 209 0 / 55%);
   --font-logo: 'Cinzel Decorative', 'Cinzel', serif;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;

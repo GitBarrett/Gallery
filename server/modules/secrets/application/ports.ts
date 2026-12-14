@@ -3,6 +3,8 @@ export interface StoredSecretQuest {
   slug: string
   titleEn: string
   titleFr: string
+  introEn: string | null
+  introFr: string | null
   badgeKey: string
   status: 'draft' | 'active' | 'closed'
 }
@@ -19,6 +21,7 @@ export interface StoredSecretStep {
 
 export interface SecretsRepository {
   findQuestBySlug(slug: string): Promise<StoredSecretQuest | null>
+  findActiveQuest(): Promise<StoredSecretQuest | null>
   listSteps(questId: string): Promise<StoredSecretStep[]>
   getUserStep(questId: string, userId: string): Promise<{ currentStep: number; completedAt: Date | null } | null>
   advanceProgress(input: {

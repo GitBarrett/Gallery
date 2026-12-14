@@ -39,9 +39,12 @@ describe('secrets application (T-73, US-81)', () => {
         slug: 'the-lost-shot',
         titleEn: 'The Lost Shot',
         titleFr: 'La Capture Perdue',
+        introEn: null,
+        introFr: null,
         badgeKey: 'secret_keeper',
         status: 'active',
       }),
+      findActiveQuest: async () => null,
       listSteps: async () => steps,
       getUserStep: async () => ({ currentStep, completedAt: null }),
       advanceProgress: async (input) => {

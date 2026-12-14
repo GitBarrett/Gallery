@@ -48,6 +48,7 @@ import type {
 import type { LeaderboardQuery, LeaderboardResponse } from '~~/shared/contracts/leaderboard'
 import type { AchievementsResponse } from '~~/shared/contracts/achievements'
 import type {
+  ActiveSecretQuestResponse,
   AddSecretStepBody,
   AdminSecretQuestView,
   CreateSecretQuestBody,
@@ -256,6 +257,7 @@ export const api = {
   // Secret quests player (US-81.1, US-81.4, v1.x, T-73)
   attemptSecret: (slug: string, body: SecretAttemptBody) =>
     call<SecretAttemptResponse>(`/api/secrets/${encodeURIComponent(slug)}/attempt`, { method: 'POST', body }),
+  activeSecret: (fetch?: typeof $fetch) => call<ActiveSecretQuestResponse>('/api/secrets/active', {}, fetch),
   secretHall: (slug: string, fetch?: typeof $fetch) =>
     call<HallOfSeekersResponse>(`/api/secrets/${encodeURIComponent(slug)}/hall`, {}, fetch),
   withdrawSecretHall: (slug: string) =>
