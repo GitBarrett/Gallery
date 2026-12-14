@@ -241,12 +241,12 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .bar {
   container: bar / inline-size;
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-2)
-    max(var(--space-4), env(safe-area-inset-left));
+  padding: var(--space-2) max(var(--space-3), env(safe-area-inset-right)) var(--space-2)
+    max(var(--space-3), env(safe-area-inset-left));
 }
 
 .home {
@@ -266,12 +266,12 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .icon-link {
   display: inline-flex;
   flex: none;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
   align-items: center;
   justify-content: center;
   min-width: var(--control-md);
   height: var(--control-md);
-  padding: 0 var(--space-2-5);
+  padding: 0 var(--space-1-5);
   border-radius: var(--radius-md);
   color: var(--color-text-soft);
   font-weight: var(--weight-semibold);
@@ -288,6 +288,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 }
 
 .language {
+  min-width: 0;
+  padding-inline: var(--space-1);
   font-size: var(--text-sm);
   letter-spacing: 0.05em;
 }
@@ -369,9 +371,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   }
 }
 
-/* The labels go when the bar is narrower than the labels and a 16rem search need together; the query follows the bar,
-   not the window, since the bar stops at --content-max. The label stays for screen readers. */
-@container bar (width < 1520px) {
+/* Labels stay on a full bar (1280 px, --content-max): the search keeps about 230 px beside them. Below that width the
+   labels go; the query follows the bar, not the window. The label stays for screen readers. */
+@container bar (width < 1280px) {
   .label {
     position: absolute;
     width: 1px;
