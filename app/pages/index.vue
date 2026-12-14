@@ -24,7 +24,7 @@ usePageHead({ title: () => 'Legendary Shots', description: () => t('home.descrip
   <div class="home">
     <HomeHero :hero="home?.hero ?? null" />
     <QuestBanner :enabled="flags.contests" :contest="openContest" />
-    <VersionNav :versions="versions" />
+    <VersionNav :versions="versions" current="wow-forever" />
     <CaptureOfTheWeek v-if="home?.week" :week="home.week" />
     <RarityTiers />
     <section v-if="home?.latest.length" class="latest" aria-labelledby="latest-title">
