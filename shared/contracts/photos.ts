@@ -95,6 +95,10 @@ export type UpdatePhotoBody = z.infer<typeof UpdatePhotoBody>
 /** `{id}` of the /api/photos/{id}/… routes. */
 export const PhotoParams = z.strictObject({ id: z.uuid() })
 
+/** POST /api/admin/photos/{id}/quest-highlight (US-81.9, v1.x, T-74c): one word of the caption, or null to clear it. */
+export const SetQuestHighlightBody = z.strictObject({ highlight: z.string().trim().min(1).max(140).nullable() })
+export type SetQuestHighlightBody = z.infer<typeof SetQuestHighlightBody>
+
 /** GET /api/me/photos (« My captures », US-14.4): `cursor` from the previous page. */
 export const MyPhotosQuery = z.strictObject({ cursor: z.uuid().optional() })
 export const MyPhotosResponse = z.strictObject({
@@ -250,6 +254,7 @@ export const PhotoResponse = z.strictObject({
   title: z.string(),
   description: z.string().nullable(),
   caption: z.string().nullable(),
+  questHighlight: z.string().nullable(),
   width: z.int(),
   height: z.int(),
   mime: z.string(),

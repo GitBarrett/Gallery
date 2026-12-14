@@ -12,3 +12,10 @@ export { drizzleGalleryRepository } from './infrastructure/drizzle-gallery-repos
 export { drizzleLeaderboardRepository } from './infrastructure/drizzle-leaderboard-repository'
 export { objectSitemapStore } from './infrastructure/object-sitemap-store'
 export { orThrow } from './interface/gallery-http'
+export {
+  setQuestHighlight,
+  type QuestHighlightError,
+  type QuestHighlightRepository,
+} from './application/quest-highlight'
+export { drizzleQuestHighlightRepository } from './infrastructure/drizzle-quest-highlight-repository'
+export { orThrowQuestHighlight } from './interface/gallery-http'

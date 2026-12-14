@@ -885,6 +885,15 @@
     "description": "{title}, une capture de {version} par {author} sur Legendary Shots.",
     "alt": "{title} — {zone}, capturée par {author}",
     "by": "Capturée par {author}",
+    "questHighlight": {
+      "label": "Mot de quête dans la légende",
+      "hint": "Doit être un mot de la légende ; il s’affiche mis en valeur pour tous les visiteurs.",
+      "save": "Enregistrer",
+      "clear": "Retirer",
+      "saved": "Mot de quête enregistré.",
+      "cleared": "Mot de quête retiré.",
+      "notInCaption": "Le mot de quête doit figurer dans la légende."
+    },
     "tags": "Tags",
     "download": {
       "label": "Télécharger l’original · {size} Mo"

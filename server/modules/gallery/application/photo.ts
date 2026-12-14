@@ -8,6 +8,8 @@ export interface PhotoRow {
   title: string
   description: string | null
   caption: string | null
+  /** The word of the caption shown as a quest word (US-81.9); only on this capture, never in a list */
+  questHighlight: string | null
   width: number
   height: number
   mime: string

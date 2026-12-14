@@ -187,6 +187,10 @@ export const ROUTES: Record<string, { access: Access; row: string; sanctioned?: 
     access: 'staff_mfa',
     row: '`/api/admin/moderation/*`, `/appeals/*` (v1.x, T-71), `/reports/*`, `/users` (recherche), `/sanctions/*` (avertissement, suspension)',
   },
+  'POST /api/admin/photos/[id]/quest-highlight': {
+    access: 'admin',
+    row: '`/api/admin/photos/*/quest-highlight` (v1.x, T-74c ; audité, TOTP et réauthentification)',
+  },
   'GET /api/admin/secrets': {
     access: 'admin',
     row: '`/api/admin/secrets/*` (v1.x, T-74 ; actions auditées)',

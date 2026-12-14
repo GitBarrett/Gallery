@@ -176,6 +176,7 @@ describe('drizzleGalleryRepository', () => {
         title: 'Capture 1',
         description: 'Low sun.',
         caption: 'First light.',
+        questHighlight: null,
         width: 1920,
         height: 1080,
         mime: 'image/jpeg',

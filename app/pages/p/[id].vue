@@ -19,6 +19,7 @@ import ShareButton from '~/features/photo/ShareButton.vue'
 import AdSlot from '~/features/ads/AdSlot.vue'
 import AddToCollection from '~/features/social/AddToCollection.vue'
 import { useContestWinner } from '~/features/contests/useContestWinner'
+import QuestHighlightForm from '~/features/photo/QuestHighlightForm.vue'
 import { usePhoto } from '~/features/photo/usePhoto'
 import { usePhotoHead } from '~/features/photo/usePhotoHead'
 import { usePhotoNavigation } from '~/features/photo/usePhotoNavigation'
@@ -37,6 +38,8 @@ const id = String(route.params.id)
 const [found, related] = await Promise.all([usePhoto(id), useRelated(id)])
 if (!found.value) throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
 const photo = computed(() => found.value as PhotoResponse)
+/** After an admin saves the quest word, the capture is fetched again so the caption shows it. */
+const refreshPhoto = () => refreshNuxtData(`photo:${id}`)
 const alt = usePhotoHead(photo)
 const figure = ref<HTMLElement>()
 const fullscreen = useTemplateRef<InstanceType<typeof PhotoFullscreen>>('fullscreen')
@@ -101,6 +104,12 @@ const winnerTitle = computed(() =>
           <ReportButton target-type="photo" :target-id="photo.id" :own="me?.username === photo.author.username" />
         </div>
         <PhotoDetails :photo="photo" />
+        <QuestHighlightForm
+          v-if="me?.role === 'admin' && photo.caption"
+          :photo-id="photo.id"
+          :quest-highlight="photo.questHighlight"
+          @saved="refreshPhoto"
+        />
         <AdSlot placement="sidebar" class="pdp-ad" />
         <p v-if="photo.description" class="description">{{ photo.description }}</p>
         <NuxtLink :to="localePath(`/u/${photo.author.username}`)" class="author">

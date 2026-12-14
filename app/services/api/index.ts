@@ -33,6 +33,7 @@ import type {
   RelatedResponse,
   SearchQuery,
   SearchResponse,
+  SetQuestHighlightBody,
   UpdatePhotoBody,
   UploadUrlBody,
   UploadUrlResponse,
@@ -362,6 +363,8 @@ export const api = {
   // Edit and deletion of one's own capture (US-12.1, US-12.2)
   myPhoto: (id: string) => call<MyPhotoResponse>(`/api/me/photos/${id}`),
   updatePhoto: (id: string, body: UpdatePhotoBody) => call<unknown>(`/api/photos/${id}`, { method: 'PATCH', body }),
+  setQuestHighlight: (photoId: string, body: SetQuestHighlightBody) =>
+    call<{ ok: true }>(`/api/admin/photos/${photoId}/quest-highlight`, { method: 'POST', body }),
   deletePhoto: (id: string) => call<unknown>(`/api/photos/${id}`, { method: 'DELETE' }),
   // New avatar (US-07.6): a square file of 2 MB at most, put, then 204 once sent to moderation; 429 after 10 a day
   avatarUploadUrl: (body: UploadUrlBody) =>
