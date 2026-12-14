@@ -133,7 +133,7 @@ Une ligne par groupe de routes de `03-architecture.md` § Inventaire ; le test d
 
 | Routes | Visiteur | Non vérifié | Membre | Propriétaire | Suspendu | Modérateur | Admin |
 |---|---|---|---|---|---|---|---|
-| Lectures publiques : `GET /api/photos`, `/api/photos/{id}` (publiée), `/related`, `/comments`, `/api/users/*`, `/api/home`, `/api/settings/public`, `/api/secrets/active`, `/api/secrets/landmark`, `/api/game-versions`, `/api/zones`, `/api/zones/suggest`, `/api/tags/suggest`, `/api/search`, `/api/usernames/{name}/availability`, `/img/*` dont `og.jpg` (publiées), `/avatar/*`, `POST /share-target` (fallback PWA), sitemap, robots, health | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Lectures publiques : `GET /api/photos`, `/api/photos/{id}` (publiée), `/related`, `/comments`, `/api/users/*`, `/api/home`, `/api/settings/public`, `/api/game-versions`, `/api/zones`, `/api/zones/suggest`, `/api/tags/suggest`, `/api/search`, `/api/usernames/{name}/availability`, `/img/*` dont `og.jpg` (publiées), `/avatar/*`, `POST /share-target` (fallback PWA), sitemap, robots, health | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Auth sans session : `signup`, `signin`, `password/*`, `verify-email`, `email/confirm`, `deletion/cancel`, `GET /auth/*`, `oauth/pending`, `oauth/complete`, `POST /api/waitlist` | ✓ (Turnstile, § 8) | ✓ | ✓ | — | ✓ (banni : refusé) | ✓ | ✓ |
 | `signout`, `resend-verification`, `reauth` | 401 | ✓ | ✓ | — | ✓ | ✓ | ✓ |
 | `POST /api/auth/mfa/*` | 401 | 403 | 403 | — | 403 | ✓ | ✓ |
@@ -163,7 +163,6 @@ Une ligne par groupe de routes de `03-architecture.md` § Inventaire ; le test d
 | `/api/admin/sanctions/*` (bannissement, levée) | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA + réauth) |
 | `/api/admin/users/{id}/role`, `/settings`, `/legal` (v1.x, T-70) | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA + réauth) |
 | `/api/admin/secrets/*` (v1.x, T-74 ; actions auditées) | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA ; réauth < 5 min pour créer ou modifier une réponse) |
-| `/api/admin/photos/*/quest-highlight` (v1.x, T-74c ; audité, TOTP et réauthentification) | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA + réauth) |
 | `/api/admin/game-versions/*`, `/zones/*`, `/invites/*`, `/waitlist`, `/audit`, `/bug-reports/*` | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA) |
 | Contests admin (v1.x, T-64a) : `/api/admin/contests*` | 401 | 403 | 403 | 403 | 403 | 403 | ✓ (MFA) |
 | Concours participation (v1.x, T-64b) : `/api/contests/{slug}/eligibility`, `POST/DELETE /entries` | 401 | 403 | ✓ (compte ≥ 7 j) | 403 (capture d’un autre) | 403 | ✓ | ✓ |
