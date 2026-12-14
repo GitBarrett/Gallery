@@ -41,6 +41,8 @@ describe('secrets application (T-73, US-81)', () => {
         titleFr: 'La Capture Perdue',
         introEn: null,
         introFr: null,
+        objectNameEn: null,
+        objectNameFr: null,
         badgeKey: 'secret_keeper',
         status: 'active',
       }),

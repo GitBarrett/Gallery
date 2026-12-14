@@ -356,7 +356,7 @@
   },
   "easterEggs": {
     "lootTitle": "Legendary Loot Roll",
-    "wonLegendary": "You won: [Legendary Shot]",
+    "wonPrefix": "You won:",
     "need": "Need",
     "greed": "Greed",
     "pass": "Pass",

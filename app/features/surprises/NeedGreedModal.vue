@@ -1,13 +1,17 @@
 <script setup lang="ts">
 // Konami loot roll modal (US-80.1, US-80.2, v1.x, T-72): Need / Greed / Pass.
 import { checkNewlyEarnedAchievements } from '~/features/achievements/useAchievementBanner'
+import { useActiveSecret } from './useActiveSecret'
+import { objectName } from './questText'
 import { api } from '~/services/api'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { me } = await useMe()
 const flags = useFeatureFlags()
+const quest = useActiveSecret()
+const lootName = computed(() => objectName(quest.value, locale.value))
 const result = ref<'need' | 'greed' | 'pass'>()
 
 async function roll(choice: 'need' | 'greed' | 'pass') {
@@ -23,7 +27,9 @@ async function roll(choice: 'need' | 'greed' | 'pass') {
   <div v-if="props.open" class="loot-overlay" role="dialog" aria-modal="true" :aria-label="t('easterEggs.lootTitle')">
     <div class="loot-card">
       <h2 class="title">{{ t('easterEggs.lootTitle') }}</h2>
-      <p v-if="result === 'need'" class="won">{{ t('easterEggs.wonLegendary') }}</p>
+      <p v-if="result === 'need'" class="won">
+        {{ t('easterEggs.wonPrefix') }} <UiQuestWord>{{ lootName }}</UiQuestWord>
+      </p>
       <div class="actions">
         <UiButton @click="roll('need')">{{ t('easterEggs.need') }}</UiButton>
         <UiButton variant="secondary" @click="roll('greed')">{{ t('easterEggs.greed') }}</UiButton>

@@ -139,6 +139,8 @@ export const getActiveQuest =
         titleFr: quest.titleFr,
         introEn: quest.introEn,
         introFr: quest.introFr,
+        objectNameEn: quest.objectNameEn,
+        objectNameFr: quest.objectNameFr,
       },
     }
   }

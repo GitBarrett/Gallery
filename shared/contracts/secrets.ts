@@ -9,6 +9,8 @@ export const ActiveSecretQuestResponse = z.strictObject({
       titleFr: z.string(),
       introEn: z.string().nullable(),
       introFr: z.string().nullable(),
+      objectNameEn: z.string().nullable(),
+      objectNameFr: z.string().nullable(),
     })
     .nullable(),
 })

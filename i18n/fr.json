@@ -355,7 +355,7 @@
   },
   "easterEggs": {
     "lootTitle": "Tirage de butin légendaire",
-    "wonLegendary": "Vous avez gagné : [Legendary Shot]",
+    "wonPrefix": "Vous avez gagné :",
     "need": "Besoin",
     "greed": "Cupidité",
     "pass": "Passer",
