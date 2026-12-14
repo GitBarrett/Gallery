@@ -315,6 +315,10 @@
       "secret_keeper": {
         "title": "Keeper of the Lost Shot",
         "desc": "Complete a secret quest."
+      },
+      "konami": {
+        "title": "Konami Code",
+        "desc": "Enter the Konami code."
       }
     }
   },

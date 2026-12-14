@@ -252,6 +252,7 @@ export const api = {
   // Appeals (US-52.4, US-52.5, v1.x, T-71)
   submitAppeal: (body: CreateAppealBody) => call<AppealItem>('/api/appeals', { method: 'POST', body }),
   // Easter eggs (US-80.2, v1.x, T-72)
+  claimKonami: () => call<{ badge: 'konami' }>('/api/me/badges/konami', { method: 'POST' }),
   claimNinjaLooter: () => call<{ badge: 'ninja_looter' }>('/api/me/badges/ninja-looter', { method: 'POST' }),
   // Secret quests player (US-81.1, US-81.4, v1.x, T-73)
   attemptSecret: (slug: string, body: SecretAttemptBody) =>

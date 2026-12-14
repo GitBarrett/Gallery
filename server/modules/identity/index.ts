@@ -32,7 +32,7 @@ export { downloadDataExport, requestDataExport, type DataExportBundle } from './
 export { drizzleDataExportRepository } from './infrastructure/drizzle-data-export-repository'
 export { acceptCurrentTerms, getLegalStatus, publishLegalVersion } from './application/legal-versions'
 export { drizzleLegalVersionsRepository } from './infrastructure/drizzle-legal-versions-repository'
-export { claimNinjaLooter } from './application/badges'
+export { claimKonami, claimNinjaLooter } from './application/badges'
 export { drizzleBadgesRepository } from './infrastructure/drizzle-badges-repository'
 export type { DeviceSession } from './application/sessions'
 export { joinWaitlist } from './application/join-waitlist'

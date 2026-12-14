@@ -6,6 +6,7 @@ import AdSlot from '~/features/ads/AdSlot.vue'
 import NeedGreedModal from '~/features/surprises/NeedGreedModal.vue'
 import SecretTerminal from '~/features/surprises/SecretTerminal.vue'
 import { createSequenceDetector, KONAMI_SEQUENCE } from '~/features/surprises/konami'
+import { api } from '~/services/api'
 import ConsentPanel from '~/features/consent/ConsentPanel.vue'
 import BugReportModal from '~/features/feedback/BugReportModal.vue'
 import AppFooter from '~/features/layout/AppFooter.vue'
@@ -28,7 +29,9 @@ useUnreadPolling(computed(() => Boolean(me.value)))
 const lootOpen = ref(false)
 const secretOpen = ref(false)
 const feedKonami = createSequenceDetector(KONAMI_SEQUENCE, () => {
-  if (flags.value.easterEggs) lootOpen.value = true
+  if (!flags.value.easterEggs) return
+  lootOpen.value = true
+  if (me.value) api.claimKonami().catch(() => {}) // one badge, awarded once server-side (US-80.8)
 })
 function onKey(e: KeyboardEvent) {
   if (flags.value.easterEggs) feedKonami(e.key, e.target)
