@@ -272,7 +272,14 @@ describe('admin secrets rules (US-81.6)', () => {
   const adminRepo = (over: Partial<AdminSecretsRepository> = {}): AdminSecretsRepository => ({
     listQuests: async () => [],
     findBySlug: async () => null,
-    findById: async () => ({ ...quest, stepsCount: 0 }),
+    findById: async () => ({
+      ...quest,
+      stepsCount: 0,
+      introEn: null,
+      introFr: null,
+      objectNameEn: null,
+      objectNameFr: null,
+    }),
     createQuest: async (input) => ({
       id: 'q-1',
       slug: input.slug,
@@ -281,9 +288,14 @@ describe('admin secrets rules (US-81.6)', () => {
       badgeKey: input.badgeKey,
       status: 'draft',
       stepsCount: 0,
+      introEn: null,
+      introFr: null,
+      objectNameEn: null,
+      objectNameFr: null,
     }),
     upsertStep: async () => {},
     setStatus: async () => null,
+    setTexts: async () => null,
     audit: async () => {},
     ...over,
   })

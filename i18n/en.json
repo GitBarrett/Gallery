@@ -352,7 +352,17 @@
     "answer": "Answer (stored as HMAC only)",
     "clueEn": "English clue",
     "clueFr": "French clue",
-    "addStep": "Save step"
+    "addStep": "Save step",
+    "introEn": "Terminal intro (English, 1000 characters max)",
+    "introFr": "Terminal intro (French, 1000 characters max)",
+    "objectNameEn": "Konami loot name (English)",
+    "objectNameFr": "Konami loot name (French)",
+    "saveTexts": "Save texts",
+    "textsDone": "Texts saved.",
+    "landmark": "Name of the place on the 404 treasure map",
+    "landmarkHint": "Shown on every unknown page, with or without an active quest.",
+    "saveLandmark": "Save place",
+    "landmarkDone": "Place saved."
   },
   "easterEggs": {
     "lootTitle": "Legendary Loot Roll",

@@ -159,6 +159,7 @@ import {
   getLandmark,
   listAdminSecretQuests,
   setAdminSecretQuestStatus,
+  setAdminSecretQuestTexts,
   withdrawFromHall,
 } from '../modules/secrets'
 import { drizzleAchievementsRepository, getMyAchievements, getUserAchievements } from '../modules/achievements'
@@ -352,6 +353,7 @@ export interface Container {
     adminCreate: UseCase<typeof createAdminSecretQuest>
     adminAddStep: UseCase<typeof addAdminSecretStep>
     adminSetStatus: UseCase<typeof setAdminSecretQuestStatus>
+    adminSetTexts: UseCase<typeof setAdminSecretQuestTexts>
   }
   achievements: {
     getMine: UseCase<typeof getMyAchievements>
@@ -819,6 +821,7 @@ export function createContainer({
       adminAddStep: (cmd) =>
         addAdminSecretStep({ repo: drizzleAdminSecretsRepository(db()), secretKey: ipHashKey() })(cmd),
       adminSetStatus: (cmd) => setAdminSecretQuestStatus({ repo: drizzleAdminSecretsRepository(db()) })(cmd),
+      adminSetTexts: (cmd) => setAdminSecretQuestTexts({ repo: drizzleAdminSecretsRepository(db()) })(cmd),
     },
     achievements: {
       getMine: (q) =>

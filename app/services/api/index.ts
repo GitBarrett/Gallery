@@ -58,6 +58,7 @@ import type {
   SecretAttemptResponse,
   SecretLandmarkResponse,
   SetSecretQuestStatusBody,
+  SetSecretQuestTextsBody,
 } from '~~/shared/contracts/secrets'
 import type {
   CancelContestBody,
@@ -277,6 +278,8 @@ export const api = {
     call<{ ok: boolean }>(`/api/admin/secrets/${id}/steps`, { method: 'POST', body }),
   setSecretQuestStatus: (id: string, body: SetSecretQuestStatusBody) =>
     call<AdminSecretQuestView>(`/api/admin/secrets/${id}/status`, { method: 'POST', body }),
+  setSecretQuestTexts: (id: string, body: SetSecretQuestTextsBody) =>
+    call<AdminSecretQuestView>(`/api/admin/secrets/${id}/texts`, { method: 'POST', body }),
   // Follows and following feed (US-33, v1.x, T-60)
   followState: (username: string, fetch?: typeof $fetch) =>
     call<FollowStateResponse>(`/api/users/${encodeURIComponent(username)}/follow`, {}, fetch),

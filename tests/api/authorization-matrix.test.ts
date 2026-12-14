@@ -87,6 +87,7 @@ const BODIES: Record<string, unknown> = {
     clueFr: 'Un indice pour la matrice.',
   },
   'POST /api/admin/secrets/[id]/status': { status: 'active' },
+  'POST /api/admin/secrets/[id]/texts': { introEn: null, introFr: null, objectNameEn: null, objectNameFr: null },
   'POST /api/admin/appeals/[id]/resolve': { outcome: 'upheld', reason: 'Upheld by the matrix test.' },
   'POST /api/admin/moderation/decisions': {
     targetType: 'profile',

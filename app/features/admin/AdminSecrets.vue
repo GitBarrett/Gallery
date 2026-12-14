@@ -8,6 +8,24 @@ const items = ref<AdminSecretQuestView[]>([])
 const error = ref<string>()
 const busy = ref(false)
 
+// Intro and loot names of each quest, edited as text; an empty field is saved as null (US-81.6, T-74e)
+type TextsDraft = { introEn: string; introFr: string; objectNameEn: string; objectNameFr: string }
+const drafts = reactive<Record<string, TextsDraft>>({})
+const textsDone = ref<string>()
+function draftOf(q: AdminSecretQuestView): TextsDraft {
+  drafts[q.id] ??= {
+    introEn: q.introEn ?? '',
+    introFr: q.introFr ?? '',
+    objectNameEn: q.objectNameEn ?? '',
+    objectNameFr: q.objectNameFr ?? '',
+  }
+  return drafts[q.id]!
+}
+
+// Name of the place on the 404 treasure map (US-81.11): an admin setting, independent of the quest
+const landmark = ref('')
+const landmarkDone = ref<string>()
+
 const slug = ref('')
 const titleEn = ref('')
 const titleFr = ref('')
@@ -71,6 +89,40 @@ async function addStep(questId: string) {
   }
 }
 
+async function saveTexts(q: AdminSecretQuestView) {
+  if (busy.value) return
+  busy.value = true
+  error.value = undefined
+  textsDone.value = undefined
+  const d = draftOf(q)
+  try {
+    const updated = await api.setSecretQuestTexts(q.id, {
+      introEn: d.introEn.trim() || null,
+      introFr: d.introFr.trim() || null,
+      objectNameEn: d.objectNameEn.trim() || null,
+      objectNameFr: d.objectNameFr.trim() || null,
+    })
+    const idx = items.value.findIndex((x) => x.id === q.id)
+    if (idx >= 0) items.value[idx] = updated
+    textsDone.value = t('secretsAdmin.textsDone')
+  } catch (thrown) {
+    error.value = errorMessageKey(thrown)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function saveLandmark() {
+  error.value = undefined
+  landmarkDone.value = undefined
+  try {
+    await api.adminUpdateSetting({ key: 'secrets.landmark', value: landmark.value.trim() || null })
+    landmarkDone.value = t('secretsAdmin.landmarkDone')
+  } catch (thrown) {
+    error.value = errorMessageKey(thrown)
+  }
+}
+
 async function setStatus(questId: string, status: 'active' | 'closed') {
   busy.value = true
   try {
@@ -110,6 +162,16 @@ async function setStatus(questId: string, status: 'active' | 'closed') {
       <UiButton type="submit" :disabled="busy">{{ t('secretsAdmin.create') }}</UiButton>
     </form>
 
+    <form class="form" @submit.prevent="saveLandmark">
+      <label class="field">
+        <span>{{ t('secretsAdmin.landmark') }}</span>
+        <input v-model="landmark" type="text" maxlength="60" class="input" />
+      </label>
+      <p class="meta">{{ t('secretsAdmin.landmarkHint') }}</p>
+      <UiButton type="submit">{{ t('secretsAdmin.saveLandmark') }}</UiButton>
+      <p v-if="landmarkDone" class="meta" role="status">{{ landmarkDone }}</p>
+    </form>
+
     <ul class="list">
       <li v-for="q in items" :key="q.id" class="card">
         <div class="head">
@@ -135,6 +197,26 @@ async function setStatus(questId: string, status: 'active' | 'closed') {
           <input v-model="stepClueEn" type="text" required :placeholder="t('secretsAdmin.clueEn')" class="input" />
           <input v-model="stepClueFr" type="text" required :placeholder="t('secretsAdmin.clueFr')" class="input" />
           <UiButton type="submit" variant="secondary" :disabled="busy">{{ t('secretsAdmin.addStep') }}</UiButton>
+        </form>
+        <form class="step-form" @submit.prevent="saveTexts(q)">
+          <label class="field">
+            <span>{{ t('secretsAdmin.introEn') }}</span>
+            <textarea v-model="draftOf(q).introEn" maxlength="1000" rows="4" class="input"></textarea>
+          </label>
+          <label class="field">
+            <span>{{ t('secretsAdmin.introFr') }}</span>
+            <textarea v-model="draftOf(q).introFr" maxlength="1000" rows="4" class="input"></textarea>
+          </label>
+          <label class="field">
+            <span>{{ t('secretsAdmin.objectNameEn') }}</span>
+            <input v-model="draftOf(q).objectNameEn" type="text" maxlength="60" class="input" />
+          </label>
+          <label class="field">
+            <span>{{ t('secretsAdmin.objectNameFr') }}</span>
+            <input v-model="draftOf(q).objectNameFr" type="text" maxlength="60" class="input" />
+          </label>
+          <UiButton type="submit" variant="secondary" :disabled="busy">{{ t('secretsAdmin.saveTexts') }}</UiButton>
+          <p v-if="textsDone" class="meta" role="status">{{ textsDone }}</p>
         </form>
       </li>
     </ul>

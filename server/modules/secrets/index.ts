@@ -16,6 +16,7 @@ export {
   createAdminSecretQuest,
   listAdminSecretQuests,
   setAdminSecretQuestStatus,
+  setAdminSecretQuestTexts,
   type AdminSecretsError,
   type AdminSecretsRepository,
 } from './application/admin-secrets'
