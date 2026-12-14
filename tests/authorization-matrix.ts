@@ -19,6 +19,8 @@ export const ROUTES: Record<string, { access: Access; row: string; sanctioned?: 
   'GET /api/photos': { access: 'public', row: 'Lectures publiques' },
   'GET /api/home': { access: 'public', row: 'Lectures publiques' },
   'GET /api/search': { access: 'public', row: 'Lectures publiques' },
+  'GET /api/secrets/active': { access: 'public', row: 'Lectures publiques' },
+  'GET /api/secrets/landmark': { access: 'public', row: 'Lectures publiques' },
   'GET /api/photos/[id]': { access: 'public', row: 'Lectures publiques' },
   'GET /api/photos/[id]/related': { access: 'public', row: 'Lectures publiques' },
   'GET /api/tags/suggest': { access: 'public', row: 'Lectures publiques' },
