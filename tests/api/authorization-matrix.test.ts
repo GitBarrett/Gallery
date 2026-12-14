@@ -35,6 +35,7 @@ const BODIES: Record<string, unknown> = {
   'PATCH /api/admin/users/[id]/role': { role: 'user' },
   'PATCH /api/admin/settings': { key: 'moderation.reportsToHide', value: 3 },
   'POST /api/admin/invites': { email: 'matrix@example.com' },
+  'POST /api/admin/photos/[id]/quest-highlight': { highlight: 'Sample' },
   'POST /api/admin/moderation/sanctions': {
     type: 'warning',
     userId: crypto.randomUUID(),
