@@ -55,6 +55,7 @@ import type {
   HallOfSeekersResponse,
   SecretAttemptBody,
   SecretAttemptResponse,
+  SecretLandmarkResponse,
   SetSecretQuestStatusBody,
 } from '~~/shared/contracts/secrets'
 import type {
@@ -258,6 +259,7 @@ export const api = {
   attemptSecret: (slug: string, body: SecretAttemptBody) =>
     call<SecretAttemptResponse>(`/api/secrets/${encodeURIComponent(slug)}/attempt`, { method: 'POST', body }),
   activeSecret: (fetch?: typeof $fetch) => call<ActiveSecretQuestResponse>('/api/secrets/active', {}, fetch),
+  secretLandmark: (fetch?: typeof $fetch) => call<SecretLandmarkResponse>('/api/secrets/landmark', {}, fetch),
   secretHall: (slug: string, fetch?: typeof $fetch) =>
     call<HallOfSeekersResponse>(`/api/secrets/${encodeURIComponent(slug)}/hall`, {}, fetch),
   withdrawSecretHall: (slug: string) =>

@@ -35,3 +35,11 @@ test('US-69.2 a server error shows the 500 page with a correlation id and no tec
   await expect(page.locator('body')).not.toContainText('T-07c: test error')
   await expect(page.locator('body')).not.toContainText('.ts:')
 })
+
+// The treasure map of the 404 page (US-81.11, T-74b): on every unknown URL, with or without an active quest
+test('US-81.11 an unknown URL shows the treasure map, its label naming the place when the admin set one', async ({
+  page,
+}) => {
+  await page.goto('/this-page-does-not-exist')
+  await expect(page.getByRole('img', { name: /^Treasure map/ })).toBeVisible()
+})

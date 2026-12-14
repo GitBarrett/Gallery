@@ -29,6 +29,8 @@
     "reportBug": "Report a bug"
   },
   "errorPage": {
+    "mapLabel": "Treasure map leading to {name}",
+    "mapLabelBare": "Treasure map",
     "notFoundTitle": "You have wandered into an uncharted zone",
     "notFoundText": "This page does not exist or is no longer available. Try a search instead.",
     "serverTitle": "Something went wrong",

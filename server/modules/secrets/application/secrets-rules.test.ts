@@ -10,6 +10,7 @@ import {
   attemptSecretStep,
   getActiveQuest,
   getHallOfSeekers,
+  getLandmark,
   withdrawFromHall,
   SECRETS_PER_DAY,
   SECRETS_PER_MIN,
@@ -373,5 +374,12 @@ describe('the active quest (US-81.1, T-74a)', () => {
     ).toEqual({
       quest: null,
     })
+  })
+})
+
+describe('the treasure map landmark (US-81.11, T-74b)', () => {
+  it('US-81.11 gives the place name set by the admin, or null until it is set, whatever the quest state', async () => {
+    expect(await getLandmark({ readName: async () => 'Sample place' })()).toEqual({ name: 'Sample place' })
+    expect(await getLandmark({ readName: async () => null })()).toEqual({ name: null })
   })
 })

@@ -29,6 +29,8 @@
     "reportBug": "Signaler un bug"
   },
   "errorPage": {
+    "mapLabel": "Carte au trésor menant à {name}",
+    "mapLabelBare": "Carte au trésor",
     "notFoundTitle": "Vous vous êtes aventuré en zone inexplorée",
     "notFoundText": "Cette page n'existe pas ou n'est plus disponible. Essayez plutôt une recherche.",
     "serverTitle": "Une erreur est survenue",

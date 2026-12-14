@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// Error page (US-69, no mockup: composed with the design system). 404: the "uncharted zone" (US-79.1) with search,
+// Error page (US-69, no mockup: composed with the design system). 404: the "uncharted zone" (US-79.1) with the treasure map (US-81.11), search,
 // the Hearthstone back home and the reference; any other status: a generic message and the correlation id (cf-ray)
 // to quote, never a technical detail. Nuxt sets the HTTP status.
 import type { NuxtError } from '#app'
+import { api } from '~/services/api'
 
 const props = defineProps<{ error: NuxtError<{ correlationId?: string }> }>()
 const { t } = useI18n()
@@ -14,6 +15,10 @@ const notFound = computed(() => props.error.statusCode === 404)
 const requestId = useState('error-correlation-id', () => useRequestEvent()?.context.correlationId as string | undefined)
 const correlationId = computed(() => props.error.data?.correlationId ?? requestId.value)
 const query = ref('')
+// The place name of the treasure map (US-81.11, T-74b): read only for a 404, and independent of any quest
+const { data: landmark } = await useAsyncData('secrets:landmark', () =>
+  notFound.value ? api.secretLandmark(useRequestFetch()) : Promise.resolve({ name: null }),
+)
 
 useHead({ title: () => t(notFound.value ? 'errorPage.notFoundTitle' : 'errorPage.serverTitle') })
 </script>
@@ -27,7 +32,7 @@ useHead({ title: () => t(notFound.value ? 'errorPage.notFoundTitle' : 'errorPage
       :description="t('errorPage.notFoundText')"
     >
       <template #icon>
-        <img src="/brand/uncharted-map.svg" alt="" width="160" height="120" />
+        <UiTreasureMap :landmark="landmark?.name ?? null" />
       </template>
       <template #action>
         <form role="search" :action="localePath('/search')" method="get" class="search">

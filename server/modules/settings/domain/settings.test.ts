@@ -46,3 +46,12 @@ describe('site settings rules', () => {
     expect(validateSetting('features.unknown', true)).toEqual({ ok: false, error: 'unknown_key' })
   })
 })
+
+describe('the treasure map landmark setting (US-81.11, T-74b)', () => {
+  it('US-81.11 accepts a short place name or null, and refuses an empty or long one', () => {
+    expect(validateSetting('secrets.landmark', null).ok).toBe(true)
+    expect(validateSetting('secrets.landmark', 'Sample place').ok).toBe(true)
+    expect(validateSetting('secrets.landmark', '   ').ok).toBe(false)
+    expect(validateSetting('secrets.landmark', 'x'.repeat(61)).ok).toBe(false)
+  })
+})

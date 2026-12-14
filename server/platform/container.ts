@@ -154,6 +154,7 @@ import {
   drizzleSecretsRepository,
   getActiveQuest,
   getHallOfSeekers,
+  getLandmark,
   listAdminSecretQuests,
   setAdminSecretQuestStatus,
   withdrawFromHall,
@@ -341,6 +342,7 @@ export interface Container {
   secrets: {
     attempt: UseCase<typeof attemptSecretStep>
     active: UseCase<typeof getActiveQuest>
+    landmark: UseCase<typeof getLandmark>
     hall: UseCase<typeof getHallOfSeekers>
     withdrawHall: UseCase<typeof withdrawFromHall>
     adminList: UseCase<typeof listAdminSecretQuests>
@@ -797,6 +799,7 @@ export function createContainer({
           repo: drizzleSecretsRepository(db()),
           enabled: async () => (await readSettings(logger))['features.secrets'],
         })(),
+      landmark: () => getLandmark({ readName: async () => (await readSettings(logger))['secrets.landmark'] })(),
       hall: (q) =>
         getHallOfSeekers({
           repo: drizzleSecretsRepository(db()),
