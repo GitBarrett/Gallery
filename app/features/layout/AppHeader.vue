@@ -239,6 +239,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 }
 
 .bar {
+  container: bar / inline-size;
   display: flex;
   gap: var(--space-3);
   align-items: center;
@@ -300,7 +301,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 .search {
   position: relative;
-  flex: 1 1 10rem;
+  flex: 1 1 16rem;
   gap: var(--space-2);
   align-items: center;
   min-width: 0;
@@ -368,22 +369,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   }
 }
 
-/* Icon-only navigation below 1180 px; the label stays for screen readers */
-@media (width < 1180px) {
-  /* Under 1180 px the search needs the room: the staff link stays in the account menu */
-  .bar .admin-link {
-    display: none;
-  }
-
-  /* The mark alone, so the search keeps 10rem (the wordmark is about 200 px) */
-  .bar .logo-full {
-    display: none;
-  }
-
-  .bar .logo-compact {
-    display: flex;
-  }
-
+/* The labels go when the bar is narrower than the labels and a 16rem search need together; the query follows the bar,
+   not the window, since the bar stops at --content-max. The label stays for screen readers. */
+@container bar (width < 1520px) {
   .label {
     position: absolute;
     width: 1px;
@@ -391,6 +379,22 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (width < 1180px) {
+  /* Under 1180 px the search needs the room: the staff link stays in the account menu */
+  .bar .admin-link {
+    display: none;
+  }
+
+  /* The mark alone, so the search keeps its room (the wordmark is about 200 px) */
+  .bar .logo-full {
+    display: none;
+  }
+
+  .bar .logo-compact {
+    display: flex;
   }
 }
 </style>

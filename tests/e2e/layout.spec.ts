@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { hydrated } from './helpers'
 
 // Shared layout (T-07a), every public page (T-57d). shortcut: extend PAGES as pages are added; the privacy page holds
 // the widest table. networkidle: leave a page once hydrated; WebKit takes its history.replaceState for a navigation
@@ -125,4 +126,13 @@ test('US-75.4 transitions are neutralised with prefers-reduced-motion', async ({
   await page.goto('/')
   const duration = await page.getByRole('banner').evaluate((e) => parseFloat(getComputedStyle(e).transitionDuration))
   expect(duration).toBeLessThan(0.001)
+})
+
+// The header search keeps its room next to the nav on a desktop window (labels hide before the search is squeezed)
+test('US-21.3 the header search keeps at least 240 px at a 1440 px window', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await hydrated(page)
+  const box = await page.locator('header .search-input').boundingBox()
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(240)
 })
