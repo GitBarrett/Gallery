@@ -324,6 +324,8 @@ export const photos = pgTable(
     gameVersionId: uuid('game_version_id').references(() => gameVersions.id),
     title: text('title'),
     description: text('description'),
+    // Word of the caption shown as a quest word (US-81.9, T-74c), set by an admin; null otherwise
+    questHighlight: text('quest_highlight'),
     status: text('status').notNull().default('processing'),
     mime: text('mime').notNull(),
     bytes: integer('bytes').notNull(),

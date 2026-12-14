@@ -121,6 +121,8 @@ import {
   readSitemap,
   objectSitemapStore,
   viewHome,
+  setQuestHighlight,
+  drizzleQuestHighlightRepository,
   viewPhoto,
 } from '../modules/gallery'
 import {
@@ -271,6 +273,7 @@ export interface Container {
     searchPhotos: UseCase<typeof searchPhotos>
     readSitemap: UseCase<typeof readSitemap>
     viewPhoto: UseCase<typeof viewPhoto>
+    setQuestHighlight: UseCase<typeof setQuestHighlight>
     relatedPhotos: UseCase<typeof relatedPhotos>
     viewHome: UseCase<typeof viewHome>
     leaderboard: UseCase<typeof getLeaderboard>
@@ -594,6 +597,7 @@ export function createContainer({
           popularTags: (limit) => drizzleGalleryRepository(db()).popularTags(limit),
           thresholds: async () => (await readSettings(logger))['quality.thresholds'],
         })(cmd),
+      setQuestHighlight: (cmd) => setQuestHighlight({ repo: drizzleQuestHighlightRepository(db()), clock })(cmd),
       viewPhoto: (cmd) =>
         viewPhoto({
           photos: drizzleGalleryRepository(db()),

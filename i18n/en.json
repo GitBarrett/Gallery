@@ -886,6 +886,15 @@
     "description": "{title}, a {version} screenshot captured by {author} on Legendary Shots.",
     "alt": "{title} — {zone}, captured by {author}",
     "by": "Captured by {author}",
+    "questHighlight": {
+      "label": "Quest word in the caption",
+      "hint": "Must be a word of the caption, shown highlighted to every visitor.",
+      "save": "Save",
+      "clear": "Remove",
+      "saved": "Quest word saved.",
+      "cleared": "Quest word removed.",
+      "notInCaption": "The quest word must appear in the caption."
+    },
     "tags": "Tags",
     "download": {
       "label": "Download original · {size} MB"

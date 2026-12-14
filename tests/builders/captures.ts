@@ -6,6 +6,7 @@ export const aPhoto = (more: Partial<PhotoResponse> = {}): PhotoResponse => ({
   title: 'Dawn on the Plains',
   description: null,
   caption: null,
+  questHighlight: null,
   width: 1920,
   height: 1080,
   mime: 'image/png',

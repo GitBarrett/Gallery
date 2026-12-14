@@ -243,6 +243,7 @@ export const drizzleGalleryRepository = (
         title: photos.title,
         description: photos.description,
         caption: photoMetadata.caption,
+        questHighlight: photos.questHighlight,
         width: photos.width,
         height: photos.height,
         mime: photos.mime,
