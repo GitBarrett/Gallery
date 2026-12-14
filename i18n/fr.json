@@ -626,7 +626,14 @@
     "signinToEnter": "Se connecter pour participer",
     "noCapture": "Vous n’avez encore aucune capture. Envoyez-en une, puis revenez la proposer.",
     "noEligibleCapture": "Aucune de vos captures ne respecte ce concours pour l’instant. Envoyez-en une qui le respecte.",
-    "uploadCapture": "Envoyer une capture"
+    "uploadCapture": "Envoyer une capture",
+    "daysLeft": "Jours",
+    "hoursLeft": "Heures",
+    "entriesLabel": "Participations",
+    "ranking": "Classement actuel",
+    "liveRanking": "En direct · mis à jour toutes les 5 min",
+    "rank": "Rang {rank}",
+    "homeCrumb": "Accueil"
   },
   "notifications": {
     "title": "Journal de quêtes",

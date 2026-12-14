@@ -778,6 +778,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [x] **T-64b Concours : participation** (dép. T-64a) — US-41, US-12.4 (capture supprimée : participation retirée, mention « capture removed »). Tests : U, I, E.
 - [x] **T-64c Concours : score et anti-triche** (dép. T-64b) — table `contest_like_signals` alimentée seulement pour les likes sur une participation d'un concours ouvert, `ip_hash` = HMAC par concours (clé dérivée de `CONTEST_IP_KEY` et de l'id du concours), préfixe `/64` en IPv6, alerte seulement au-delà de 10 likes comptés, purge 30 jours après `closed`. US-42, US-43. Tests : U, I.
 - [x] **T-64d Concours : résultats et archives** (dép. T-64c) — badges, hero, bandeau de quête. US-45, US-47. Tests : U, I, E.
+- [x] **T-64e Concours : page selon la maquette** (dép. T-64d) — `Contest.dc.html` : bandeau avec compteurs, classement en cartes avec médailles. Récompenses, règles complètes et concours passés hors périmètre (Q100). US-42.1, US-42.4. Tests : U.
 - [x] **T-65 Export de données** (dép. T-58) — US-06. Tests : U, I.
 - [x] **T-66 Partage depuis Android** (dép. T-26a) — US-66. Tests : E.
 - [x] **T-67 Publicité** (dép. T-58, Q2) — US-73, CSP conditionnelle. Tests : E.
