@@ -42,9 +42,9 @@ const other = computed(() => locales.value.find((l) => l.code !== locale.value)!
       </NuxtLink>
       <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="link">{{ link.label }}</NuxtLink>
       <button type="button" class="link button" @click="panelOpen = true">{{ t('layout.cookieSettings') }}</button>
-      <NuxtLink :to="switchLocalePath(other.code)" :lang="other.language" :hreflang="other.language" class="link">
+      <a :href="switchLocalePath(other.code)" :lang="other.language" :hreflang="other.language" class="link">
         {{ other.name }}
-      </NuxtLink>
+      </a>
     </nav>
     <p class="brand">
       © Legendary Shots
