@@ -665,7 +665,7 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [ ] **T-57am Compteur de vues** — Q122 (US-20). `photos.views_count` (migration), balise client dédupliquée et
   limitée en débit, affichée sur la page capture. Tests : U, I, C.
 
-- [ ] **T-57al Encart d'informations de la page capture** — Q122 (US-20, US-23). Titre Cinzel à la couleur de la
+- [x] **T-57al Encart d'informations de la page capture** — Q122 (US-20, US-23). Titre Cinzel à la couleur de la
   qualité, zone et heure du jeu, réglages, personnage, dimensions, « Utiliser » en vert, légende en citation,
   publication, téléchargements et vues ; carte auteur ; étiquettes. Tests : C.
 

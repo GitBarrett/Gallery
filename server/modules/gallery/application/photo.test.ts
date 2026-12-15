@@ -17,7 +17,7 @@ const row: PhotoRow = {
   graphicsSettings: null,
   characterName: null,
   tags: [],
-  author: { username: 'Kaelys', avatarUrl: null },
+  author: { username: 'Kaelys', avatarUrl: null, captures: 1 },
   likes: 60,
   downloads: 0,
   comments: 0,

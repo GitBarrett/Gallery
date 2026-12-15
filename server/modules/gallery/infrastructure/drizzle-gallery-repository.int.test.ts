@@ -170,6 +170,8 @@ describe('drizzleGalleryRepository', () => {
       await tx.insert(photoTags).values(made.map((t) => ({ photoId: id, tagId: t.id })))
       const avatar = crypto.randomUUID()
       await tx.update(users).set({ avatarKey: avatar }).where(eq(users.id, w.author.id))
+      await w.capture({ status: 'pending_review' }) // Q122: the author card counts its public captures only
+      await w.capture({ gameVersionId: w.archivedId })
 
       expect(await drizzleGalleryRepository(tx).photo(id)).toEqual({
         id,
@@ -186,7 +188,7 @@ describe('drizzleGalleryRepository', () => {
         graphicsSettings: null,
         characterName: 'Ysolde',
         tags: [`harbour-${run}`, `night-${run}`],
-        author: { username: w.author.username, avatarUrl: `/avatar/${w.author.id}/${avatar}` },
+        author: { username: w.author.username, avatarUrl: `/avatar/${w.author.id}/${avatar}`, captures: 1 },
         likes: 12,
         downloads: 0,
         comments: 0,

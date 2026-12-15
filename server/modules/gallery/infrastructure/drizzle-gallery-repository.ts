@@ -259,6 +259,9 @@ export const drizzleGalleryRepository = (
         userId: users.id,
         username: users.username,
         avatarKey: users.avatarKey,
+        // Q122: its public captures, like its profile grid
+        authorCaptures: sql<number>`(select count(*)::int from photos p join game_versions v on v.id = p.game_version_id
+          where p.user_id = ${users.id} and p.status = 'published' and not v.archived)`,
         likes: photos.likesCount,
         downloads: photos.downloadsCount,
         comments: photos.commentsCount,
@@ -278,7 +281,7 @@ export const drizzleGalleryRepository = (
       .where(eq(photoTags.photoId, id))
       .orderBy(asc(tags.slug))
     const { versionSlug, versionNameEn, versionNameFr, zoneSlug, zoneNameEn, zoneNameFr, ...rest } = row
-    const { userId, username, avatarKey, title, publishedAt, ...details } = rest
+    const { userId, username, avatarKey, authorCaptures, title, publishedAt, ...details } = rest
     return {
       ...details,
       title: title ?? '', // published: a title is required at upload (photos_uploaded_check)
@@ -286,7 +289,7 @@ export const drizzleGalleryRepository = (
       version: names(versionSlug, versionNameEn, versionNameFr)!,
       zone: names(zoneSlug, zoneNameEn, zoneNameFr),
       tags: tagged.map((t) => t.slug),
-      author: { username, avatarUrl: avatarPath(userId, avatarKey) },
+      author: { username, avatarUrl: avatarPath(userId, avatarKey), captures: authorCaptures },
     }
   },
 })

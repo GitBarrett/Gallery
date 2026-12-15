@@ -260,7 +260,7 @@ export const PhotoResponse = z.strictObject({
   graphicsSettings: z.string().nullable(),
   characterName: z.string().nullable(),
   tags: z.array(z.string()),
-  author: z.strictObject({ username: z.string(), avatarUrl: AvatarUrl }),
+  author: z.strictObject({ username: z.string(), avatarUrl: AvatarUrl, captures: z.int() }), // Q122: author card
   likes: z.int(),
   downloads: z.int(),
   /** Visible comments (US-31), for « Comments · N ». */
