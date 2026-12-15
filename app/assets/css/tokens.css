@@ -48,6 +48,7 @@
 
   /* Item-style tooltip (Identite mockup) */
   --color-tooltip-bg: rgb(6 10 32 / 96%);
+  --color-tooltip-bg-solid: rgb(6 10 32); /* opaque: for tooltips laid over text */
   --color-tooltip-border: #9aa3b5;
   --color-tooltip-caption: #ffd100;
   --shadow-tooltip: 0 0 0 1px #000, 0 8px 24px rgb(0 0 0 / 60%);
