@@ -209,6 +209,10 @@ export const ROUTES: Record<string, { access: Access; row: string; sanctioned?: 
     access: 'admin',
     row: '`/api/admin/secrets/*` (v1.x, T-74 ; actions auditées)',
   },
+  'POST /api/admin/secrets/[id]/texts': {
+    access: 'admin',
+    row: '`/api/admin/secrets/*` (v1.x, T-74 ; actions auditées)',
+  },
   'POST /api/photos/[id]/comments': {
     access: 'member',
     row: '`POST /api/photos/{id}/comments`',

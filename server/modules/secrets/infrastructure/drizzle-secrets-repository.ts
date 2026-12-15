@@ -77,6 +77,10 @@ const mapAdminQuest = (row: typeof secretQuests.$inferSelect & { stepsCount: num
   badgeKey: row.badgeKey,
   status: row.status as 'draft' | 'active' | 'closed',
   stepsCount: row.stepsCount,
+  introEn: row.introEn,
+  introFr: row.introFr,
+  objectNameEn: row.objectNameEn,
+  objectNameFr: row.objectNameFr,
 })
 
 export const drizzleAdminSecretsRepository = (db: Db | Transaction): AdminSecretsRepository => ({
@@ -132,6 +136,12 @@ export const drizzleAdminSecretsRepository = (db: Db | Transaction): AdminSecret
 
   async setStatus(id, status) {
     const [updated] = await db.update(secretQuests).set({ status }).where(eq(secretQuests.id, id)).returning()
+    if (!updated) return null
+    return this.findById(updated.id)
+  },
+
+  async setTexts(id, texts) {
+    const [updated] = await db.update(secretQuests).set(texts).where(eq(secretQuests.id, id)).returning()
     if (!updated) return null
     return this.findById(updated.id)
   },

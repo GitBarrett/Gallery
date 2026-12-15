@@ -85,6 +85,15 @@ export const SetSecretQuestStatusBody = z.strictObject({
 })
 export type SetSecretQuestStatusBody = z.infer<typeof SetSecretQuestStatusBody>
 
+/** POST /api/admin/secrets/{id}/texts (US-81.6, T-74e): intro and loot names; an empty text is stored as null. */
+export const SetSecretQuestTextsBody = z.strictObject({
+  introEn: z.string().trim().max(1000).nullable(),
+  introFr: z.string().trim().max(1000).nullable(),
+  objectNameEn: z.string().trim().max(60).nullable(),
+  objectNameFr: z.string().trim().max(60).nullable(),
+})
+export type SetSecretQuestTextsBody = z.infer<typeof SetSecretQuestTextsBody>
+
 export const AdminSecretQuestView = z.strictObject({
   id: z.uuid(),
   slug: z.string(),
@@ -93,5 +102,9 @@ export const AdminSecretQuestView = z.strictObject({
   badgeKey: z.string(),
   status: z.enum(['draft', 'active', 'closed']),
   stepsCount: z.int().min(0),
+  introEn: z.string().nullable(),
+  introFr: z.string().nullable(),
+  objectNameEn: z.string().nullable(),
+  objectNameFr: z.string().nullable(),
 })
 export type AdminSecretQuestView = z.infer<typeof AdminSecretQuestView>

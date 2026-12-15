@@ -27,6 +27,10 @@ export interface AdminSecretsRepository {
     clueFr: string
   }): Promise<void>
   setStatus(id: string, status: 'active' | 'closed'): Promise<AdminSecretQuestView | null>
+  setTexts(
+    id: string,
+    texts: { introEn: string | null; introFr: string | null; objectNameEn: string | null; objectNameFr: string | null },
+  ): Promise<AdminSecretQuestView | null>
   audit(actorId: string, action: string, targetId: string): Promise<void>
 }
 
@@ -116,5 +120,32 @@ export const setAdminSecretQuestStatus =
     const updated = await deps.repo.setStatus(cmd.questId, cmd.status)
     if (!updated) return err({ kind: 'not_found' })
     await deps.repo.audit(cmd.actor.id, `secrets.quest.${cmd.status}`, updated.id)
+    return ok(updated)
+  }
+
+/** US-81.6 (T-74e): the intro and the loot names of a quest; an empty text is stored as null; audited. */
+export const setAdminSecretQuestTexts =
+  (deps: { repo: AdminSecretsRepository }) =>
+  async (cmd: {
+    actor: Actor
+    questId: string
+    introEn: string | null
+    introFr: string | null
+    objectNameEn: string | null
+    objectNameFr: string | null
+  }): Promise<Result<AdminSecretQuestView, AdminSecretsError>> => {
+    const admin = requireRole(cmd.actor, 'admin')
+    if (!admin.ok) return admin
+    const active = notSanctioned(cmd.actor)
+    if (!active.ok) return active
+    const texts = {
+      introEn: cmd.introEn || null,
+      introFr: cmd.introFr || null,
+      objectNameEn: cmd.objectNameEn || null,
+      objectNameFr: cmd.objectNameFr || null,
+    }
+    const updated = await deps.repo.setTexts(cmd.questId, texts)
+    if (!updated) return err({ kind: 'not_found' })
+    await deps.repo.audit(cmd.actor.id, 'secrets.quest.texts', updated.id)
     return ok(updated)
   }

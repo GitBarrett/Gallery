@@ -351,7 +351,17 @@
     "answer": "Réponse (stockée en HMAC seul)",
     "clueEn": "Indice anglais",
     "clueFr": "Indice français",
-    "addStep": "Enregistrer l’étape"
+    "addStep": "Enregistrer l’étape",
+    "introEn": "Intro du terminal (anglais, 1000 caractères max)",
+    "introFr": "Intro du terminal (français, 1000 caractères max)",
+    "objectNameEn": "Nom de l’objet Konami (anglais)",
+    "objectNameFr": "Nom de l’objet Konami (français)",
+    "saveTexts": "Enregistrer les textes",
+    "textsDone": "Textes enregistrés.",
+    "landmark": "Nom du lieu de la carte au trésor (404)",
+    "landmarkHint": "Affiché sur toute page inconnue, avec ou sans quête active.",
+    "saveLandmark": "Enregistrer le lieu",
+    "landmarkDone": "Lieu enregistré."
   },
   "easterEggs": {
     "lootTitle": "Tirage de butin légendaire",

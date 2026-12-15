@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Actor } from '../../identity'
-import { addAdminSecretStep, createAdminSecretQuest, type AdminSecretsRepository } from './admin-secrets'
+import {
+  addAdminSecretStep,
+  createAdminSecretQuest,
+  setAdminSecretQuestTexts,
+  type AdminSecretsRepository,
+} from './admin-secrets'
 
 const admin: Actor = {
   id: 'admin-1',
@@ -28,10 +33,24 @@ describe('admin secrets (US-81.6, T-74)', () => {
         badgeKey: 'secret_keeper',
         status: 'draft',
         stepsCount: 0,
+        introEn: null,
+        introFr: null,
+        objectNameEn: null,
+        objectNameFr: null,
       }),
-      createQuest: async (input) => ({ id: 'q-1', ...input, status: 'draft', stepsCount: 0 }),
+      createQuest: async (input) => ({
+        id: 'q-1',
+        ...input,
+        status: 'draft',
+        stepsCount: 0,
+        introEn: null,
+        introFr: null,
+        objectNameEn: null,
+        objectNameFr: null,
+      }),
       upsertStep,
       setStatus: async () => null,
+      setTexts: async () => null,
       audit,
     }
 
@@ -59,5 +78,78 @@ describe('admin secrets (US-81.6, T-74)', () => {
     expect(saved.answerHmac).not.toContain('secret-word')
     expect(saved.answerHmac).toMatch(/^[0-9a-f]{64}$/)
     expect(audit).toHaveBeenCalledWith('admin-1', 'secrets.step.upsert', 'q-1')
+  })
+})
+
+describe('admin quest texts (US-81.6, T-74e)', () => {
+  const view = {
+    id: 'q-1',
+    slug: 'test-quest',
+    titleEn: 'Test quest',
+    titleFr: 'Quête test',
+    badgeKey: 'secret_keeper',
+    status: 'draft' as const,
+    stepsCount: 0,
+    introEn: null,
+    introFr: null,
+    objectNameEn: null,
+    objectNameFr: null,
+  }
+
+  it('US-81.6 stores the intros and loot names, empty texts as null, and audits the change', async () => {
+    const setTexts = vi.fn(async (_id: string, texts: object) => ({ ...view, ...texts }))
+    const audit = vi.fn(async () => {})
+    const repo: AdminSecretsRepository = {
+      listQuests: async () => [],
+      findBySlug: async () => null,
+      findById: async () => view,
+      createQuest: async (input) => ({ ...view, ...input }),
+      upsertStep: async () => {},
+      setStatus: async () => null,
+      setTexts,
+      audit,
+    }
+
+    const result = await setAdminSecretQuestTexts({ repo })({
+      actor: admin,
+      questId: 'q-1',
+      introEn: 'Sample intro',
+      introFr: null,
+      objectNameEn: 'Sample Object',
+      objectNameFr: null,
+    })
+
+    expect(result).toMatchObject({ ok: true, value: { introEn: 'Sample intro', objectNameEn: 'Sample Object' } })
+    expect(setTexts).toHaveBeenCalledWith('q-1', {
+      introEn: 'Sample intro',
+      introFr: null,
+      objectNameEn: 'Sample Object',
+      objectNameFr: null,
+    })
+    expect(audit).toHaveBeenCalledWith('admin-1', 'secrets.quest.texts', 'q-1')
+  })
+
+  it('US-81.6 refuses a moderator and an unknown quest', async () => {
+    const repo: AdminSecretsRepository = {
+      listQuests: async () => [],
+      findBySlug: async () => null,
+      findById: async () => null,
+      createQuest: async (input) => ({ ...view, ...input }),
+      upsertStep: async () => {},
+      setStatus: async () => null,
+      setTexts: async () => null,
+      audit: async () => {},
+    }
+    const moderator = { ...admin, role: 'moderator' as const }
+    const texts = { introEn: null, introFr: null, objectNameEn: null, objectNameFr: null }
+
+    expect(await setAdminSecretQuestTexts({ repo })({ actor: moderator, questId: 'q-1', ...texts })).toMatchObject({
+      ok: false,
+      error: { kind: 'forbidden', reason: 'role' },
+    })
+    expect(await setAdminSecretQuestTexts({ repo })({ actor: admin, questId: 'q-9', ...texts })).toMatchObject({
+      ok: false,
+      error: { kind: 'not_found' },
+    })
   })
 })
