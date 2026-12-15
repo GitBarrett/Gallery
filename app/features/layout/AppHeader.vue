@@ -6,6 +6,8 @@ import UnreadBadge from '~/features/notifications/UnreadBadge.vue'
 import SearchSuggestions from '~/features/search/SearchSuggestions.vue'
 import SignoutButton from '~/features/auth/SignoutButton.vue'
 import { useSuggestions } from '~/features/search/useSuggestions'
+import { registerPoke } from '~/features/surprises/eggs'
+import { useSeason } from '~/features/surprises/useEggs'
 import NavIcon from './NavIcon.vue'
 import KitIcon, { type KitIconName } from '~/components/ui/KitIcon.vue'
 
@@ -71,15 +73,36 @@ function onScroll() {
   lastY = window.scrollY
 }
 onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+// Logo eggs: ten clicks within five seconds show « Stop poking me! » for three seconds (US-80.4); the season
+// adds an accessory to the logo (US-80.6)
+const season = useSeason()
+const pokes = ref<number[]>([])
+const poked = ref(false)
+let pokedTimer: ReturnType<typeof setTimeout> | undefined
+function onLogoClick() {
+  if (!props.flags.easterEggs) return
+  const result = registerPoke(pokes.value, Date.now())
+  pokes.value = result.pokes
+  if (!result.poked) return
+  poked.value = true
+  clearTimeout(pokedTimer)
+  pokedTimer = setTimeout(() => (poked.value = false), 3_000)
+}
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  clearTimeout(pokedTimer)
+})
 </script>
 
 <template>
   <header class="header" :class="{ hidden, 'over-hero': overHero }">
     <div class="bar">
-      <NuxtLink :to="localePath('/')" class="home">
+      <NuxtLink :to="localePath('/')" class="home" @click="onLogoClick">
         <UiLogoMark class="logo-full" />
         <UiLogoMark compact class="logo-compact" />
+        <span v-if="season" class="accessory" :class="season" aria-hidden="true"></span>
+        <span v-if="poked" class="poke" role="status">{{ t('eggs.poke') }}</span>
       </NuxtLink>
       <nav :aria-label="t('layout.mainNav')" class="nav">
         <NuxtLink v-for="item in items" :key="item.to" :to="item.to" class="nav-link">
@@ -333,6 +356,42 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 /* The ring is drawn on the frame (.search:focus-within) */
 .search-input:focus-visible {
   box-shadow: none;
+}
+
+/* Easter eggs (US-80.4, US-80.6): the accessory sits on the emblem, the poke bubble under it */
+.bar .home {
+  position: relative;
+}
+
+.accessory {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.accessory.anniversary {
+  background: var(--color-accent);
+}
+
+.accessory.halloween {
+  background: var(--color-danger);
+}
+
+.poke {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--z-dropdown);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  white-space: nowrap;
 }
 
 /* Prefixed by .bar to beat the root styles of UiLogoMark and UiButton */
