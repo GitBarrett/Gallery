@@ -100,7 +100,7 @@ const winnerTitle = computed(() =>
           <ShareButton :photo-id="photo.id" :title="photo.title" />
           <ReportButton target-type="photo" :target-id="photo.id" :own="me?.username === photo.author.username" />
         </div>
-        <PhotoDetails :photo="photo" />
+        <PhotoDetails :photo="photo" class="details" />
         <AdSlot placement="sidebar" class="pdp-ad" />
         <p v-if="photo.description" class="description">{{ photo.description }}</p>
         <NuxtLink :to="localePath(`/u/${photo.author.username}`)" class="author">
@@ -229,9 +229,19 @@ const winnerTitle = computed(() =>
   min-width: 0;
 }
 
-/* The download on a row of its own, above the like, the share and the report */
+/* The download on a row of its own, above the like and the share, each half of its width */
 .download {
   flex-basis: 100%;
+}
+
+.actions > .like,
+.actions > .share {
+  flex: 1 1 calc(50% - var(--space-2) / 2);
+}
+
+/* The details box fills the column; its 340 px cap is for the tooltip on the gallery, not here */
+.details {
+  max-width: none;
 }
 
 .actions {
