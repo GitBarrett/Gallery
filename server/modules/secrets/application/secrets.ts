@@ -1,4 +1,8 @@
-import type { HallOfSeekersResponse, SecretAttemptResponse } from '../../../../shared/contracts/secrets'
+import type {
+  ActiveSecretQuestResponse,
+  HallOfSeekersResponse,
+  SecretAttemptResponse,
+} from '../../../../shared/contracts/secrets'
 import { err, ok, type Result } from '../../../../shared/domain/result'
 import type { Clock } from '../../../platform/clock'
 import type { RateLimiter, RateLimitRule } from '../../../platform/rate-limiter'
@@ -112,6 +116,24 @@ export const attemptSecretStep =
       cmd.userId,
       deps.clock.now(),
     )
+  }
+
+/** GET /api/secrets/active (US-81.1, T-74a): what the footer star and the terminal show; null when nothing is shown. */
+export const getActiveQuest =
+  (deps: { repo: SecretsRepository; enabled: () => Promise<boolean> }) =>
+  async (): Promise<ActiveSecretQuestResponse> => {
+    if (!(await deps.enabled())) return { quest: null }
+    const quest = await deps.repo.findActiveQuest()
+    if (!quest) return { quest: null }
+    return {
+      quest: {
+        slug: quest.slug,
+        titleEn: quest.titleEn,
+        titleFr: quest.titleFr,
+        introEn: quest.introEn,
+        introFr: quest.introFr,
+      },
+    }
   }
 
 export const getHallOfSeekers =

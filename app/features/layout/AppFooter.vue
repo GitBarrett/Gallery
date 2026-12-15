@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useActiveSecret } from '~/features/surprises/useActiveSecret'
 // Site footer (Footer mockup): legal links and the language switch (US-62.2), named in its own language. "Report a
 // bug" comes with T-60; the ad slot and "Support the site" with their flag (v1.x). "Cookie settings" opens the
 // cookie panel (US-61.4), which links to the cookie policy.
@@ -11,7 +12,8 @@ const links = computed(() => [
   { to: localePath('/terms'), label: t('layout.terms') },
   { to: localePath('/privacy'), label: t('layout.privacy') },
 ])
-const flags = useFeatureFlags()
+// The star shows only while a secret quest is active (US-81.1, US-81.10)
+const activeQuest = useActiveSecret()
 const emit = defineEmits<{ openSecret: [] }>()
 const { panelOpen } = useConsent()
 const { openModal: openBugReport } = useBugReportModal()
@@ -49,7 +51,7 @@ const other = computed(() => locales.value.find((l) => l.code !== locale.value)!
     <p class="brand">
       © Legendary Shots
       <button
-        v-if="flags.secrets"
+        v-if="activeQuest"
         type="button"
         class="secret-trigger"
         :aria-label="t('secrets.trigger')"

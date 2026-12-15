@@ -6,7 +6,14 @@ import {
   listAdminSecretQuests,
   type AdminSecretsRepository,
 } from './admin-secrets'
-import { attemptSecretStep, getHallOfSeekers, withdrawFromHall, SECRETS_PER_DAY, SECRETS_PER_MIN } from './secrets'
+import {
+  attemptSecretStep,
+  getActiveQuest,
+  getHallOfSeekers,
+  withdrawFromHall,
+  SECRETS_PER_DAY,
+  SECRETS_PER_MIN,
+} from './secrets'
 import { hashSecretAnswer } from '../domain/secrets'
 import type { SecretsRepository, StoredSecretQuest, StoredSecretStep } from './ports'
 
@@ -30,6 +37,8 @@ const quest: StoredSecretQuest = {
   slug: 'the-lost-shot',
   titleEn: 'The Lost Shot',
   titleFr: 'La Capture Perdue',
+  introEn: null,
+  introFr: null,
   badgeKey: 'secret_keeper',
   status: 'active',
 }
@@ -57,6 +66,7 @@ const steps: StoredSecretStep[] = [
 function makeRepo(overrides: Partial<SecretsRepository> = {}): SecretsRepository {
   return {
     findQuestBySlug: async () => quest,
+    findActiveQuest: async () => quest,
     listSteps: async () => steps,
     getUserStep: async () => null,
     advanceProgress: async () => {},
@@ -341,5 +351,27 @@ describe('admin secrets rules (US-81.6)', () => {
     })({ actor: admin, questId: 'q-1', status: 'closed' })
     expect(res.ok && res.value.status).toBe('closed')
     expect(audit).toHaveBeenCalledWith('admin-1', 'secrets.quest.closed', 'q-1')
+  })
+})
+
+describe('the active quest (US-81.1, T-74a)', () => {
+  it('US-81.1 gives the slug, the titles and the intros of the active quest, and nothing while the feature is off', async () => {
+    const intro = { ...quest, introEn: 'Intro EN', introFr: 'Intro FR' }
+    const repo = makeRepo({ findActiveQuest: async () => intro })
+    expect(await getActiveQuest({ repo, enabled: async () => true })()).toEqual({
+      quest: {
+        slug: quest.slug,
+        titleEn: quest.titleEn,
+        titleFr: quest.titleFr,
+        introEn: 'Intro EN',
+        introFr: 'Intro FR',
+      },
+    })
+    expect(await getActiveQuest({ repo, enabled: async () => false })()).toEqual({ quest: null })
+    expect(
+      await getActiveQuest({ repo: makeRepo({ findActiveQuest: async () => null }), enabled: async () => true })(),
+    ).toEqual({
+      quest: null,
+    })
   })
 })

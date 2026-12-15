@@ -2,9 +2,11 @@
 // Bottom terminal drawer for submitting secret quest answers and viewing Hall of Seekers (US-81.1, US-81.4, US-81.5).
 import type { HallOfSeekersResponse } from '~~/shared/contracts/secrets'
 import { checkNewlyEarnedAchievements } from '~/features/achievements/useAchievementBanner'
-import { api, errorMessageKey } from '~/services/api'
+import { api, ApiError, errorMessageKey } from '~/services/api'
+import { splitQuestText } from './questText'
+import { useActiveSecret } from './useActiveSecret'
 
-const props = withDefaults(defineProps<{ open: boolean; slug?: string }>(), { slug: 'the-lost-shot' })
+const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const { t, locale } = useI18n()
@@ -18,6 +20,13 @@ const completed = ref(false)
 const showHall = ref(false)
 const hall = ref<HallOfSeekersResponse | null>(null)
 const inputEl = ref<HTMLInputElement | null>(null)
+// The active quest gives the slug, the title and the intro shown on opening (US-81.1, US-81.8)
+const quest = useActiveSecret()
+const slug = computed(() => quest.value?.slug ?? '')
+const questTitle = computed(() => (locale.value === 'fr' ? quest.value?.titleFr : quest.value?.titleEn) ?? '')
+const intro = computed(() =>
+  splitQuestText((locale.value === 'fr' ? quest.value?.introFr : quest.value?.introEn) ?? ''),
+)
 
 watch(
   () => props.open,
@@ -34,12 +43,26 @@ function terminalError(thrown: unknown): string {
   return key === 'errors.NOT_FOUND' ? t('secrets.noActive') : t(key)
 }
 
+// The rate limit, read from retry-after (US-81.3): « The ether needs rest… »
+function failureText(thrown: unknown): string {
+  if (thrown instanceof ApiError && thrown.code === 'RATE_LIMITED') {
+    const seconds = thrown.details?.retryAfterSeconds ?? 60
+    return t('secrets.rateLimited', { minutes: Math.max(1, Math.ceil(seconds / 60)) })
+  }
+  return terminalError(thrown)
+}
+
 async function submit() {
   const value = answer.value.trim()
   if (!value || busy.value) return
+  if (!slug.value) {
+    log.value.push({ kind: 'error', text: t('secrets.noActive') })
+    answer.value = ''
+    return
+  }
   busy.value = true
   try {
-    const res = await api.attemptSecret(props.slug, { answer: value })
+    const res = await api.attemptSecret(slug.value, { answer: value })
     answer.value = ''
     if (!res.ok) {
       log.value.push({ kind: 'error', text: t('secrets.wrong') })
@@ -53,7 +76,7 @@ async function submit() {
       void checkNewlyEarnedAchievements(me.value?.id, Boolean(flags.value.achievements))
     }
   } catch (thrown) {
-    log.value.push({ kind: 'error', text: terminalError(thrown) })
+    log.value.push({ kind: 'error', text: failureText(thrown) })
   } finally {
     busy.value = false
   }
@@ -61,9 +84,9 @@ async function submit() {
 
 async function toggleHall() {
   showHall.value = !showHall.value
-  if (!showHall.value) return
+  if (!showHall.value || !slug.value) return
   try {
-    hall.value = await api.secretHall(props.slug)
+    hall.value = await api.secretHall(slug.value)
   } catch (thrown) {
     log.value.push({ kind: 'error', text: terminalError(thrown) })
   }
@@ -73,7 +96,7 @@ async function withdraw() {
   if (busy.value) return
   busy.value = true
   try {
-    await api.withdrawSecretHall(props.slug)
+    await api.withdrawSecretHall(slug.value)
     if (hall.value && me.value) {
       hall.value = { ...hall.value, seekers: hall.value.seekers.filter((s) => s.username !== me.value?.username) }
     }
@@ -106,6 +129,17 @@ const canWithdraw = computed(() =>
         <button type="button" class="link-btn" :aria-label="t('secrets.close')" @click="emit('close')">×</button>
       </div>
     </header>
+
+    <div v-if="quest" class="intro">
+      <p class="intro-title">» {{ questTitle }}</p>
+      <p class="intro-text">
+        <template v-for="(part, i) in intro" :key="i"
+          ><UiQuestWord v-if="part.quest">{{ part.text }}</UiQuestWord
+          ><template v-else>{{ part.text }}</template></template
+        >
+      </p>
+    </div>
+    <p v-else class="line info">{{ t('secrets.noActive') }}</p>
 
     <div v-if="log.length > 0" class="output" aria-live="polite">
       <p v-for="(entry, i) in log" :key="i" :class="['line', entry.kind]">{{ entry.text }}</p>
@@ -204,6 +238,24 @@ const canWithdraw = computed(() =>
   padding: var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.intro-title {
+  margin: 0;
+  color: var(--color-gold);
+  font-weight: var(--weight-semibold);
+}
+
+.intro-text {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.6;
 }
 
 .line {

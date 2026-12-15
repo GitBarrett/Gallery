@@ -11,6 +11,11 @@ export const drizzleSecretsRepository = (db: Db | Transaction): SecretsRepositor
     return row ? { ...row, status: row.status as 'draft' | 'active' | 'closed' } : null
   },
 
+  async findActiveQuest() {
+    const [row] = await db.select().from(secretQuests).where(eq(secretQuests.status, 'active')).limit(1)
+    return row ? { ...row, status: row.status as 'active' } : null
+  },
+
   async listSteps(questId) {
     return db.select().from(secretSteps).where(eq(secretSteps.questId, questId)).orderBy(asc(secretSteps.stepOrder))
   },
