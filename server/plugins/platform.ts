@@ -24,6 +24,8 @@ export default defineNitroPlugin((nitroApp) => {
     readSettings ??= settingsReader({
       repository: drizzleSettingsRepository(env.HYPERDRIVE?.connectionString ?? process.env.DATABASE_URL),
       clock: systemClock,
+      // e2e: the easter eggs are on in previews only; production keeps the launch value (off)
+      defaults: config.deployEnv === 'preview' ? { 'features.easterEggs': true } : {},
     })
     // Node test server and local runs without Hyperdrive: the database of DATABASE_URL
     const connection = env.HYPERDRIVE?.connectionString ?? process.env.DATABASE_URL

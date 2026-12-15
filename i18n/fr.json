@@ -325,6 +325,7 @@
     "submit": "Valider",
     "close": "Fermer",
     "wrong": "Rien ne répond dans l’ombre.",
+    "noActive": "Aucune quête n’est active pour le moment",
     "signInPrompt": "Connectez-vous pour sauvegarder votre progression.",
     "completed": "Quête terminée ! Badge et titre débloqués.",
     "hallTitle": "Hall des Chercheurs",
@@ -1310,5 +1311,9 @@
         "too_large": "La capture d'écran ne doit pas dépasser 5 Mo."
       }
     }
+  },
+  "eggs": {
+    "mrgl": "Mrgl mrgl, aucune capture trouvée",
+    "leeroy": "LEEEROY"
   }
 }

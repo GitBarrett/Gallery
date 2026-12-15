@@ -7,17 +7,23 @@ import GalleryGrid from '~/features/gallery/GalleryGrid.vue'
 import { useGameVersions } from '~/features/gallery/useGameVersions'
 import { readSearch, writeSearch, type Search } from '~/features/search/query'
 import SearchBox from '~/features/search/SearchBox.vue'
+import SearchEggPanel from '~/features/search/SearchEggPanel.vue'
 import SearchEmpty from '~/features/search/SearchEmpty.vue'
 import SearchFilterFields from '~/features/search/SearchFilterFields.vue'
 import { useSearch } from '~/features/search/useSearch'
+import { detectSearchEasterEgg } from '~/features/surprises/konami'
 
 const route = useRoute()
 const { t } = useI18n()
 const search = computed(() => readSearch(route.query))
 const versions = await useGameVersions()
+const flags = useFeatureFlags()
+// Search easter eggs (US-80.3, US-80.7): the words are answered on their own, the search is not run
+const egg = computed(() => (flags.value.easterEggs ? detectSearchEasterEgg(search.value.q) : null))
 const results = await useSearch(search)
-if (!results.found.value) throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
-if (results.failed.value) throw createError({ statusCode: 500, statusMessage: 'Search unavailable', fatal: true })
+if (!egg.value && !results.found.value) throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
+if (!egg.value && results.failed.value)
+  throw createError({ statusCode: 500, statusMessage: 'Search unavailable', fatal: true })
 // Each change is a new entry of the history, so the back button returns to the previous search
 const change = (next: Search) => navigateTo({ query: writeSearch(next) })
 const query = computed(() => results.page.value?.query ?? '')
@@ -33,7 +39,8 @@ usePageHead({
   <div class="search">
     <h1 class="title">{{ query ? t('search.resultsFor', { query }) : t('search.title') }}</h1>
     <SearchBox :query="search.q" @search="change({ ...search, q: $event })" />
-    <template v-if="results.page.value">
+    <SearchEggPanel v-if="egg" :egg="egg" :query="search.q" />
+    <template v-else-if="results.page.value">
       <GalleryFilters v-slot="{ thresholds }">
         <SearchFilterFields :search="search" :versions="versions" :thresholds="thresholds" @change="change" />
       </GalleryFilters>

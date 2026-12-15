@@ -560,7 +560,7 @@ Règles communes : contenu maison (aucun nom, texte, son ni image de Blizzard) ;
 
 ### US-79 [MVP] Petites surprises
 - US-79.1 Given la page 404, When elle s'affiche, Then le titre est « You have wandered into an uncharted zone » (FR : « Vous vous êtes aventuré en zone inexplorée ») et le bouton principal « Use Hearthstone » (FR : « Utiliser la pierre de foyer ») ramène à l'accueil, en plus de l'identifiant de corrélation existant (US-69).
-- US-79.2 Given la console du navigateur ouverte sur n'importe quelle page, When le site se charge, Then un logo ASCII et la ligne « Looking for guild? Report bugs: {lien vers /feedback} » s'affichent une seule fois par session, en production comme en preview.
+- US-79.2 Given la console du navigateur ouverte sur n'importe quelle page, When le site se charge, Then un logo ASCII et la ligne « Looking for guild? Report bugs: {lien vers /feedback} » s'affichent à chaque chargement de page, en production comme en preview.
 - Tests : E (404), U (message console émis une fois).
 
 ### US-80 [v1.x] Easter eggs (`features.easterEggs`)
