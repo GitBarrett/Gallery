@@ -2,6 +2,7 @@ import { AVATAR_SIZES, avatarPath, MAX_AVATAR_BYTES, validateAvatarFile } from '
 import { isCaptureType, type CaptureFile } from '../../../../shared/domain/capture-file'
 import { err, ok, type Result } from '../../../../shared/domain/result'
 import type { Clock } from '../../../platform/clock'
+import type { Logger } from '../../../platform/logger'
 import type { IdGenerator } from '../../../platform/ids'
 import type { RateLimiter, RateLimitRule } from '../../../platform/rate-limiter'
 import type { DomainEvent, UnitOfWork } from '../../../platform/unit-of-work'
@@ -101,6 +102,8 @@ type ProcessDeps = {
   moderate: ModerationGateway
   purger: CachePurger
   siteUrl: string
+  /** Trace of each outcome (the version only: no account in the log). */
+  logger?: Logger
 }
 
 const urlsOf = (deps: { siteUrl: string }, userId: string, version: string) =>
@@ -122,6 +125,7 @@ export const processAvatar =
     if ((await deps.accounts.findAvatar(cmd.userId))?.pending !== cmd.version) return 'skipped'
     const source = avatarIncomingKey(cmd.userId, cmd.version)
     if (!(await checkAvatar(deps, source))) {
+      deps.logger?.info('avatar refused at the check', { version: cmd.version })
       await failAvatar(deps)(cmd)
       return 'rejected'
     }
@@ -140,6 +144,7 @@ export const processAvatar =
       await new Response(await deps.storage.read(avatarKey(cmd.userId, cmd.version, 256))).arrayBuffer(),
     )
     const { outcome } = await deps.moderate({ photoId: cmd.version, title: null, image, target: 'avatar' })
+    deps.logger?.info('avatar moderated', { version: cmd.version, outcome })
     const promoted = await deps.uow.run(async (accounts, publish) => {
       publish(notifyAuthor(cmd.userId, outcome))
       if (outcome === 'published') return accounts.promoteAvatar(cmd.userId, cmd.version)
