@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { hydrated } from './helpers'
+import { hydrated, openAccountMenu } from './helpers'
 
 // OAuth sign-in through the fake Google and Battle.net providers of the previews (its consent page is a test route, ADR-013).
 // Desktop Chromium only, one account creation per run: the sign-up limit is shared by the CI address.
@@ -47,6 +47,7 @@ test('US-02.1 US-02.2 US-07.4 a first Google sign-in asks for a username and the
   await page.getByRole('checkbox', { name: /at least 15/ }).check()
   await page.getByRole('button', { name: 'Create my account' }).click()
   await expect(page).toHaveURL('/')
+  await openAccountMenu(page)
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible()
 
   await context.clearCookies() // a new browser
@@ -55,6 +56,7 @@ test('US-02.1 US-02.2 US-07.4 a first Google sign-in asks for a username and the
   await page.getByRole('textbox', { name: 'Email' }).fill(email)
   await page.getByRole('button', { name: 'Allow' }).click()
   await expect(page).toHaveURL('/')
+  await openAccountMenu(page)
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible()
 
   // US-07.4: an account made with Google alone, no password: unlinking Google would leave no way to sign in

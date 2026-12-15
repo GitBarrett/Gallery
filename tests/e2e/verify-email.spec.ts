@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { hydrated } from './helpers'
+import { hydrated, openAccountMenu } from './helpers'
 
 // Email verification screen (T-11f): sign-up → email in the preview's fake mailbox (/__test/mailbox) → link →
 // signed in. Desktop only, a single sign-up: the CI address has 3 sign-ups per hour, shared with the other specs.
@@ -63,6 +63,7 @@ test('US-01.1 US-01.4 US-01.5 the mailed link verifies the email and signs in, o
   await page.getByRole('textbox', { name: 'Email' }).fill(ash.email)
   await page.getByLabel('Password').fill(ash.password)
   await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()
+  await openAccountMenu(page)
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible()
   await page.goto('/verify-email#not-a-token')
   await expect(page.getByRole('alert').filter({ hasText: 'This link is not valid' })).toBeVisible()

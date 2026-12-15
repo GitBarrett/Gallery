@@ -27,3 +27,6 @@ export const expectImageLoaded = (image: Locator) =>
   expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth), { timeout: 15_000 })
     .toBeGreaterThan(0)
+
+/** "My profile" sits in the account menu, which opens from the avatar in the header (#227). */
+export const openAccountMenu = (page: Page) => page.getByRole('button', { name: 'Account menu' }).click()

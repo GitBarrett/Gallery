@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { expectImageLoaded, hydrated } from './helpers'
+import { expectImageLoaded, hydrated, openAccountMenu } from './helpers'
 import { testRoute, verifiedMember } from './members'
 
 // Avatar (T-28b) on the preview: an image chosen in the settings, its centred square cut in the browser, the PUT
@@ -21,8 +21,8 @@ test('US-07.6 US-05.3 an image chosen in the settings becomes the avatar of the 
   await verifiedMember(page)
   await page.goto('/settings')
   await hydrated(page) // before hydration, choosing the file triggers nothing
-  const profileLink = page.getByRole('link', { name: 'My profile' })
-  await expect(profileLink.locator('img')).toHaveCount(0) // the initial until then
+  const avatar = page.getByRole('button', { name: 'Account menu' }).locator('img')
+  await expect(avatar).toHaveCount(0) // the initial until then
 
   // An 800 × 600 PNG drawn in the page: not square, the browser keeps its centred square
   const png = await page.evaluate(async () => {
@@ -49,7 +49,7 @@ test('US-07.6 US-05.3 an image chosen in the settings becomes the avatar of the 
     .poll(
       async () => {
         await page.reload()
-        return profileLink
+        return avatar
           .locator('img')
           .getAttribute('src', { timeout: 1_000 })
           .catch(() => null)
@@ -57,9 +57,10 @@ test('US-07.6 US-05.3 an image chosen in the settings becomes the avatar of the 
       { timeout: 90_000, intervals: [3_000] },
     )
     .toMatch(/^\/avatar\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/64$/)
-  const src = (await profileLink.locator('img').getAttribute('src'))!
-  await expectImageLoaded(profileLink.locator('img'))
+  const src = (await avatar.getAttribute('src'))!
+  await expectImageLoaded(avatar)
 
-  await profileLink.click()
+  await openAccountMenu(page)
+  await page.getByRole('link', { name: 'My profile' }).click()
   await expect(page.locator('.identity img')).toHaveAttribute('src', src.replace(/\/64$/, '/256'))
 })
