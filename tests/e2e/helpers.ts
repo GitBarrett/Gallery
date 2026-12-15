@@ -27,3 +27,15 @@ export const expectImageLoaded = (image: Locator) =>
   expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth), { timeout: 15_000 })
     .toBeGreaterThan(0)
+
+/**
+ * "My profile" sits in the account menu, which opens from the avatar in the header (#227). The header is re-rendered
+ * when the session loads, which can close a menu opened just before: the click is repeated until the link shows.
+ */
+export async function openAccountMenu(page: Page) {
+  const link = page.getByRole('link', { name: 'My profile' })
+  await expect(async () => {
+    if (!(await link.isVisible())) await page.getByRole('button', { name: 'Account menu' }).click()
+    await expect(link).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 15_000 })
+}

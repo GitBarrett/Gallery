@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { hydrated, submitAndWait } from './helpers'
+import { hydrated, submitAndWait, openAccountMenu } from './helpers'
 
 // Sign-in and sign-out screens (T-12b). They need the preview's test routes (invitation, counters: ADR-013) and run
 // on desktop Chromium only: the sign-up and sign-in limits are shared by the CI address, and WebKit in Playwright
@@ -55,6 +55,7 @@ test('US-03.6 a redirect outside the site is ignored after sign-in', async ({ pa
   await signIn(page, ash)
   // the session refreshes `me`, then the client navigation loads the next page: seconds on a cold preview
   await expect(page).toHaveURL('/', { timeout: 15_000 })
+  await openAccountMenu(page)
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible()
 })
 
@@ -70,6 +71,7 @@ test('US-05.3 the profile icon opens the public profile, which visitors see too'
   const ash = await member(page)
   await page.goto('/signin')
   await signIn(page, ash)
+  await openAccountMenu(page)
   await page.getByRole('link', { name: 'My profile' }).click()
   await expect(page).toHaveURL(`/u/${ash.username}`)
   await expect(page.getByRole('heading', { level: 1, name: ash.username })).toBeVisible()
@@ -92,6 +94,7 @@ test('US-03.4 US-64.4 sign-out ends the session and empties the pages and api-pu
   const ash = await member(page)
   await page.goto('/signin')
   await signIn(page, ash)
+  await openAccountMenu(page)
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible()
   // A page of the member, cached by the service worker once it controls the page
   await page.evaluate(() => navigator.serviceWorker.ready)

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { hydrated, submitAndWait } from './helpers'
+import { hydrated, submitAndWait, openAccountMenu } from './helpers'
 
 // Forgotten password (T-13b): sign-in page → request → email in the preview's fake mailbox (/__test/mailbox) →
 // new password → the other sessions are ended. Desktop only, a single sign-up: the CI address has 3 sign-ups per
@@ -65,6 +65,7 @@ test('US-04.1 US-04.2 US-04.3 the mailed link sets a new password, ends the othe
   await page.getByRole('textbox', { name: 'Email' }).fill(ash.email)
   await page.getByLabel('Password').fill(ash.password)
   await submitAndWait(page, page.getByRole('main').getByRole('button', { name: 'Sign in' }), '/api/auth/signin')
+  await openAccountMenu(page)
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible({ timeout: 15_000 })
   const otherDevice = await context.cookies()
 
@@ -87,6 +88,7 @@ test('US-04.1 US-04.2 US-04.3 the mailed link sets a new password, ends the othe
   await hydrated(page) // the page reads the token from the fragment once hydrated
   await page.getByRole('textbox', { name: 'New password' }).fill(password)
   await submitAndWait(page, page.getByRole('button', { name: 'Change my password' }), '/api/auth/password/reset')
+  await openAccountMenu(page)
   await expect(page.getByRole('link', { name: 'My profile' })).toBeVisible({ timeout: 15_000 })
   await expect(page).toHaveURL('/') // the token left the address bar
   const signedIn = await context.cookies()
