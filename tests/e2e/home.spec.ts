@@ -26,7 +26,7 @@ test('US-24.1 US-24.2 US-24.3 the home shows its hero, the version tabs and the 
   await expect(hero.getByRole('link', { name: 'Upload a capture' })).toHaveAttribute('href', '/upload')
   await expect(hero.getByRole('link', { name: 'Explore the gallery' })).toHaveAttribute('href', '/explore')
   await expectImageLoaded(hero.locator('img'))
-  await expect(hero.getByText('Background: a screenshot by Ash Barrett')).toBeVisible()
+  await expect(hero.getByText('Background: a screenshot by AshBarrett')).toBeVisible()
 
   // US-24.2: the version tabs lead to their PLP; the latest captures hold the one just published, linked to its page
   await expect(
@@ -41,4 +41,17 @@ test('US-24.1 US-24.2 US-24.3 the home shows its hero, the version tabs and the 
   // US-24.3: no open contest (the contests come with T-64, features.contests is off): no quest banner
   await expect(page.getByRole('complementary', { name: 'Contest' })).toHaveCount(0)
   // US-70.4 (the steps of « Capture of the week ») depends on likes and settings: unit and component tests
+})
+
+test('US-24.5 the hero particles float, and stand still when motion is reduced', async ({ page }) => {
+  const particles = page.locator('.particles')
+  await page.goto('/')
+  await hydrated(page)
+  await expect(page.locator('.firefly')).toHaveCount(8)
+  expect(await particles.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await hydrated(page)
+  expect(await particles.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
 })

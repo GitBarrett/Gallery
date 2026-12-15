@@ -662,6 +662,9 @@ T-52 est découpée le 01/12/2026 en T-52a et T-52b : l'avertissement et la susp
 - [x] **T-57an Commentaires comme la maquette** — Q122 (US-31). Commentaires en cartes, avatar à côté du formulaire,
   bordure de l'avatar et pseudo de l'auteur à la couleur de sa meilleure capture (exposée par l'API). Tests : U, C, I.
 
+- [x] **T-57ap Hero de la home : particules, voiles, crédit** — Q99, Q123 (US-24.1, US-24.5 ; US-45.2 suspendue). Lucioles
+  et poussière de lune en CSS sur le rai de lune, voiles allégés, crédit lié à la PDP d'AshBarrett. Tests : U, C, E.
+
 - [ ] **T-57am Compteur de vues** — Q122 (US-20). `photos.views_count` (migration), balise client dédupliquée et
   limitée en débit, affichée sur la page capture. Tests : U, I, C.
 

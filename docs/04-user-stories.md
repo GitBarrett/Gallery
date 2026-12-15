@@ -205,9 +205,10 @@ En tant que membre vérifié, je veux publier une capture afin de la partager.
 - Tests : U, I, E.
 
 ### US-24 [MVP] Page d'accueil
-- US-24.1 Given la home, When elle s'affiche, Then le hero montre l'image choisie par l'admin (`site_settings.hero`) avec voile de contraste, titre, deux CTA et crédit de l'auteur lié à la PDP.
+- US-24.1 Given la home, When elle s'affiche, Then le hero montre la capture fixe de la home (Q99) avec voile de contraste, titre, deux CTA et crédit de l'auteur lié à sa PDP (Q123).
 - US-24.2 Given la home, When elle s'affiche, Then « Capture of the week », puces de version (« All versions » vers Explore, puis une par version) et dernières captures de toutes les versions suivent les règles de repli de US-70.
 - US-24.3 Given un concours `open`, When la home s'affiche, Then le bandeau de quête l'annonce ; sinon le bandeau est masqué.
+- US-24.5 Given la home, When elle s'affiche, Then des lucioles et une poussière de lune animées en CSS flottent sur la hero, calées sur l'image (rai de lune, lanternes), jamais sous le texte, et figées si `prefers-reduced-motion` (Q123).
 - Tests : I, E.
 
 ### US-25 [MVP] Référencement et aperçus de partage
@@ -315,7 +316,7 @@ Règles de référence : `02-specs-fonctionnelles.md` §5.
 
 ### US-45 Résultats et récompenses
 - US-45.1 Given la fin de `judging`, When le concours passe en `closed`, Then podium affiché, badges attribués, participants notifiés.
-- US-45.2 Given une capture gagnante de luminance ≤ 0,6, When les résultats sont publiés, Then elle devient le hero de la home pendant 7 jours avec un lien vers le concours.
+- US-45.2 (suspendue, Q99 et Q123 : la hero reste fixe) Given une capture gagnante de luminance ≤ 0,6, When les résultats sont publiés, Then elle devient le hero de la home pendant 7 jours avec un lien vers le concours.
 - US-45.3 Given une capture gagnante, When on ouvre sa PDP, Then un bandeau « Contest winner » s'affiche.
 - Tests : U, I, E.
 
