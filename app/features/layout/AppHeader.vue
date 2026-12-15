@@ -262,13 +262,14 @@ onBeforeUnmount(() => {
 }
 
 .bar {
+  container: bar / inline-size;
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-2)
-    max(var(--space-4), env(safe-area-inset-left));
+  padding: var(--space-2) max(var(--space-3), env(safe-area-inset-right)) var(--space-2)
+    max(var(--space-3), env(safe-area-inset-left));
 }
 
 .home {
@@ -288,12 +289,12 @@ onBeforeUnmount(() => {
 .icon-link {
   display: inline-flex;
   flex: none;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
   align-items: center;
   justify-content: center;
   min-width: var(--control-md);
   height: var(--control-md);
-  padding: 0 var(--space-2-5);
+  padding: 0 var(--space-1-5);
   border-radius: var(--radius-md);
   color: var(--color-text-soft);
   font-weight: var(--weight-semibold);
@@ -310,6 +311,8 @@ onBeforeUnmount(() => {
 }
 
 .language {
+  min-width: 0;
+  padding-inline: var(--space-1);
   font-size: var(--text-sm);
   letter-spacing: 0.05em;
 }
@@ -323,7 +326,7 @@ onBeforeUnmount(() => {
 
 .search {
   position: relative;
-  flex: 1 1 10rem;
+  flex: 1 1 16rem;
   gap: var(--space-2);
   align-items: center;
   min-width: 0;
@@ -427,22 +430,10 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Icon-only navigation below 1180 px; the label stays for screen readers */
-@media (width < 1180px) {
-  /* Under 1180 px the search needs the room: the staff link stays in the account menu */
-  .bar .admin-link {
-    display: none;
-  }
-
-  /* The mark alone, so the search keeps 10rem (the wordmark is about 200 px) */
-  .bar .logo-full {
-    display: none;
-  }
-
-  .bar .logo-compact {
-    display: flex;
-  }
-
+/* Labels stay on a full bar: a container query measures the content box, so a 1280 px bar (--content-max) with 12 px
+   sides has 1256 px inside. Below that, the labels go and the search keeps about 230 px beside them. The label stays
+   for screen readers. */
+@container bar (width < 1256px) {
   .label {
     position: absolute;
     width: 1px;
@@ -450,6 +441,22 @@ onBeforeUnmount(() => {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (width < 1180px) {
+  /* Under 1180 px the search needs the room: the staff link stays in the account menu */
+  .bar .admin-link {
+    display: none;
+  }
+
+  /* The mark alone, so the search keeps its room (the wordmark is about 200 px) */
+  .bar .logo-full {
+    display: none;
+  }
+
+  .bar .logo-compact {
+    display: flex;
   }
 }
 </style>
