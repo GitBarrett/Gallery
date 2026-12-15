@@ -213,6 +213,7 @@ function consumers(db: Db, logger: Logger, env: Bindings): Record<string, Messag
         moderate,
         purger,
         siteUrl: config.siteUrl,
+        logger,
       },
     })
   }
