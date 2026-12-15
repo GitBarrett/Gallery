@@ -53,3 +53,19 @@ describe('settings reader', () => {
     expect(logger.warn).toHaveBeenCalledTimes(1) // keys owned by later tasks (legal, T-70) are ignored silently
   })
 })
+
+describe('settings defaults of the environment', () => {
+  it('a default replaces the launch value of a key without a row, a stored row still wins', async () => {
+    const clock: Clock = { now: () => new Date('2026-12-15T12:00:00Z') }
+    const logger: Logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
+    const repository = { all: vi.fn(async () => [{ key: 'features.easterEggs', value: false }]) }
+    const read = settingsReader({ repository, clock, defaults: { 'features.easterEggs': true } })
+    expect((await read(logger))['features.easterEggs']).toBe(false)
+    const none = settingsReader({
+      repository: { all: async () => [] },
+      clock,
+      defaults: { 'features.easterEggs': true },
+    })
+    expect((await none(logger))['features.easterEggs']).toBe(true)
+  })
+})
