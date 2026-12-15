@@ -45,6 +45,18 @@
   --color-veil: rgb(11 14 20 / 88%);
   --color-veil-max: rgb(11 14 20 / 95%);
   --color-veil-faint: rgb(11 14 20 / 15%);
+  /* Hero of the home (Q123): lighter veils, so that the moonbeam stays visible */
+  --color-veil-top: rgb(11 14 20 / 50%);
+  --color-veil-mid: rgb(11 14 20 / 55%);
+  --color-veil-side: rgb(11 14 20 / 86%);
+
+  /* Particles of the hero (Q123): fireflies (warm 55 %, cool) and moon dust, with their halos */
+  --color-firefly-warm: #ffe9b0;
+  --color-firefly-warm-halo: rgb(255 200 90 / 75%);
+  --color-firefly-cool: #c8f6ff;
+  --color-firefly-cool-halo: rgb(110 220 255 / 75%);
+  --color-moondust: #e4f7ff;
+  --color-moondust-halo: rgb(200 240 255 / 80%);
 
   /* Item-style tooltip (Identite mockup) */
   --color-tooltip-bg: rgb(6 10 32 / 96%);

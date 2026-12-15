@@ -65,9 +65,10 @@ Les photos sont imprévisibles (neige, ciel clair, flash de sort) : aucun texte 
 
 ## Hero de la home
 - Image : une capture de la communauté choisie par l'admin (ou la Legendary de la semaine), `luma_bl` ≤ 0,6 obligatoire.
-- Header transparent posé sur l'image, voile haut 80 % → 0.
-- Texte en bas à gauche sur voile horizontal 88 % → 0, voile bas qui fond vers #0B0E14 pour enchaîner avec la page.
-- Crédit de la photo toujours affiché, sur fond sombre, avec lien vers la PDP.
+- Header transparent posé sur l'image, voile haut 50 % → 0 sur 120 px (Q123).
+- Texte en bas à gauche sur un voile en dégradé radial 86 % → 0, voile bas qui fond vers #0B0E14 pour enchaîner avec la page.
+- Particules (Q123) : 8 lucioles et 12 grains de poussière, en CSS, le long du rai de lune ; jamais sous le texte ; figées si mouvement réduit.
+- Crédit de la photo toujours affiché, sur fond sombre, « a screenshot by AshBarrett » avec lien vers sa PDP.
 
 ## Nom et logotype
 - Nom : **Legendary Shots** (anglais, aucune marque Blizzard).

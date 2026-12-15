@@ -740,7 +740,7 @@
       "upload": "Publier une capture",
       "explore": "Explorer la galerie",
       "credit": "Fond : « {title} » par",
-      "staticCredit": "Fond : une capture d’Ash Barrett"
+      "staticCredit": "Fond : une capture de {author}"
     },
     "week": {
       "title": "Capture de la semaine",

@@ -57,9 +57,19 @@ describe('HomeHero', () => {
         ['Upload a capture', '/upload'],
         ['Explore the gallery', '/explore'],
       ])
-      expect(section.get('.credit').text()).toBe('Background: a screenshot by Ash Barrett')
+      expect(section.get('.credit').text()).toBe('Background: a screenshot by AshBarrett')
+      expect(section.get('.credit a').attributes('href')).toBe('/u/AshBarrett')
       expect(await axeViolations(section.element)).toEqual([])
     }
+  })
+
+  // Q123 (D4, D7): particles on an aria-hidden layer, no tagline above the title
+  it('US-24.5 draws the fireflies and the moon dust on a decorative layer, with no tagline', async () => {
+    const section = await mountSuspended(HomeHero, { props: { hero: null } })
+    expect(section.get('.media').attributes('aria-hidden')).toBe('true')
+    expect(section.findAll('.firefly')).toHaveLength(8)
+    expect(section.findAll('.dust')).toHaveLength(12)
+    expect(section.text()).not.toContain('A brand-new engine')
   })
 })
 

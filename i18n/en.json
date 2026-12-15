@@ -741,7 +741,7 @@
       "upload": "Upload a capture",
       "explore": "Explore the gallery",
       "credit": "Background: “{title}” by",
-      "staticCredit": "Background: a screenshot by Ash Barrett"
+      "staticCredit": "Background: a screenshot by {author}"
     },
     "week": {
       "title": "Capture of the week",

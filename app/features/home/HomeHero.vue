@@ -1,16 +1,19 @@
 <script setup lang="ts">
-// Hero of the home (US-24.1, Main mockup, 07 § Hero de la home): the capture chosen by the admin (or its fallback,
-// Q89) across the whole width, cropped on its focal point, under the transparent header; a top scrim for the header,
-// a horizontal one for the text at the bottom left and a fade into the page; title, two calls to action and the
-// credit of its author, linked to its page. Without a capture, the same text on the page gradient. The image is the
+// Hero of the home (US-24.1, US-24.5, Main mockup, 07 § Hero de la home): the fixed capture across the whole width, under
+// the transparent header; fireflies and moon dust floating on it (Q123), a scrim for the text at the bottom left and a
+// fade into the page; title, two calls to action and the credit of its author, linked to its page. The image is the
 // LCP: priority.
 import type { HomeResponse } from '~~/shared/contracts/photos'
+import { heroParticles } from './hero-particles'
 
 // Static hero (Adrien, 27/11/2026, Q99): a fixed screenshot in public/hero/ instead of the capture of the API; the
 // dynamic hero is kept below in comments, to bring back with the admin choice (T-53b).
 defineProps<{ hero: HomeResponse['hero'] }>()
 const { t } = useI18n()
 const localePath = useLocalePath()
+// Author of the fixed screenshot (Q99, Q123): change it with the image
+const HERO_AUTHOR = 'AshBarrett'
+const particles = heroParticles()
 // const focal = computed(() => {
 //   const h = props.hero
 //   return h ? `${(h.focalX ?? 0.5) * 100}% ${(h.focalY ?? 0.5) * 100}%` : undefined
@@ -32,20 +35,49 @@ const localePath = useLocalePath()
       :style="{ '&#45;-focal': focal }"
     />
     -->
-    <!-- Phones: a 4:5 centre crop (30 KB against 84 KB for the 1280w), the hero being taller than wide (T-57k) -->
-    <picture>
-      <source media="(max-width: 720px)" srcset="/hero/home-720.webp" />
-      <img
-        src="/hero/home-2560.webp"
-        srcset="/hero/home-1280.webp 1280w, /hero/home-2560.webp 2560w"
-        sizes="100vw"
-        width="2560"
-        height="1440"
-        alt=""
-        fetchpriority="high"
-        class="image"
-      />
-    </picture>
+    <!-- The picture and the particles share one 16:9 frame (4:5 on phones), so a particle stays on its place in the image -->
+    <div class="media" aria-hidden="true">
+      <div class="stage">
+        <!-- Phones: a 4:5 centre crop (30 KB against 84 KB for the 1280w), the hero being taller than wide (T-57k) -->
+        <picture>
+          <source media="(max-width: 720px)" srcset="/hero/home-720.webp" />
+          <img
+            src="/hero/home-2560.webp"
+            srcset="/hero/home-1280.webp 1280w, /hero/home-2560.webp 2560w"
+            sizes="100vw"
+            width="2560"
+            height="1440"
+            alt=""
+            fetchpriority="high"
+          />
+        </picture>
+        <div class="particles">
+          <span
+            v-for="(f, i) in particles.fireflies"
+            :key="`f${i}`"
+            class="firefly"
+            :class="f.warm ? 'warm' : 'cool'"
+            :style="{
+              '--x': f.x,
+              '--y': f.y,
+              '--size': f.size,
+              '--dx': f.dx,
+              '--duration': f.duration,
+              '--delay': f.delay,
+              '--blink': f.blink,
+            }"
+          >
+            <span class="glow"></span>
+          </span>
+          <span
+            v-for="(d, i) in particles.dust"
+            :key="`d${i}`"
+            class="dust"
+            :style="{ '--x': d.x, '--y': d.y, '--size': d.size, '--duration': d.duration, '--delay': d.delay }"
+          ></span>
+        </div>
+      </div>
+    </div>
     <span class="scrim" aria-hidden="true"></span>
     <div class="text">
       <h1 id="home-title" class="title">{{ t('home.hero.title') }}</h1>
@@ -60,14 +92,20 @@ const localePath = useLocalePath()
         <NuxtLink :to="localePath(`/p/${hero.id}`)">{{ hero.author.username }}</NuxtLink>
       </p>
       -->
-      <p class="credit">{{ t('home.hero.staticCredit') }}</p>
+      <p class="credit">
+        <i18n-t keypath="home.hero.staticCredit" tag="span">
+          <template #author>
+            <NuxtLink :to="localePath(`/u/${HERO_AUTHOR}`)">{{ HERO_AUTHOR }}</NuxtLink>
+          </template>
+        </i18n-t>
+      </p>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* The text stays in the content column, so it lines up with the other blocks; only the picture and its scrim cross the
-   whole width (100vw, centred on the column; the layout clips the horizontal overflow) */
+/* The text stays in the content column, so it lines up with the other blocks; only the picture, the particles and the
+   scrim cross the whole width (100vw, centred on the column; the layout clips the horizontal overflow) */
 .hero {
   position: relative;
   display: flex;
@@ -77,15 +115,164 @@ const localePath = useLocalePath()
   background: linear-gradient(160deg, var(--color-surface-raised) 0%, var(--color-bg) 70%);
 }
 
-.hero .image {
+/* The frame: the image covers it as object-fit: cover does, centred, so that the particles follow the image */
+.media {
   position: absolute;
   inset: 0 auto 0 50%;
   width: 100vw;
-  height: 100%;
   translate: -50% 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+}
+
+.stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none; /* the global img rule would cap it at the column */
-  object-fit: cover;
-  object-position: var(--focal, 50% 50%);
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Positions in % of the 16:9 frame (Q123); on phones, of the 4:5 crop that keeps 27.5 % to 72.5 % of the width */
+.firefly,
+.dust {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  will-change: transform, opacity;
+}
+
+.firefly {
+  animation-name: ls-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-duration: calc(var(--duration) * 1s);
+  animation-delay: calc(var(--delay) * 1s);
+}
+
+.glow {
+  display: block;
+  width: calc(var(--size) * 1px);
+  height: calc(var(--size) * 1px);
+  border-radius: 50%;
+  animation-name: ls-blink;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-duration: calc(var(--blink) * 1s);
+}
+
+/* The halo is sized by each particle, so the shadows cannot be a token: only their colours are */
+/* stylelint-disable scale-unlimited/declaration-strict-value */
+.firefly.warm .glow {
+  background: var(--color-firefly-warm);
+  box-shadow:
+    0 0 calc(var(--size) * 2px) var(--color-firefly-warm-halo),
+    0 0 calc(var(--size) * 5px) var(--color-firefly-warm-halo);
+}
+
+.firefly.cool .glow {
+  background: var(--color-firefly-cool);
+  box-shadow:
+    0 0 calc(var(--size) * 2px) var(--color-firefly-cool-halo),
+    0 0 calc(var(--size) * 5px) var(--color-firefly-cool-halo);
+}
+/* stylelint-enable scale-unlimited/declaration-strict-value */
+
+.dust {
+  width: calc(var(--size) * 1px);
+  height: calc(var(--size) * 1px);
+  border-radius: 50%;
+  background: var(--color-moondust);
+  box-shadow: 0 0 calc(var(--size) * 3px) var(--color-moondust-halo);
+  animation-name: ls-dust;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-duration: calc(var(--duration) * 1s);
+  animation-delay: calc(var(--delay) * 1s);
+}
+
+@keyframes ls-float {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate3d(calc(var(--dx) * 1px), -70px, 0);
+  }
+
+  88% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate3d(calc(var(--dx) * -0.6px), -150px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ls-blink {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ls-dust {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.8;
+  }
+
+  85% {
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translate3d(40px, 190px, 0);
+    opacity: 0;
+  }
+}
+
+/* Still particles for people who ask for less motion (Q123) */
+@media (prefers-reduced-motion: reduce) {
+  .firefly,
+  .glow,
+  .dust {
+    animation: none;
+  }
+
+  .firefly,
+  .dust {
+    opacity: 0.55;
+  }
 }
 
 .scrim {
@@ -94,9 +281,8 @@ const localePath = useLocalePath()
   width: 100vw;
   translate: -50% 0;
   background:
-    linear-gradient(to bottom, var(--color-veil) 0%, transparent 22%),
-    linear-gradient(to top, var(--color-bg) 0%, transparent 35%),
-    linear-gradient(to right, var(--color-veil) 0%, transparent 75%);
+    radial-gradient(ellipse 62% 58% at 0% 100%, var(--color-veil-side) 0%, var(--color-veil-mid) 45%, transparent 78%),
+    linear-gradient(180deg, var(--color-veil-top) 0, transparent 120px, transparent 74%, var(--color-bg) 100%);
 }
 
 .text {
@@ -153,6 +339,19 @@ const localePath = useLocalePath()
     padding: 0 var(--space-2);
     font-size: var(--text-md);
     white-space: nowrap;
+  }
+}
+
+/* Phones: the 4:5 crop of the image, and particles placed on it (Q123) */
+@media (width <= 720px) {
+  .stage {
+    width: max(100cqw, 100cqh * 4 / 5);
+    aspect-ratio: 4 / 5;
+  }
+
+  .firefly,
+  .dust {
+    left: calc((var(--x) - 27.5) / 0.45 * 1%);
   }
 }
 
