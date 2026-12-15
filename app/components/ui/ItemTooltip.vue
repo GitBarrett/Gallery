@@ -12,7 +12,9 @@ defineProps<{ title: string; quality: Quality; use?: string; caption?: string; c
     <p class="title">{{ title }}</p>
     <div v-if="$slots.default" class="details"><slot /></div>
     <p v-if="use" class="use">{{ use }}</p>
-    <p v-if="caption" class="caption">{{ caption }}</p>
+    <p v-if="caption || $slots.caption" class="caption">
+      <slot name="caption">{{ caption }}</slot>
+    </p>
     <p v-if="credit" class="credit">{{ credit }}</p>
   </div>
 </template>

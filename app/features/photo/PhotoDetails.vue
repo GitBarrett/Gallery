@@ -4,8 +4,11 @@
 // date and the downloads from 10 (US-70.6). Only what the capture has: no empty line. All author text as text.
 import type { PhotoResponse } from '~~/shared/contracts/photos'
 import { shownCount } from '~~/shared/domain/counters'
+import { highlightWord } from '~/features/surprises/questText'
 
 const props = defineProps<{ photo: PhotoResponse }>()
+// The caption with its quest word in the quest style (US-81.9); the text stays text
+const captionParts = computed(() => highlightWord(props.photo.caption ?? '', props.photo.questHighlight))
 const { t, locale, n } = useI18n()
 const named = (v: { nameEn: string; nameFr: string }) => (locale.value === 'fr' ? v.nameFr : v.nameEn)
 const FORMATS: Record<string, string> = { 'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WebP' }
@@ -30,7 +33,13 @@ const credit = computed(() => {
 </script>
 
 <template>
-  <UiItemTooltip :title="photo.title" :quality="photo.quality" :caption="photo.caption ?? undefined" :credit="credit">
+  <UiItemTooltip :title="photo.title" :quality="photo.quality" :credit="credit">
+    <template v-if="photo.caption" #caption>
+      <template v-for="(part, i) in captionParts" :key="i"
+        ><UiQuestWord v-if="part.quest">{{ part.text }}</UiQuestWord
+        ><template v-else>{{ part.text }}</template></template
+      >
+    </template>
     <p class="line">
       {{ t('photo.details.tier', { quality: t(`quality.${photo.quality}`), version: named(photo.version) }) }}
     </p>

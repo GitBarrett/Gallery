@@ -10,6 +10,7 @@ import {
   attemptSecretStep,
   getActiveQuest,
   getHallOfSeekers,
+  getLandmark,
   withdrawFromHall,
   SECRETS_PER_DAY,
   SECRETS_PER_MIN,
@@ -39,6 +40,8 @@ const quest: StoredSecretQuest = {
   titleFr: 'La Capture Perdue',
   introEn: null,
   introFr: null,
+  objectNameEn: null,
+  objectNameFr: null,
   badgeKey: 'secret_keeper',
   status: 'active',
 }
@@ -365,6 +368,8 @@ describe('the active quest (US-81.1, T-74a)', () => {
         titleFr: quest.titleFr,
         introEn: 'Intro EN',
         introFr: 'Intro FR',
+        objectNameEn: null,
+        objectNameFr: null,
       },
     })
     expect(await getActiveQuest({ repo, enabled: async () => false })()).toEqual({ quest: null })
@@ -373,5 +378,21 @@ describe('the active quest (US-81.1, T-74a)', () => {
     ).toEqual({
       quest: null,
     })
+  })
+})
+
+describe('the loot object of the quest (US-80.1, T-74d)', () => {
+  it('US-80.1 gives the object name of the active quest in both languages', async () => {
+    const named = { ...quest, objectNameEn: 'Sample Object', objectNameFr: 'Objet factice' }
+    const repo = makeRepo({ findActiveQuest: async () => named })
+    const { quest: active } = await getActiveQuest({ repo, enabled: async () => true })()
+    expect(active).toMatchObject({ objectNameEn: 'Sample Object', objectNameFr: 'Objet factice' })
+  })
+})
+
+describe('the treasure map landmark (US-81.11, T-74b)', () => {
+  it('US-81.11 gives the place name set by the admin, or null until it is set, whatever the quest state', async () => {
+    expect(await getLandmark({ readName: async () => 'Sample place' })()).toEqual({ name: 'Sample place' })
+    expect(await getLandmark({ readName: async () => null })()).toEqual({ name: null })
   })
 })

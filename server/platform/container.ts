@@ -121,6 +121,8 @@ import {
   readSitemap,
   objectSitemapStore,
   viewHome,
+  setQuestHighlight,
+  drizzleQuestHighlightRepository,
   viewPhoto,
 } from '../modules/gallery'
 import {
@@ -154,6 +156,7 @@ import {
   drizzleSecretsRepository,
   getActiveQuest,
   getHallOfSeekers,
+  getLandmark,
   listAdminSecretQuests,
   setAdminSecretQuestStatus,
   withdrawFromHall,
@@ -270,6 +273,7 @@ export interface Container {
     searchPhotos: UseCase<typeof searchPhotos>
     readSitemap: UseCase<typeof readSitemap>
     viewPhoto: UseCase<typeof viewPhoto>
+    setQuestHighlight: UseCase<typeof setQuestHighlight>
     relatedPhotos: UseCase<typeof relatedPhotos>
     viewHome: UseCase<typeof viewHome>
     leaderboard: UseCase<typeof getLeaderboard>
@@ -341,6 +345,7 @@ export interface Container {
   secrets: {
     attempt: UseCase<typeof attemptSecretStep>
     active: UseCase<typeof getActiveQuest>
+    landmark: UseCase<typeof getLandmark>
     hall: UseCase<typeof getHallOfSeekers>
     withdrawHall: UseCase<typeof withdrawFromHall>
     adminList: UseCase<typeof listAdminSecretQuests>
@@ -592,6 +597,7 @@ export function createContainer({
           popularTags: (limit) => drizzleGalleryRepository(db()).popularTags(limit),
           thresholds: async () => (await readSettings(logger))['quality.thresholds'],
         })(cmd),
+      setQuestHighlight: (cmd) => setQuestHighlight({ repo: drizzleQuestHighlightRepository(db()), clock })(cmd),
       viewPhoto: (cmd) =>
         viewPhoto({
           photos: drizzleGalleryRepository(db()),
@@ -797,6 +803,7 @@ export function createContainer({
           repo: drizzleSecretsRepository(db()),
           enabled: async () => (await readSettings(logger))['features.secrets'],
         })(),
+      landmark: () => getLandmark({ readName: async () => (await readSettings(logger))['secrets.landmark'] })(),
       hall: (q) =>
         getHallOfSeekers({
           repo: drizzleSecretsRepository(db()),

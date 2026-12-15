@@ -13,6 +13,8 @@ export interface SiteSettings {
   'display.captureOfWeekMinLikes': number
   'home.hero': { photoId: string; luminance: number } | null
   'home.editorsPick': string | null
+  /** Place name written on the treasure map of the 404 page (US-81.11, T-74b), set by the admin; null until set. */
+  'secrets.landmark': string | null
   'features.contests': boolean
   'features.follows': boolean
   'features.collections': boolean
@@ -38,6 +40,7 @@ export const LAUNCH_SETTINGS: SiteSettings = {
   'display.captureOfWeekMinLikes': 10,
   'home.hero': null,
   'home.editorsPick': null,
+  'secrets.landmark': null,
   'features.contests': false,
   'features.follows': false,
   'features.collections': false,
@@ -94,6 +97,9 @@ const CHECKS: Record<SettingKey, Check> = {
     return v.luminance > MAX_HERO_LUMINANCE ? 'hero_too_bright' : undefined
   },
   'home.editorsPick': shape((v) => v === null || isUuid(v)),
+  'secrets.landmark': shape(
+    (v) => v === null || (typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= 60),
+  ),
   'features.contests': flag,
   'features.follows': flag,
   'features.collections': flag,

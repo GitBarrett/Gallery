@@ -5,6 +5,8 @@ export interface StoredSecretQuest {
   titleFr: string
   introEn: string | null
   introFr: string | null
+  objectNameEn: string | null
+  objectNameFr: string | null
   badgeKey: string
   status: 'draft' | 'active' | 'closed'
 }

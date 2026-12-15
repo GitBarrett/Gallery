@@ -9,10 +9,16 @@ export const ActiveSecretQuestResponse = z.strictObject({
       titleFr: z.string(),
       introEn: z.string().nullable(),
       introFr: z.string().nullable(),
+      objectNameEn: z.string().nullable(),
+      objectNameFr: z.string().nullable(),
     })
     .nullable(),
 })
 export type ActiveSecretQuestResponse = z.infer<typeof ActiveSecretQuestResponse>
+
+/** GET /api/secrets/landmark (US-81.11, T-74b): the place name of the 404 treasure map, null until the admin sets it. */
+export const SecretLandmarkResponse = z.strictObject({ name: z.string().nullable() })
+export type SecretLandmarkResponse = z.infer<typeof SecretLandmarkResponse>
 
 /** POST /api/secrets/{slug}/attempt (US-81.1, US-81.2, US-81.5, v1.x, T-73). */
 export const SecretAttemptBody = z.strictObject({

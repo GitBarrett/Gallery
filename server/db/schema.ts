@@ -324,6 +324,8 @@ export const photos = pgTable(
     gameVersionId: uuid('game_version_id').references(() => gameVersions.id),
     title: text('title'),
     description: text('description'),
+    // Word of the caption shown as a quest word (US-81.9, T-74c), set by an admin; null otherwise
+    questHighlight: text('quest_highlight'),
     status: text('status').notNull().default('processing'),
     mime: text('mime').notNull(),
     bytes: integer('bytes').notNull(),
@@ -817,6 +819,9 @@ export const secretQuests = pgTable(
     // Terminal intro shown on opening (US-81.1); set by the admin, nullable until T-74e
     introEn: text('intro_en'),
     introFr: text('intro_fr'),
+    // Name of the Konami loot object (US-80.1); nullable: the window falls back to "Legendary Shot"
+    objectNameEn: text('object_name_en'),
+    objectNameFr: text('object_name_fr'),
     badgeKey: text('badge_key').notNull().default('secret_keeper'),
     status: text('status').notNull().default('draft'),
     startsAt: at('starts_at'),
@@ -826,6 +831,10 @@ export const secretQuests = pgTable(
   (t) => [
     check('secret_quests_status_check', sql`${t.status} in ('draft', 'active', 'closed')`),
     check('secret_quests_intro_length', sql`char_length(${t.introEn}) <= 1000 and char_length(${t.introFr}) <= 1000`),
+    check(
+      'secret_quests_object_name_length',
+      sql`char_length(${t.objectNameEn}) <= 60 and char_length(${t.objectNameFr}) <= 60`,
+    ),
   ],
 )
 

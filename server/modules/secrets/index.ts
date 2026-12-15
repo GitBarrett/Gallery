@@ -3,6 +3,7 @@ export type { SecretsRepository, StoredSecretQuest, StoredSecretStep } from './a
 export {
   attemptSecretStep,
   getActiveQuest,
+  getLandmark,
   getHallOfSeekers,
   HALL_LIMIT,
   SECRETS_PER_DAY,

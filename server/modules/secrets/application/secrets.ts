@@ -2,6 +2,7 @@ import type {
   ActiveSecretQuestResponse,
   HallOfSeekersResponse,
   SecretAttemptResponse,
+  SecretLandmarkResponse,
 } from '../../../../shared/contracts/secrets'
 import { err, ok, type Result } from '../../../../shared/domain/result'
 import type { Clock } from '../../../platform/clock'
@@ -118,6 +119,12 @@ export const attemptSecretStep =
     )
   }
 
+/** GET /api/secrets/landmark (US-81.11, T-74b): independent of the quest, so the map stays on every 404. */
+export const getLandmark =
+  (deps: { readName: () => Promise<string | null> }) => async (): Promise<SecretLandmarkResponse> => ({
+    name: await deps.readName(),
+  })
+
 /** GET /api/secrets/active (US-81.1, T-74a): what the footer star and the terminal show; null when nothing is shown. */
 export const getActiveQuest =
   (deps: { repo: SecretsRepository; enabled: () => Promise<boolean> }) =>
@@ -132,6 +139,8 @@ export const getActiveQuest =
         titleFr: quest.titleFr,
         introEn: quest.introEn,
         introFr: quest.introFr,
+        objectNameEn: quest.objectNameEn,
+        objectNameFr: quest.objectNameFr,
       },
     }
   }

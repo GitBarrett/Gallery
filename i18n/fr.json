@@ -29,6 +29,8 @@
     "reportBug": "Signaler un bug"
   },
   "errorPage": {
+    "mapLabel": "Carte au trésor menant à {name}",
+    "mapLabelBare": "Carte au trésor",
     "notFoundTitle": "Vous vous êtes aventuré en zone inexplorée",
     "notFoundText": "Cette page n'existe pas ou n'est plus disponible. Essayez plutôt une recherche.",
     "serverTitle": "Une erreur est survenue",
@@ -353,7 +355,7 @@
   },
   "easterEggs": {
     "lootTitle": "Tirage de butin légendaire",
-    "wonLegendary": "Vous avez gagné : [Legendary Shot]",
+    "wonPrefix": "Vous avez gagné :",
     "need": "Besoin",
     "greed": "Cupidité",
     "pass": "Passer",
@@ -883,6 +885,15 @@
     "description": "{title}, une capture de {version} par {author} sur Legendary Shots.",
     "alt": "{title} — {zone}, capturée par {author}",
     "by": "Capturée par {author}",
+    "questHighlight": {
+      "label": "Mot de quête dans la légende",
+      "hint": "Doit être un mot de la légende ; il s’affiche mis en valeur pour tous les visiteurs.",
+      "save": "Enregistrer",
+      "clear": "Retirer",
+      "saved": "Mot de quête enregistré.",
+      "cleared": "Mot de quête retiré.",
+      "notInCaption": "Le mot de quête doit figurer dans la légende."
+    },
     "tags": "Tags",
     "download": {
       "label": "Télécharger l’original · {size} Mo"
