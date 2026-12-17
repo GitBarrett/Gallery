@@ -601,6 +601,8 @@
     "winnerOf": "Gagnant : {title} par {username}",
     "winnerBanner": "Gagnante du concours — {title}",
     "acceptQuest": "Accepter la quête",
+    "uploadFor": "Envoi d’une capture pour le concours « {slug} ».",
+    "backToContest": "Retour au concours",
     "withdraw": "Retirer ma participation",
     "submitted": "Participation enregistrée !",
     "captureRemoved": "capture supprimée",

@@ -602,6 +602,8 @@
     "winnerOf": "Winner: {title} by {username}",
     "winnerBanner": "Contest winner — {title}",
     "acceptQuest": "Accept quest",
+    "uploadFor": "Uploading a capture for contest \"{slug}\".",
+    "backToContest": "Back to contest",
     "withdraw": "Withdraw entry",
     "submitted": "Entry submitted!",
     "captureRemoved": "capture removed",

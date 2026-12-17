@@ -15,8 +15,11 @@ import { useZoneSuggestions } from './useZoneSuggestions'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+const route = useRoute()
 const online = useOnline()
 const { progress, send } = useUpload()
+const contestSlug = computed(() => (typeof route.query.contest === 'string' ? route.query.contest.trim() : ''))
+const contestJoined = ref(false)
 
 const chosen = ref<ChosenFile>()
 const fileProblem = ref<FileProblem>()
@@ -124,8 +127,16 @@ async function submit() {
   errors.value = {}
   formError.value = undefined
   try {
-    await send(chosen.value, body())
+    const photoId = await send(chosen.value, body())
     sent.value = true
+    if (contestSlug.value) {
+      await api
+        .submitContestEntry(contestSlug.value, { photoId })
+        .then(() => {
+          contestJoined.value = true
+        })
+        .catch(() => {})
+    }
   } catch (thrown) {
     explain(thrown)
   } finally {
@@ -161,10 +172,19 @@ const steps = computed(() => [
       </ol>
     </div>
 
+    <div v-if="contestSlug" class="accepted" role="note">
+      <UiQuestMarker kind="exclamation" :label="t('contests.acceptQuest')" class="marker" />
+      <p class="accepted-text">
+        {{ t('contests.uploadFor', { slug: contestSlug }) }}
+        <NuxtLink :to="localePath(`/contests/${contestSlug}`)">{{ t('contests.backToContest') }}</NuxtLink>
+      </p>
+    </div>
+
     <div v-if="sent" class="accepted" role="status">
       <UiQuestMarker kind="question" :label="t('upload.acceptedLabel')" class="marker" />
       <p class="accepted-text">
         <strong>{{ t('upload.accepted') }}</strong> {{ t('upload.acceptedText') }}
+        <template v-if="contestJoined"> · {{ t('contests.submitted') }}</template>
         <NuxtLink :to="localePath('/my-captures')">{{ t('captures.title') }}</NuxtLink>
       </p>
     </div>

@@ -21,11 +21,9 @@ const eligibility =
       )
     : undefined
 
-const dialog = ref<HTMLDialogElement>()
 const busy = ref(false)
 const error = ref<string>()
 const statusMsg = ref<string>()
-const selectedPhotoId = ref<string>()
 
 const title = computed(() => (locale.value === 'fr' ? contest.value!.titleFr : contest.value!.titleEn))
 const description = computed(() =>
@@ -36,34 +34,11 @@ const canParticipate = computed(
   () => contest.value?.status === 'open' && Boolean(me.value) && (eligibility?.data.value?.memberEligible ?? false),
 )
 const hasActiveEntry = computed(() => eligibility?.data.value?.hasActiveEntry ?? false)
-const candidates = computed(() => eligibility?.data.value?.captures ?? [])
-const anyEligible = computed(() => candidates.value.some((c) => c.eligible))
+const uploadTo = computed(() => `${localePath('/upload')}?contest=${encodeURIComponent(props.slug)}`)
 // A visitor signs in, then comes back to this contest (the sign-in page reads ?redirect=, as the verify-email page)
 const signinTo = computed(
   () => `${localePath('/signin')}?redirect=${encodeURIComponent(localePath(`/contests/${props.slug}`))}`,
 )
-
-function openQuest() {
-  error.value = undefined
-  statusMsg.value = undefined
-  dialog.value?.showModal()
-}
-
-async function submit() {
-  if (!selectedPhotoId.value || busy.value) return
-  busy.value = true
-  error.value = undefined
-  try {
-    await api.submitContestEntry(props.slug, { photoId: selectedPhotoId.value })
-    statusMsg.value = t('contests.submitted')
-    dialog.value?.close()
-    await Promise.all([refreshEntries(), eligibility?.refresh()])
-  } catch (thrown) {
-    error.value = errorMessageKey(thrown)
-  } finally {
-    busy.value = false
-  }
-}
 
 async function withdraw() {
   if (busy.value) return
@@ -99,7 +74,8 @@ async function withdraw() {
           <UiButton variant="secondary" :disabled="busy" @click="withdraw">{{ t('contests.withdraw') }}</UiButton>
         </template>
         <template v-else>
-          <UiButton :disabled="!canParticipate || busy" @click="openQuest">{{ t('contests.acceptQuest') }}</UiButton>
+          <UiButton v-if="canParticipate" :to="uploadTo">{{ t('contests.acceptQuest') }}</UiButton>
+          <UiButton v-else disabled>{{ t('contests.acceptQuest') }}</UiButton>
           <p v-if="memberReason" class="reason">{{ t(`contests.memberReasons.${memberReason}`) }}</p>
         </template>
       </div>
@@ -127,38 +103,6 @@ async function withdraw() {
         <span v-if="entry.score !== null" class="entry-score">{{ entry.score }}</span>
       </li>
     </ul>
-
-    <dialog ref="dialog" class="dialog" :aria-labelledby="`quest-${slug}`" @click.self="dialog?.close()">
-      <div class="dialog-body">
-        <header class="dialog-head">
-          <h2 :id="`quest-${slug}`" class="dialog-title">{{ t('contests.chooseCapture') }}</h2>
-          <button type="button" class="close" :aria-label="t('contests.close')" @click="dialog?.close()">×</button>
-        </header>
-        <ul class="candidates">
-          <li v-for="cap in eligibility?.data.value?.captures ?? []" :key="cap.id" class="candidate">
-            <label class="candidate-label">
-              <input
-                v-model="selectedPhotoId"
-                type="radio"
-                name="contest-photo"
-                :value="cap.id"
-                :disabled="!cap.eligible"
-              />
-              <span>{{ cap.title }}</span>
-            </label>
-            <span v-if="!cap.eligible && cap.reason" class="candidate-reason">
-              {{ t(`contests.captureReasons.${cap.reason}`) }}
-            </span>
-          </li>
-        </ul>
-        <p v-if="!candidates.length" class="reason">{{ t('contests.noCapture') }}</p>
-        <p v-else-if="!anyEligible" class="reason">{{ t('contests.noEligibleCapture') }}</p>
-        <UiButton v-if="!anyEligible" variant="secondary" :to="localePath('/upload')">{{
-          t('contests.uploadCapture')
-        }}</UiButton>
-        <UiButton :disabled="!selectedPhotoId || busy" @click="submit">{{ t('contests.submit') }}</UiButton>
-      </div>
-    </dialog>
   </section>
 </template>
 
