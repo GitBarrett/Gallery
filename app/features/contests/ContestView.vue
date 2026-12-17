@@ -90,17 +90,42 @@ async function withdraw() {
 
     <ul v-if="contest.status !== 'cancelled' && entries?.items.length" class="entries">
       <li v-for="entry in entries.items" :key="entry.id" class="entry">
-        <span v-if="entry.rank" class="rank">#{{ entry.rank }}</span>
         <NuxtLink
           v-if="entry.photoId && !entry.photoRemoved"
           :to="localePath(`/p/${entry.photoId}`)"
-          class="entry-title"
+          class="entry-thumb"
         >
-          {{ entry.title }}
+          <UiWowImage
+            :photo-id="entry.photoId"
+            :alt="entry.title ?? ''"
+            :width="800"
+            :height="450"
+            sizes="(width >= 768px) 320px, 100vw"
+            class="thumb-img"
+          />
+          <span v-if="entry.rank" class="rank">#{{ entry.rank }}</span>
         </NuxtLink>
-        <span v-else class="removed">{{ t('contests.captureRemoved') }}</span>
-        <span class="entry-author">{{ entry.author.username }}</span>
-        <span v-if="entry.score !== null" class="entry-score">{{ entry.score }}</span>
+        <div v-else class="entry-thumb removed-box">
+          <span v-if="entry.rank" class="rank">#{{ entry.rank }}</span>
+          <span class="removed">{{ t('contests.captureRemoved') }}</span>
+        </div>
+        <div class="entry-body">
+          <NuxtLink
+            v-if="entry.photoId && !entry.photoRemoved"
+            :to="localePath(`/p/${entry.photoId}`)"
+            class="entry-title"
+          >
+            {{ entry.title }}
+          </NuxtLink>
+          <span v-else class="removed">{{ t('contests.captureRemoved') }}</span>
+          <div class="entry-meta">
+            <NuxtLink :to="localePath(`/u/${entry.author.username}`)" class="entry-author">
+              {{ entry.author.username }}
+            </NuxtLink>
+            <time class="entry-date" :datetime="entry.submittedAt">{{ entry.submittedAt.slice(0, 10) }}</time>
+            <span v-if="entry.score !== null" class="entry-score">♥ {{ entry.score }}</span>
+          </div>
+        </div>
       </li>
     </ul>
   </section>
@@ -161,91 +186,98 @@ async function withdraw() {
   align-items: center;
 }
 
-.entries,
-.candidates {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .entry {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.entry-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.removed-box {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.rank {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-gold);
   border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.entry-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
 }
 
 .entry-title {
   color: var(--color-gold);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
+}
+
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-sm);
 }
 
 .removed,
 .entry-author,
-.entry-score,
-.candidate-reason {
+.entry-date,
+.entry-score {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  text-decoration: none;
 }
 
-.dialog {
-  width: min(460px, calc(100vw - var(--space-6)));
-  padding: 0;
-  border: var(--border-width) solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
+.entry-title:hover,
+.entry-author:hover {
+  text-decoration: underline;
 }
 
-.dialog-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
-.dialog-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.dialog-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-}
-
-.close {
-  min-width: var(--control-md);
-  min-height: var(--control-md);
-  border: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: var(--text-2xl);
-  cursor: pointer;
-}
-
-.candidate {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.candidate-label {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  min-height: var(--control-md);
+.entry-score {
+  color: var(--color-gold);
+  font-weight: var(--weight-semibold);
 }
 
 .status {
