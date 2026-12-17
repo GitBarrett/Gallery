@@ -95,7 +95,7 @@ describe('ContestView', () => {
     expect(wrapper.find('.entries').exists()).toBe(false)
   })
 
-  it('US-41.1 a member with no capture is told to upload one, linked to the upload page', async () => {
+  it('US-41.1 sends an eligible member directly to the upload page when accepting the quest', async () => {
     clearNuxtData()
     registerEndpoint('/api/me', () => ({
       id: 'u-2',
@@ -132,12 +132,12 @@ describe('ContestView', () => {
       memberEligible: true,
       memberReason: null,
       hasActiveEntry: false,
-      captures: [],
+      captures: [{ id: 'p-1', title: 'Existing Shot', eligible: true, reason: null }],
     }))
 
     const wrapper = await mountSuspended(ContestView, { props: { slug: 'dusk-sail' } })
-    await wrapper.get('.quest-actions button').trigger('click')
-    expect(wrapper.get('dialog').text()).toContain('You have no capture yet')
-    expect(wrapper.findAll('dialog a').map((a) => a.attributes('href'))).toContain('/upload')
+    const acceptLink = wrapper.get('.quest-actions a')
+    expect(acceptLink.attributes('href')).toBe('/upload?contest=dusk-sail')
+    expect(wrapper.find('dialog').exists()).toBe(false)
   })
 })
