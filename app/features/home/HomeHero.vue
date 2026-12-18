@@ -157,56 +157,58 @@ const particles = heroParticles()
 
 .god-rays {
   overflow: hidden;
+  filter: blur(22px);
   mix-blend-mode: screen;
 }
 
-/* Anchored on the canopy opening (39%, 12%) of /hero/home-2560.webp */
+/* Anchored on BEAM_TOP (28%, 8%) from hero-particles.ts of /hero/home-2560.webp */
 /* stylelint-disable scale-unlimited/declaration-strict-value */
 .moon-halo {
   position: absolute;
-  top: -6%;
-  left: 22%;
-  width: 34%;
-  height: 48%;
+  top: -4%;
+  left: 14%;
+  width: 28%;
+  height: 36%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, var(--color-firefly-cool-halo) 0%, transparent 70%);
-  opacity: 0.55;
-  animation: ls-halo 9s ease-in-out infinite;
+  background: radial-gradient(circle at 50% 45%, var(--color-firefly-cool-halo) 0%, transparent 72%);
+  opacity: 0.7;
+  animation: ls-halo 7s ease-in-out infinite;
 }
 
 .god-ray {
   position: absolute;
-  top: 8%;
-  left: 39%;
-  width: 18%;
-  height: 78%;
+  top: 7%;
+  left: 22%;
+  width: 12%;
+  height: 56%;
   transform-origin: 50% 0%;
+  border-radius: 40% 40% 50% 50%;
   background: linear-gradient(
     180deg,
     var(--color-firefly-cool-halo) 0%,
-    var(--color-moondust-halo) 42%,
-    transparent 92%
+    var(--color-moondust-halo) 48%,
+    transparent 95%
   );
-  clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
-  filter: blur(18px);
-  opacity: 0.24;
+  opacity: 0.35;
   will-change: transform, opacity;
 }
 
 .ray-left {
-  transform: rotate(22deg);
-  animation: ls-ray-sway-a 11s ease-in-out infinite;
+  width: 9%;
+  transform: rotate(16deg);
+  animation: ls-ray-sway-a 8.5s ease-in-out infinite;
 }
 
 .ray-center {
-  width: 22%;
+  width: 14%;
   transform: rotate(-4deg);
-  animation: ls-ray-sway-b 14s ease-in-out infinite;
+  animation: ls-ray-sway-b 10s ease-in-out infinite;
 }
 
 .ray-right {
-  transform: rotate(-32deg);
-  animation: ls-ray-sway-c 12.5s ease-in-out infinite;
+  width: 10%;
+  transform: rotate(-28deg);
+  animation: ls-ray-sway-c 9.5s ease-in-out infinite;
 }
 /* stylelint-enable scale-unlimited/declaration-strict-value */
 
@@ -214,51 +216,51 @@ const particles = heroParticles()
   0%,
   100% {
     opacity: 0.45;
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
 
   50% {
-    opacity: 0.72;
-    transform: scale(1.05);
+    opacity: 0.85;
+    transform: scale(1.08);
   }
 }
 
 @keyframes ls-ray-sway-a {
   0%,
   100% {
-    opacity: 0.18;
-    transform: rotate(21deg) scaleX(0.95);
+    opacity: 0.2;
+    transform: rotate(14deg) scaleX(0.92);
   }
 
   50% {
-    opacity: 0.34;
-    transform: rotate(23.5deg) scaleX(1.05);
+    opacity: 0.48;
+    transform: rotate(18deg) scaleX(1.08);
   }
 }
 
 @keyframes ls-ray-sway-b {
   0%,
   100% {
-    opacity: 0.22;
-    transform: rotate(-5deg) scaleX(0.97);
+    opacity: 0.28;
+    transform: rotate(-6deg) scaleX(0.94);
   }
 
   50% {
-    opacity: 0.38;
-    transform: rotate(-2.5deg) scaleX(1.04);
+    opacity: 0.58;
+    transform: rotate(-2deg) scaleX(1.06);
   }
 }
 
 @keyframes ls-ray-sway-c {
   0%,
   100% {
-    opacity: 0.16;
-    transform: rotate(-33deg) scaleX(0.94);
+    opacity: 0.18;
+    transform: rotate(-30deg) scaleX(0.9);
   }
 
   50% {
-    opacity: 0.3;
-    transform: rotate(-30.5deg) scaleX(1.06);
+    opacity: 0.44;
+    transform: rotate(-26deg) scaleX(1.08);
   }
 }
 

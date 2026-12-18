@@ -240,6 +240,15 @@ export const HomeResponse = z.strictObject({
     .nullable(),
   week: z.strictObject({ reason: z.enum(['week', 'month', 'all', 'pick']), capture: GridItem }).nullable(),
   latest: z.array(GridItem),
+  rarityCounts: z
+    .strictObject({
+      poor: z.int().min(0),
+      uncommon: z.int().min(0),
+      rare: z.int().min(0),
+      epic: z.int().min(0),
+      legendary: z.int().min(0),
+    })
+    .optional(),
 })
 export type HomeResponse = z.infer<typeof HomeResponse>
 

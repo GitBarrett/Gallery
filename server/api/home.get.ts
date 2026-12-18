@@ -6,11 +6,12 @@ import type { GridCapture } from '../modules/gallery'
 const asJson = (c: GridCapture) => ({ ...c, publishedAt: c.publishedAt.toISOString() })
 
 export default defineEventHandler(async (event): Promise<HomeResponse> => {
-  const { hero, week, latest } = await event.context.container.gallery.viewHome()
+  const { hero, week, latest, rarityCounts } = await event.context.container.gallery.viewHome()
   setResponseHeader(event, 'cache-control', 'public, max-age=60, stale-while-revalidate=300')
   return {
     hero,
     week: week && { reason: week.reason, capture: asJson(week.capture) },
     latest: latest.map(asJson),
+    ...(rarityCounts && { rarityCounts }),
   }
 })

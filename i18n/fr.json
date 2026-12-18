@@ -756,7 +756,8 @@
       "lead": "Toute capture commence en Médiocre et monte avec les likes de la communauté.",
       "help": "Comment marche la qualité",
       "start": "Niveau de départ",
-      "from": "{count} likes et plus"
+      "from": "{count} likes et plus",
+      "count": "{count} capture | {count} captures"
     },
     "latest": {
       "title": "Dernières captures",
