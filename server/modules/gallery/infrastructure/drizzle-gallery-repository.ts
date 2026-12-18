@@ -290,4 +290,26 @@ export const drizzleGalleryRepository = (
       author: { username, avatarUrl: avatarPath(userId, avatarKey) },
     }
   },
+
+  async rarityCounts(thresholds) {
+    const [row] = await db
+      .select({
+        poor: sql<number>`count(*) filter (where ${photos.likesCount} < ${thresholds.uncommon})::int`,
+        uncommon: sql<number>`count(*) filter (where ${photos.likesCount} >= ${thresholds.uncommon} and ${photos.likesCount} < ${thresholds.rare})::int`,
+        rare: sql<number>`count(*) filter (where ${photos.likesCount} >= ${thresholds.rare} and ${photos.likesCount} < ${thresholds.epic})::int`,
+        epic: sql<number>`count(*) filter (where ${photos.likesCount} >= ${thresholds.epic} and ${photos.likesCount} < ${thresholds.legendary})::int`,
+        legendary: sql<number>`count(*) filter (where ${photos.likesCount} >= ${thresholds.legendary})::int`,
+      })
+      .from(photos)
+      .innerJoin(users, eq(users.id, photos.userId))
+      .innerJoin(gameVersions, eq(gameVersions.id, photos.gameVersionId))
+      .where(visible())
+    return {
+      poor: Number(row?.poor ?? 0),
+      uncommon: Number(row?.uncommon ?? 0),
+      rare: Number(row?.rare ?? 0),
+      epic: Number(row?.epic ?? 0),
+      legendary: Number(row?.legendary ?? 0),
+    }
+  },
 })

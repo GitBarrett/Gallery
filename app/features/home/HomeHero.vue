@@ -51,6 +51,12 @@ const particles = heroParticles()
             fetchpriority="high"
           />
         </picture>
+        <div class="god-rays">
+          <span class="moon-halo"></span>
+          <span class="god-ray ray-left"></span>
+          <span class="god-ray ray-center"></span>
+          <span class="god-ray ray-right"></span>
+        </div>
         <div class="particles">
           <span
             v-for="(f, i) in particles.fireflies"
@@ -142,10 +148,120 @@ const particles = heroParticles()
   max-width: none; /* the global img rule would cap it at the column */
 }
 
+.god-rays,
 .particles {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.god-rays {
+  overflow: hidden;
+  filter: blur(22px);
+  mix-blend-mode: screen;
+}
+
+/* Anchored on BEAM_TOP (28%, 8%) from hero-particles.ts of /hero/home-2560.webp */
+/* stylelint-disable scale-unlimited/declaration-strict-value */
+.moon-halo {
+  position: absolute;
+  top: -4%;
+  left: 14%;
+  width: 28%;
+  height: 36%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, var(--color-firefly-cool-halo) 0%, transparent 72%);
+  opacity: 0.7;
+  animation: ls-halo 7s ease-in-out infinite;
+}
+
+.god-ray {
+  position: absolute;
+  top: 7%;
+  left: 22%;
+  width: 12%;
+  height: 56%;
+  transform-origin: 50% 0%;
+  border-radius: 40% 40% 50% 50%;
+  background: linear-gradient(
+    180deg,
+    var(--color-firefly-cool-halo) 0%,
+    var(--color-moondust-halo) 48%,
+    transparent 95%
+  );
+  opacity: 0.35;
+  will-change: transform, opacity;
+}
+
+.ray-left {
+  width: 9%;
+  transform: rotate(16deg);
+  animation: ls-ray-sway-a 8.5s ease-in-out infinite;
+}
+
+.ray-center {
+  width: 14%;
+  transform: rotate(-4deg);
+  animation: ls-ray-sway-b 10s ease-in-out infinite;
+}
+
+.ray-right {
+  width: 10%;
+  transform: rotate(-28deg);
+  animation: ls-ray-sway-c 9.5s ease-in-out infinite;
+}
+/* stylelint-enable scale-unlimited/declaration-strict-value */
+
+@keyframes ls-halo {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ls-ray-sway-a {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: rotate(14deg) scaleX(0.92);
+  }
+
+  50% {
+    opacity: 0.48;
+    transform: rotate(18deg) scaleX(1.08);
+  }
+}
+
+@keyframes ls-ray-sway-b {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: rotate(-6deg) scaleX(0.94);
+  }
+
+  50% {
+    opacity: 0.58;
+    transform: rotate(-2deg) scaleX(1.06);
+  }
+}
+
+@keyframes ls-ray-sway-c {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: rotate(-30deg) scaleX(0.9);
+  }
+
+  50% {
+    opacity: 0.44;
+    transform: rotate(-26deg) scaleX(1.08);
+  }
 }
 
 /* Positions in % of the 16:9 frame (Q123); on phones, of the 4:5 crop that keeps 27.5 % to 72.5 % of the width */
@@ -263,10 +379,17 @@ const particles = heroParticles()
 
 /* Still particles for people who ask for less motion (Q123) */
 @media (prefers-reduced-motion: reduce) {
+  .moon-halo,
+  .god-ray,
   .firefly,
   .glow,
   .dust {
     animation: none;
+  }
+
+  .moon-halo,
+  .god-ray {
+    opacity: 0.25;
   }
 
   .firefly,

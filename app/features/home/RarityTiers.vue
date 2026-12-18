@@ -4,6 +4,7 @@
 // alone (07 § Aucun bloc vide: never an empty rule).
 import { QUALITIES, type Quality } from '~~/shared/domain/quality'
 
+defineProps<{ counts?: Partial<Record<Quality, number>> }>()
 const { t, n } = useI18n()
 const localePath = useLocalePath()
 const settings = usePublicSettings()
@@ -33,6 +34,9 @@ const rule = (quality: Quality) => {
             <span aria-hidden="true">{{ MARKS[quality] }}</span>{{ t(`quality.${quality}`) }}
           </span>
           <span v-if="rule(quality)" class="rule">{{ rule(quality) }}</span>
+          <span v-if="counts?.[quality] !== undefined" class="count">
+            {{ t('home.rarity.count', { count: n(counts[quality]!) }, counts[quality]!) }}
+          </span>
         </NuxtLink>
       </li>
     </ol>
@@ -111,7 +115,8 @@ const rule = (quality: Quality) => {
 }
 
 .name,
-.rule {
+.rule,
+.count {
   display: block;
   margin: 0;
 }
@@ -129,5 +134,12 @@ const rule = (quality: Quality) => {
 .rule {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
+}
+
+.count {
+  margin-top: var(--space-1);
+  color: var(--color-text-soft);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
 }
 </style>

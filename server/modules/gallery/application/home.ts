@@ -1,5 +1,4 @@
-import type { QualityThresholds } from '../../../../shared/domain/quality'
-import { qualityFromLikes } from '../../../../shared/domain/quality'
+import { qualityFromLikes, type Quality, type QualityThresholds } from '../../../../shared/domain/quality'
 import type { Clock } from '../../../platform/clock'
 import { toGridCapture, type GalleryRepository, type GridCapture } from './grid'
 import type { GalleryPhotos, PhotoRow } from './photo'
@@ -19,6 +18,8 @@ export interface HeroRow {
 export interface GalleryHome {
   /** This public capture if dark enough at the bottom left, else null; without an id, the latest one that is. */
   hero(photoId: string | null, maxLuminance: number): Promise<HeroRow | null>
+  /** Number of published captures per quality tier. */
+  rarityCounts?(thresholds: QualityThresholds): Promise<Record<Quality, number>>
 }
 
 /** What the home reads in site_settings (US-24.1, US-70.4). */
@@ -32,8 +33,9 @@ export interface HomeSettings {
 
 export type WeekReason = 'week' | 'month' | 'all' | 'pick'
 
-/** Captures of the « Latest captures » grid of the home (US-24.2), every version. */
+/** Captures of the « Latest captures » grid of the home (US-24.2), Forever by default. */
 export const HOME_LATEST = 30
+export const DEFAULT_HOME_VERSION = 'wow-forever'
 const DAY = 86_400_000
 
 const fromPhoto = (row: PhotoRow, thresholds: QualityThresholds): GridCapture => ({
@@ -94,10 +96,19 @@ export const viewHome = (deps: Deps) => async () => {
   const hero =
     (s.heroPhotoId ? await deps.home.hero(s.heroPhotoId, s.maxLuminance) : null) ??
     (await deps.home.hero(null, s.maxLuminance))
-  const latest = await deps.repo.grid({ sort: 'recent', minLikes: 0, limit: HOME_LATEST })
+  const [latest, rarityCounts] = await Promise.all([
+    deps.repo.grid({
+      gameVersion: DEFAULT_HOME_VERSION,
+      sort: 'recent',
+      minLikes: 0,
+      limit: HOME_LATEST,
+    }),
+    deps.home.rarityCounts?.(s.thresholds),
+  ])
   return {
     hero: hero && toHero(hero),
     week: await captureOfTheWeek(deps, s),
     latest: latest.map(toGridCapture(s.thresholds)),
+    ...(rarityCounts && { rarityCounts }),
   }
 }

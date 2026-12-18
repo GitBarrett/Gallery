@@ -757,7 +757,8 @@
       "lead": "Every capture starts at Poor and climbs with community likes.",
       "help": "How quality works",
       "start": "Starting tier",
-      "from": "{count}+ likes"
+      "from": "{count}+ likes",
+      "count": "{count} capture | {count} captures"
     },
     "latest": {
       "title": "Latest captures",
