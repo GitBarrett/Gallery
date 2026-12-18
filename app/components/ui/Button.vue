@@ -39,7 +39,9 @@ withDefaults(
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .lg {
@@ -53,9 +55,35 @@ withDefaults(
 }
 
 .primary {
+  position: relative;
+  overflow: hidden;
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
+
+/* stylelint-disable scale-unlimited/declaration-strict-value */
+.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 38%) 50%, transparent 75%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.primary:not(:disabled):hover {
+  background: var(--color-accent-hover);
+  outline: 1px solid var(--color-on-accent);
+  outline-offset: -3px;
+  box-shadow: var(--shadow-quest-glow);
+  transform: translateY(-1px);
+}
+
+.primary:not(:disabled):hover::after {
+  transform: translateX(130%);
+  transition: transform 0.55s var(--ease-out);
+}
+/* stylelint-enable scale-unlimited/declaration-strict-value */
 
 .secondary {
   border-color: var(--color-border);
@@ -79,5 +107,21 @@ withDefaults(
 .button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .primary::after {
+    display: none;
+  }
+
+  .primary:not(:disabled):hover {
+    transform: none;
+  }
 }
 </style>

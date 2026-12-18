@@ -32,8 +32,9 @@ export interface HomeSettings {
 
 export type WeekReason = 'week' | 'month' | 'all' | 'pick'
 
-/** Captures of the « Latest captures » grid of the home (US-24.2), every version. */
+/** Captures of the « Latest captures » grid of the home (US-24.2), Forever by default. */
 export const HOME_LATEST = 30
+export const DEFAULT_HOME_VERSION = 'wow-forever'
 const DAY = 86_400_000
 
 const fromPhoto = (row: PhotoRow, thresholds: QualityThresholds): GridCapture => ({
@@ -94,7 +95,12 @@ export const viewHome = (deps: Deps) => async () => {
   const hero =
     (s.heroPhotoId ? await deps.home.hero(s.heroPhotoId, s.maxLuminance) : null) ??
     (await deps.home.hero(null, s.maxLuminance))
-  const latest = await deps.repo.grid({ sort: 'recent', minLikes: 0, limit: HOME_LATEST })
+  const latest = await deps.repo.grid({
+    gameVersion: DEFAULT_HOME_VERSION,
+    sort: 'recent',
+    minLikes: 0,
+    limit: HOME_LATEST,
+  })
   return {
     hero: hero && toHero(hero),
     week: await captureOfTheWeek(deps, s),

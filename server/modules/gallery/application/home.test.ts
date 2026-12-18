@@ -98,8 +98,16 @@ describe('viewHome', () => {
     expect((await setup([row('none', 0, 1)], settings())()).week).toBeNull()
   })
 
-  it('US-24.2 lists the latest captures of every version, newest first', async () => {
-    const home = await setup([row('a', 0, 2), row('b', 5, 1)], settings())()
+  it('US-24.2 lists the latest captures of WoW Forever by default, newest first', async () => {
+    const grid = vi.fn<GalleryRepository['grid']>(async () => [row('b', 5, 1), row('a', 0, 2)])
+    const home = await viewHome({
+      repo: { grid },
+      photos: { photo: async () => null },
+      home: { hero: async () => null },
+      settings: async () => settings(),
+      clock: { now: () => NOW },
+    })()
+    expect(grid).toHaveBeenCalledWith(expect.objectContaining({ gameVersion: 'wow-forever', sort: 'recent' }))
     expect(home.latest.map((c) => c.id)).toEqual(['b', 'a'])
     expect(home.latest[0]).not.toHaveProperty('downloads')
   })
