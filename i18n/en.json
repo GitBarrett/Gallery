@@ -767,7 +767,8 @@
     "quest": {
       "label": "Contest",
       "new": "New contest: {title}.",
-      "accept": "Accept quest"
+      "accept": "Accept quest",
+      "viewEntries": "View entries"
     }
   },
   "gallery": {
