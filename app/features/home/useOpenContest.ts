@@ -4,28 +4,26 @@ import { api } from '~/services/api'
 export async function useOpenContest() {
   const flags = useFeatureFlags()
   const { locale } = useI18n()
-  const { me } = await useMe()
+  const mePromise = useMe()
   const fetch = useRequestFetch()
   const { data } = flags.value.contests
-    ? await useAsyncData('home-open-contest', () => api.contests(fetch).catch(() => ({ items: [] })))
-    : { data: ref<{ items: Awaited<ReturnType<typeof api.contests>>['items'] }>({ items: [] }) }
-
-  const openContest = computed(() => (flags.value.contests ? data.value?.items.find((c) => c.status === 'open') : null))
-  const eligibility =
-    me.value && openContest.value
-      ? await useAsyncData(`home-contest-eligibility:${openContest.value.slug}`, () =>
-          api.contestEligibility(openContest.value!.slug, fetch).catch(() => null),
-        )
-      : undefined
+    ? await useAsyncData('home-open-contest', async () => {
+        const [{ items }, { me }] = await Promise.all([api.contests(fetch).catch(() => ({ items: [] })), mePromise])
+        const open = items.find((c) => c.status === 'open') ?? null
+        if (!open) return null
+        const eligibility = me.value ? await api.contestEligibility(open.slug, fetch).catch(() => null) : null
+        return { open, hasEntry: Boolean(eligibility?.hasActiveEntry) }
+      })
+    : { data: ref(null) }
 
   return computed(() => {
-    const open = openContest.value
-    if (!open) return null
+    if (!flags.value.contests || !data.value) return null
+    const { open, hasEntry } = data.value
     return {
       slug: open.slug,
       title: locale.value === 'fr' ? open.titleFr : open.titleEn,
       text: locale.value === 'fr' ? open.descriptionFr : open.descriptionEn,
-      hasEntry: Boolean(eligibility?.data.value?.hasActiveEntry),
+      hasEntry,
     }
   })
 }
