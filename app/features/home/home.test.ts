@@ -99,6 +99,10 @@ describe('QuestBanner', () => {
       const hidden = await mountSuspended(QuestBanner, { props })
       expect(hidden.find('aside').exists(), JSON.stringify(props)).toBe(false)
     }
+    const joined = await mountSuspended(QuestBanner, {
+      props: { enabled: true, contest: { ...contest, hasEntry: true } },
+    })
+    expect(joined.get('a').text()).toBe('View entries')
   })
 })
 

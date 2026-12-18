@@ -766,7 +766,8 @@
     "quest": {
       "label": "Concours",
       "new": "Nouveau concours : {title}.",
-      "accept": "Relever la quête"
+      "accept": "Relever la quête",
+      "viewEntries": "Voir les participations"
     }
   },
   "gallery": {

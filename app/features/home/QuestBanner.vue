@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Quest banner of the home (US-24.3, Main mockup): an open contest, announced with a call to take part. Shown only with
 // `features.contests` and a contest given; the contests come with T-64, so the home gives none until then.
-defineProps<{ enabled: boolean; contest: { title: string; text: string; slug: string } | null }>()
+defineProps<{ enabled: boolean; contest: { title: string; text: string; slug: string; hasEntry?: boolean } | null }>()
 const { t } = useI18n()
 const localePath = useLocalePath()
 </script>
@@ -19,7 +19,9 @@ const localePath = useLocalePath()
         {{ contest.text }}
       </p>
     </div>
-    <UiButton :to="localePath(`/contests/${contest.slug}`)" variant="secondary">{{ t('home.quest.accept') }}</UiButton>
+    <UiButton :to="localePath(`/contests/${contest.slug}`)" variant="secondary">
+      {{ contest.hasEntry ? t('home.quest.viewEntries') : t('home.quest.accept') }}
+    </UiButton>
   </aside>
 </template>
 
