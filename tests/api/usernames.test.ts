@@ -16,7 +16,7 @@ await startTestServer()
 const db = createDb(process.env.DATABASE_URL!)
 
 afterAll(async () => {
-  await db.delete(users).where(like(users.email, 'api.names.%@example.com')) // cascades to username_redirects
+  await db.delete(users).where(like(users.email, 'usernames.%@example.com')) // cascades to username_redirects
   await db.delete(betaInvites).where(eq(betaInvites.emailHmac, 'api-names-test'))
   await db.$client.end()
 })
@@ -38,7 +38,7 @@ async function member() {
     .insert(betaInvites)
     .values({ emailHmac: 'api-names-test', tokenHash, expiresAt: new Date(Date.now() + 86_400_000) })
   const username = name()
-  const email = `api.names.${username.toLowerCase()}@example.com`
+  const email = `usernames.${username.toLowerCase()}@example.com`
   const password = 'a long passphrase for names'
   const body = { email, username, password, termsAccepted: true, turnstileToken: TURNSTILE_DUMMY_TOKEN }
   await fetch('/api/auth/signup', {
