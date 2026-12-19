@@ -7,7 +7,7 @@ describe('UiLogoMark', () => {
   it('shows the emblem and the wordmark, the emblem being decorative', async () => {
     const wrapper = await mountSuspended(LogoMark)
     expect(wrapper.get('img').attributes('alt')).toBe('')
-    expect(wrapper.text()).toBe('Legendary Shots')
+    expect(wrapper.text()).toBe('Legendary Shotsbeta')
   })
 
   it('names the emblem when shown alone (mobile header)', async () => {
