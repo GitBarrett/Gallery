@@ -17,38 +17,31 @@ defineProps<{ captures: GridCapture[]; label: string; progress?: boolean }>()
 
 <style scoped>
 .grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
-  column-count: 2;
-  column-gap: var(--space-2);
-}
-
-.cell {
-  margin-bottom: var(--space-2);
-  break-inside: avoid;
 }
 
 @media (width >= 768px) {
   .grid {
-    column-count: 3;
-    column-gap: var(--space-4);
-  }
-
-  .cell {
-    margin-bottom: var(--space-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
   }
 }
 
 @media (width >= 1024px) {
   .grid {
-    column-count: 4;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (width >= 1280px) {
   .grid {
-    column-count: 5;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 </style>
