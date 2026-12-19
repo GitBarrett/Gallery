@@ -7,7 +7,9 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 <template>
   <span class="logo">
     <img src="/brand/emblem.svg" :alt="compact ? 'Legendary Shots' : ''" width="40" height="40" class="emblem" />
-    <span v-if="!compact" class="wordmark">Legendary <span class="shots">Shots</span></span>
+    <span v-if="!compact" class="wordmark">
+      Legendary <span class="shots">Shots</span><span class="beta" aria-hidden="true">beta</span>
+    </span>
   </span>
 </template>
 
@@ -34,5 +36,24 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
   color: var(--color-accent);
   font-family: var(--font-display);
   letter-spacing: var(--tracking-wide);
+}
+
+.beta {
+  display: inline-block;
+  margin-left: var(--space-1-5);
+  padding: var(--space-1) var(--space-1-5);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  line-height: 1;
+  text-shadow: none;
+  text-transform: uppercase;
+  vertical-align: super;
+  opacity: 0.85;
 }
 </style>
