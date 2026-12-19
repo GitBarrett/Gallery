@@ -8,8 +8,7 @@ import SignoutButton from '~/features/auth/SignoutButton.vue'
 import { useSuggestions } from '~/features/search/useSuggestions'
 import { registerPoke } from '~/features/surprises/eggs'
 import { useSeason } from '~/features/surprises/useEggs'
-import NavIcon from './NavIcon.vue'
-import KitIcon, { type KitIconName } from '~/components/ui/KitIcon.vue'
+import NavIcon, { type NavIconName } from './NavIcon.vue'
 
 // overHero: the home, where the header lies transparent over the hero (07 § Header) and scrolls away with it
 const props = defineProps<{
@@ -47,7 +46,7 @@ const items = computed(() =>
         icon: 'collections',
         on: props.flags.collections,
       },
-    ] satisfies { to: string; label: string; icon: KitIconName; on: boolean }[]
+    ] satisfies { to: string; label: string; icon: NavIconName; on: boolean }[]
   ).filter((item) => item.on),
 )
 
@@ -106,7 +105,7 @@ onBeforeUnmount(() => {
       </NuxtLink>
       <nav :aria-label="t('layout.mainNav')" class="nav">
         <NuxtLink v-for="item in items" :key="item.to" :to="item.to" class="nav-link">
-          <KitIcon :name="item.icon" size="sm" />
+          <NavIcon :name="item.icon" />
           <span class="label">{{ item.label }}</span>
         </NuxtLink>
       </nav>
@@ -158,7 +157,7 @@ onBeforeUnmount(() => {
           t('admin.title')
         }}</UiButton>
         <NuxtLink :to="localePath('/notifications')" class="icon-link bell desktop-only">
-          <KitIcon name="notifications" size="sm" />
+          <NavIcon name="notifications" />
           <span class="visually-hidden">{{ t('layout.notifications') }}</span>
           <UnreadBadge />
         </NuxtLink>

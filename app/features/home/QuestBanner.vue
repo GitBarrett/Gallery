@@ -42,12 +42,11 @@ const localePath = useLocalePath()
   display: flex;
   flex: 1 1 300px;
   gap: var(--space-3);
-  align-items: flex-start;
+  align-items: center;
 }
 
 .mark {
   flex: none;
-  margin-top: var(--space-0-5);
   fill: var(--color-accent);
   filter: drop-shadow(0 0 2px var(--color-accent));
 }

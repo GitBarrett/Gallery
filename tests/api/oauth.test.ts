@@ -17,7 +17,7 @@ await startTestServer()
 const db = createDb(process.env.DATABASE_URL!)
 
 afterAll(async () => {
-  await db.delete(users).where(like(users.email, 'api.oauth.%@example.com'))
+  await db.delete(users).where(like(users.email, 'oauth.%@example.com'))
   await db.delete(users).where(like(users.username, 'bn_%'))
   await db.delete(betaInvites).where(eq(betaInvites.emailHmac, 'api-oauth-test'))
   await db.$client.end()
@@ -33,7 +33,7 @@ async function invite() {
   return token
 }
 
-const newEmail = () => `api.oauth.${crypto.randomUUID().slice(0, 8)}@example.com`
+const newEmail = () => `oauth.${crypto.randomUUID().slice(0, 8)}@example.com`
 const cookieOf = (response: Response, name: string) =>
   response.headers.getSetCookie().find((c) => c.startsWith(`${name}=`))
 const pair = (header: string | undefined) => header?.split(';')[0] ?? ''
