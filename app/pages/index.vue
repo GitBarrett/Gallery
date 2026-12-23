@@ -26,10 +26,10 @@ usePageHead({ title: () => 'Legendary Shots', description: () => t('home.descrip
 <template>
   <div class="home">
     <HomeHero :hero="home?.hero ?? null" />
-    <QuestBanner :enabled="flags.contests" :contest="openContest" />
+    <QuestBanner :enabled="flags.contests" :contest="openContest" class="quest-banner" />
     <AnniversaryBanner v-if="season === 'anniversary'" />
-    <VersionNav :versions="versions" :current="versions[0]?.slug ?? 'wow-forever'" />
     <CaptureOfTheWeek v-if="home?.week" :week="home.week" />
+    <VersionNav :versions="versions" :current="versions[0]?.slug ?? 'wow-forever'" />
     <RarityTiers :counts="home?.rarityCounts" />
     <section v-if="home?.latest.length" class="latest" aria-labelledby="latest-title">
       <div class="heading">
@@ -46,6 +46,10 @@ usePageHead({ title: () => 'Legendary Shots', description: () => t('home.descrip
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+}
+
+.quest-banner {
+  margin-top: calc(-1 * var(--space-4));
 }
 
 .latest {

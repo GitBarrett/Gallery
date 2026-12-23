@@ -50,6 +50,18 @@ const fromPhoto = (row: PhotoRow, thresholds: QualityThresholds): GridCapture =>
   publishedAt: row.publishedAt,
 })
 
+const toDetails = (row: PhotoRow) => ({
+  description: row.description,
+  caption: row.caption,
+  bytes: row.bytes,
+  version: row.version,
+  inGameTime: row.inGameTime,
+  graphicsSettings: row.graphicsSettings,
+  characterName: row.characterName,
+  downloads: row.downloads,
+  avatarUrl: row.author.avatarUrl,
+})
+
 const toHero = ({ username, ...hero }: HeroRow) => ({ ...hero, author: { username } })
 
 type Deps = {
@@ -80,10 +92,17 @@ async function captureOfTheWeek(deps: Deps, s: HomeSettings) {
       publishedSince: step.since,
       limit: 1,
     })
-    if (row) return { reason: step.reason, capture: toGridCapture(s.thresholds)(row) }
+    if (row) {
+      const photo = await deps.photos.photo(row.id)
+      return {
+        reason: step.reason,
+        capture: toGridCapture(s.thresholds)(row),
+        ...(photo && { details: toDetails(photo) }),
+      }
+    }
   }
   const pick = s.editorsPick ? await deps.photos.photo(s.editorsPick) : null
-  return pick ? { reason: 'pick' as const, capture: fromPhoto(pick, s.thresholds) } : null
+  return pick ? { reason: 'pick' as const, capture: fromPhoto(pick, s.thresholds), details: toDetails(pick) } : null
 }
 
 /**

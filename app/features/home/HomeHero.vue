@@ -419,7 +419,7 @@ const particles = heroParticles()
 
   /* Never under the header laid over the hero: its bar is a control and two paddings high. No side padding: the column
      already has it, as for the other blocks */
-  padding: calc(var(--control-md) + 2 * var(--space-2) + env(safe-area-inset-top) + var(--space-4)) 0 var(--space-8);
+  padding: calc(var(--control-md) + 2 * var(--space-2) + env(safe-area-inset-top) + var(--space-4)) 0 var(--space-2);
 }
 
 .title {

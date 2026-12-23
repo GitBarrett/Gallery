@@ -21,7 +21,7 @@ const descriptionOf = (c: { descriptionEn: string; descriptionFr: string }) =>
     <template v-if="items.length">
       <section v-if="current.length" class="group" aria-labelledby="contests-current">
         <h2 id="contests-current" class="section-title">{{ t('contests.current') }}</h2>
-        <ul class="list">
+        <ul class="list list-current">
           <li v-for="c in current" :key="c.id" class="card quest-banner">
             <NuxtLink :to="localePath(`/contests/${c.slug}`)" class="card-link">
               <strong>{{ titleOf(c) }}</strong>
@@ -93,6 +93,10 @@ const descriptionOf = (c: { descriptionEn: string; descriptionFr: string }) =>
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.list-current {
+  grid-template-columns: 1fr;
 }
 
 .card-link {

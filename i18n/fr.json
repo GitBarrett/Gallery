@@ -749,7 +749,15 @@
       "week": "La plus aimée de la semaine",
       "month": "La plus aimée du mois",
       "all": "La préférée de tous les temps",
-      "pick": "Le choix de la rédaction"
+      "pick": "Le choix de la rédaction",
+      "zone": "Zone",
+      "inGameTime": "Heure en jeu",
+      "settings": "Réglages",
+      "character": "Personnage",
+      "useDownload": "Utiliser : Télécharger l'original ({width} × {height}, {size} Mo).",
+      "fullscreenHint": "{width} × {height} · Cliquer pour voir en plein écran",
+      "likes": "{count} like | {count} likes",
+      "downloads": "{count} téléchargement | {count} téléchargements"
     },
     "rarity": {
       "title": "Chaque capture gagne sa rareté",
