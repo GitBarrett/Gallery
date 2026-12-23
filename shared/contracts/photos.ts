@@ -221,6 +221,20 @@ export const SearchResponse = z.strictObject({
 })
 export type SearchResponse = z.infer<typeof SearchResponse>
 
+const Names = z.strictObject({ slug: z.string(), nameEn: z.string(), nameFr: z.string() })
+
+const WeekDetails = z.strictObject({
+  description: z.string().nullable(),
+  caption: z.string().nullable(),
+  bytes: z.int().min(0),
+  version: Names,
+  inGameTime: z.string().nullable(),
+  graphicsSettings: z.string().nullable(),
+  characterName: z.string().nullable(),
+  downloads: z.int().min(0),
+  avatarUrl: AvatarUrl,
+})
+
 /**
  * GET /api/home (US-24.1, US-24.2, US-70.4): the hero (null: no public capture dark enough, the page shows its
  * gradient), « Capture of the week » with the step that chose it (null: no block), the latest captures of every
@@ -238,7 +252,13 @@ export const HomeResponse = z.strictObject({
       author: z.strictObject({ username: z.string() }),
     })
     .nullable(),
-  week: z.strictObject({ reason: z.enum(['week', 'month', 'all', 'pick']), capture: GridItem }).nullable(),
+  week: z
+    .strictObject({
+      reason: z.enum(['week', 'month', 'all', 'pick']),
+      capture: GridItem,
+      details: WeekDetails.optional(),
+    })
+    .nullable(),
   latest: z.array(GridItem),
   rarityCounts: z
     .strictObject({
@@ -251,8 +271,6 @@ export const HomeResponse = z.strictObject({
     .optional(),
 })
 export type HomeResponse = z.infer<typeof HomeResponse>
-
-const Names = z.strictObject({ slug: z.string(), nameEn: z.string(), nameFr: z.string() })
 
 /**
  * GET /api/photos/{id} (US-25.1, PDP): a published capture with its details, 404 otherwise (annexe B). Free text of

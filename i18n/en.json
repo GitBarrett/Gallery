@@ -750,7 +750,15 @@
       "week": "Most liked this week",
       "month": "Most liked this month",
       "all": "All-time favourite",
-      "pick": "Editor's pick"
+      "pick": "Editor's pick",
+      "zone": "Zone",
+      "inGameTime": "In-game time",
+      "settings": "Settings",
+      "character": "Character",
+      "useDownload": "Use: Download the original ({width} × {height}, {size} MB).",
+      "fullscreenHint": "{width} × {height} · Click to view full screen",
+      "likes": "{count} like | {count} likes",
+      "downloads": "{count} download | {count} downloads"
     },
     "rarity": {
       "title": "Captures earn their rarity",

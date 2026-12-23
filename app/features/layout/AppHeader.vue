@@ -281,6 +281,7 @@ onBeforeUnmount(() => {
 }
 
 .nav {
+  flex: none;
   gap: var(--space-0-5);
 }
 
@@ -325,7 +326,7 @@ onBeforeUnmount(() => {
 
 .search {
   position: relative;
-  flex: 1 1 16rem;
+  flex: 1 1 12rem;
   gap: var(--space-2);
   align-items: center;
   min-width: 0;
