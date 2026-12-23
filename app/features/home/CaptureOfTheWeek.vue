@@ -157,7 +157,7 @@ const formattedDate = computed(() =>
   aspect-ratio: 16 / 9;
 }
 
-.image {
+.media :deep(.wow-image) {
   display: block;
   width: 100%;
   height: 100%;

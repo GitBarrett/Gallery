@@ -10,7 +10,11 @@ export default defineEventHandler(async (event): Promise<HomeResponse> => {
   setResponseHeader(event, 'cache-control', 'public, max-age=60, stale-while-revalidate=300')
   return {
     hero,
-    week: week && { reason: week.reason, capture: asJson(week.capture) },
+    week: week && {
+      reason: week.reason,
+      capture: asJson(week.capture),
+      ...(week.details && { details: week.details }),
+    },
     latest: latest.map(asJson),
     ...(rarityCounts && { rarityCounts }),
   }

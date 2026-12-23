@@ -83,7 +83,7 @@ async function toggleFlag(key: string, current: boolean) {
     await api.adminUpdateSetting({ key, value: !current })
     drafts[key] = JSON.stringify(!current)
     saved.value = true
-    await refresh()
+    await Promise.all([refresh(), refreshNuxtData('settings-public')])
   })
   busyKey.value = undefined
 }
@@ -95,7 +95,7 @@ async function save(key: string) {
     const value = JSON.parse(drafts[key] ?? 'null') as unknown
     await api.adminUpdateSetting({ key, value })
     saved.value = true
-    await refresh()
+    await Promise.all([refresh(), refreshNuxtData('settings-public')])
   })
   busyKey.value = undefined
 }
