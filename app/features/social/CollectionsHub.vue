@@ -119,7 +119,9 @@ async function create() {
   flex-direction: column;
   gap: var(--space-3);
   align-items: flex-start;
+  width: 100%;
   max-width: 36rem;
+  margin: 0 auto;
   padding: var(--space-4);
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-md);
