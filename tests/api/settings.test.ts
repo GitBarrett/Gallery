@@ -23,6 +23,7 @@ describe('GET /api/settings/public', () => {
         achievements: false,
         easterEggs: false,
         secrets: false,
+        uploadsPaused: false,
       },
     })
   })
