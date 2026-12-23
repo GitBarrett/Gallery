@@ -23,6 +23,7 @@ export interface SiteSettings {
   'features.ads': boolean
   'features.donations': boolean
   'features.readonly': boolean
+  'features.uploadsPaused': boolean
   'features.inviteOnly': boolean
   'features.easterEggs': boolean
   'features.secrets': boolean
@@ -49,6 +50,7 @@ export const LAUNCH_SETTINGS: SiteSettings = {
   'features.ads': false,
   'features.donations': false,
   'features.readonly': false,
+  'features.uploadsPaused': false,
   'features.inviteOnly': true, // until the public opening
   'features.easterEggs': false,
   'features.secrets': false,
@@ -108,6 +110,7 @@ const CHECKS: Record<SettingKey, Check> = {
   'features.ads': flag,
   'features.donations': flag,
   'features.readonly': flag,
+  'features.uploadsPaused': flag,
   'features.inviteOnly': flag,
   'features.easterEggs': flag,
   'features.secrets': flag,

@@ -1092,6 +1092,8 @@
     },
     "verify": "Vérifiez votre email pour publier des captures. Un lien vous a été envoyé à l’inscription ; vous pouvez en recevoir un nouveau.",
     "verifyResend": "Recevoir un nouveau lien",
+    "pausedTitle": "Envois temporairement en pause",
+    "pausedText": "La publication de nouvelles captures est suspendue momentanément. La galerie, les likes, les commentaires et les téléchargements restent accessibles.",
     "preview": {
       "title": "Aperçu en direct",
       "untitled": "Capture sans titre",

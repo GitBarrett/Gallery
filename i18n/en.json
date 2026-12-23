@@ -1093,6 +1093,8 @@
     },
     "verify": "Verify your email to post captures. We sent you a link when you signed up; you can get a new one.",
     "verifyResend": "Get a new link",
+    "pausedTitle": "Uploads are temporarily paused",
+    "pausedText": "New capture uploads are paused for a moment. Browsing, likes, comments and downloads remain available.",
     "preview": {
       "title": "Live preview",
       "untitled": "Untitled capture",
