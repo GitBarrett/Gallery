@@ -8,11 +8,16 @@ const localePath = useLocalePath()
 const route = useRoute()
 useHead({ title: () => t('upload.title') })
 const { me } = await useMe()
+const flags = useFeatureFlags()
 if (!me.value) await navigateTo({ path: localePath('/signin'), query: { redirect: route.fullPath } })
 </script>
 
 <template>
-  <UploadForm v-if="me?.emailVerified" />
+  <section v-if="flags.uploadsPaused" class="verify" role="alert" aria-labelledby="upload-paused">
+    <h1 id="upload-paused" class="title">{{ t('upload.pausedTitle') }}</h1>
+    <p class="text">{{ t('upload.pausedText') }}</p>
+  </section>
+  <UploadForm v-else-if="me?.emailVerified" />
   <section v-else-if="me" class="verify" role="alert" aria-labelledby="upload-verify">
     <h1 id="upload-verify" class="title">{{ t('auth.verify.title') }}</h1>
     <p class="text">{{ t('upload.verify') }}</p>

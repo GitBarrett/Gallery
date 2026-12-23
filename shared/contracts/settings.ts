@@ -14,6 +14,7 @@ export const PublicSettings = z.strictObject({
     ads: Flag,
     donations: Flag,
     readonly: Flag,
+    uploadsPaused: Flag.optional(),
     inviteOnly: Flag,
     easterEggs: Flag.optional(),
     secrets: Flag.optional(),

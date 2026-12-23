@@ -8,6 +8,7 @@ export interface FeatureFlags {
   easterEggs?: boolean
   secrets?: boolean
   achievements?: boolean
+  uploadsPaused?: boolean
 }
 
 const HIDDEN: FeatureFlags = { leaderboard: false, contests: false, collections: false, ads: false, donations: false }
