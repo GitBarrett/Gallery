@@ -918,7 +918,8 @@
     },
     "tags": "Tags",
     "download": {
-      "label": "Télécharger l’original · {size} Mo"
+      "label": "Télécharger l’original · {size} Mo",
+      "short": "Télécharger"
     },
     "like": {
       "label": "J’aime",

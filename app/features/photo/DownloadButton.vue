@@ -4,7 +4,7 @@
 // where the download starts once (US-23.2). The size is the one of the cleaned original.
 import { api, ApiError, errorMessageKey } from '~/services/api'
 
-const props = defineProps<{ photoId: string; bytes: number }>()
+const props = defineProps<{ photoId: string; bytes: number; compact?: boolean }>()
 const { t, n } = useI18n()
 const route = useRoute()
 const track = useAnalytics()
@@ -40,11 +40,11 @@ onMounted(async () => {
 
 <template>
   <div class="download">
-    <UiButton :disabled="busy" @click="download">
+    <UiButton :disabled="busy" :block="compact" @click="download">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
       </svg>
-      {{ t('photo.download.label', { size }) }}
+      {{ compact ? t('photo.download.short') : t('photo.download.label', { size }) }}
     </UiButton>
     <p v-if="error" class="error" role="alert">{{ t(error) }}</p>
   </div>
