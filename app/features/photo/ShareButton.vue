@@ -3,7 +3,7 @@
 // copy the link, X, Facebook, Reddit, Discord (no share URL: the link is copied to paste there). Each share sends
 // `photo_shared` with its way, after the analytics consent only (US-32.3, US-72.1). The link is the canonical one,
 // whose preview shows the 1200 px image, the title and the author (US-32.2, US-25.1).
-const props = defineProps<{ photoId: string; title: string }>()
+const props = defineProps<{ photoId: string; title: string; compact?: boolean }>()
 const { t } = useI18n()
 const localePath = useLocalePath()
 const track = useAnalytics()
@@ -42,7 +42,7 @@ async function copy(method: 'copy' | 'discord') {
 
 <template>
   <div class="share">
-    <UiButton variant="secondary" :aria-expanded="open" :aria-controls="`${id}-menu`" @click="share">
+    <UiButton variant="secondary" :block="compact" :aria-expanded="open" :aria-controls="`${id}-menu`" @click="share">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6" />
       </svg>
@@ -90,6 +90,10 @@ async function copy(method: 'copy' | 'discord') {
 }
 
 .menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-1));
+  z-index: var(--z-dropdown);
   display: flex;
   flex-direction: column;
   min-width: 12rem;

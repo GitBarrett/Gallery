@@ -5,7 +5,7 @@
 import { shownCount } from '~~/shared/domain/counters'
 import { api, errorMessageKey } from '~/services/api'
 
-const props = defineProps<{ photoId: string; likes: number; author: string }>()
+const props = defineProps<{ photoId: string; likes: number; author: string; compact?: boolean }>()
 const { t, n } = useI18n()
 const route = useRoute()
 const track = useAnalytics()
@@ -49,15 +49,16 @@ async function toggle() {
       :aria-pressed="liked"
       :disabled="own || busy"
       :title="own ? t('photo.like.own') : undefined"
+      :block="compact"
       @click="toggle"
     >
       <svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 27s-10-6-12.5-12A6.5 6.5 0 0 1 16 9a6.5 6.5 0 0 1 12.5 6C26 21 16 27 16 27Z" />
       </svg>
       {{ t('photo.like.label') }}
-      <span v-if="shownCount(count)" class="count">{{ n(count) }}</span>
+      <span v-if="!compact && shownCount(count)" class="count">{{ n(count) }}</span>
     </UiButton>
-    <p v-if="own" class="hint">{{ t('photo.like.own') }}</p>
+    <p v-if="!compact && own" class="hint">{{ t('photo.like.own') }}</p>
     <p v-if="error" class="error" role="alert">{{ t(error) }}</p>
   </div>
 </template>

@@ -60,7 +60,7 @@ const formattedDate = computed(() =>
         <div class="tooltip">
           <NuxtLink :to="photoHref" class="card-title">{{ capture.title }}</NuxtLink>
           <p class="subhead">
-            <UiQualityBadge :quality="capture.quality" :label="t(`quality.${capture.quality}`)" />
+            <span class="subhead-tier">{{ t(`quality.${capture.quality}`) }}</span>
             <span v-if="versionName"> · {{ versionName }}</span>
           </p>
 
@@ -102,9 +102,9 @@ const formattedDate = computed(() =>
         </NuxtLink>
 
         <div v-if="details" class="actions">
-          <LikeButton :photo-id="capture.id" :likes="capture.likes" :author="capture.author.username" />
-          <DownloadButton :photo-id="capture.id" :bytes="details.bytes" />
-          <ShareButton :photo-id="capture.id" :title="capture.title" />
+          <LikeButton :photo-id="capture.id" :likes="capture.likes" :author="capture.author.username" compact />
+          <DownloadButton :photo-id="capture.id" :bytes="details.bytes" compact />
+          <ShareButton :photo-id="capture.id" :title="capture.title" compact />
         </div>
       </aside>
     </div>
@@ -142,9 +142,9 @@ const formattedDate = computed(() =>
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
   gap: var(--space-4);
-  align-items: start;
+  align-items: stretch;
 }
 
 .media {
@@ -155,6 +155,8 @@ const formattedDate = computed(() =>
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
   aspect-ratio: 16 / 9;
+  height: 100%;
+  min-height: 0;
 }
 
 .media :deep(.wow-image) {
@@ -185,10 +187,12 @@ const formattedDate = computed(() =>
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  height: 100%;
 }
 
 .tooltip {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
@@ -200,8 +204,7 @@ const formattedDate = computed(() =>
 
 .card-title {
   color: var(--tier);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   text-decoration: none;
 }
@@ -218,6 +221,11 @@ const formattedDate = computed(() =>
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.subhead-tier {
+  color: var(--tier);
+  font-weight: var(--weight-semibold);
 }
 
 .meta {
@@ -287,9 +295,16 @@ const formattedDate = computed(() =>
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-2);
+  align-items: center;
+}
+
+.actions :deep(.button) {
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
 @media (width <= 960px) {
